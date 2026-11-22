@@ -131,6 +131,29 @@ export interface SilverPurchaseBookResult {
 	readonly error?: string;
 }
 
+/** A continue receipt's result (WalletBook.continuePurchase; docs/CONTINUE.md CND2). */
+export interface ContinuePurchaseBookResult {
+	/** Roblox's answer: Processed only for a committed save or a duplicate. */
+	readonly decision: SilverReceiptDecision;
+	/** Saved continues after it, when this delivery saved one (absent for a duplicate or a refusal). */
+	readonly saved?: number;
+	/** Why it did not save: a refusal (`duplicate` among them), or `failed` (the store errored every retry). */
+	readonly reason?: WalletRefusal | "failed";
+	/** The store's error after every retry. */
+	readonly error?: string;
+}
+
+/** A continue use's or return's result (WalletBook.continueUse / continueReturn). */
+export interface ContinueBookResult {
+	/** The continue is taken (or given back): by this call or an earlier one under the same key. */
+	readonly ok: boolean;
+	/** This call changed the doc (false: done before, or refused). */
+	readonly changed: boolean;
+	/** Saved continues after it (absent when refused or failed). */
+	readonly saved?: number;
+	readonly reason?: WalletRefusal | "failed";
+}
+
 /** A pass grant's result (WalletBook.grantPass). */
 export interface WalletPassBookResult {
 	/** The item is owned now. */
@@ -312,6 +335,37 @@ export class WalletBook {
 		const o = r.outcome;
 		if (o.silverPurchase !== undefined) return { decision, grant: o.silverPurchase };
 		return { decision, reason: o.reason };
+	}
+
+	/**
+	 * The continue product's receipt for player `userId` (docs/CONTINUE.md CND2): one more saved continue on the stored
+	 * doc through the same lock and retries, loaded or not; replaces the read copy when loaded. May yield.
+	 */
+	continuePurchase(userId: number, receipt: SilverReceipt): ContinuePurchaseBookResult {
+		const r = this.transact(userId, { kind: "continuePurchase", receipt });
+		const decision = receiptDecision(r);
+		if (!r.ok) return { decision, reason: "failed", error: r.error };
+		const o = r.outcome;
+		if (o.continues !== undefined) return { decision, saved: o.continues.saved };
+		return { decision, reason: o.reason };
+	}
+
+	/** A run takes one saved continue under `key` (continues.ts continueUseKey), loaded or not. May yield. */
+	continueUse(userId: number, key: string): ContinueBookResult {
+		return this.continueOp(userId, { kind: "continueUse", key });
+	}
+
+	/** The continue taken under `key` was never used: saved again, once (CND5). May yield. */
+	continueReturn(userId: number, key: string): ContinueBookResult {
+		return this.continueOp(userId, { kind: "continueReturn", key });
+	}
+
+	private continueOp(userId: number, op: WalletOp): ContinueBookResult {
+		const r = this.transact(userId, op);
+		if (!r.ok) return { ok: false, changed: false, reason: "failed" };
+		const o = r.outcome;
+		if (!o.ok || o.continues === undefined) return { ok: false, changed: false, reason: o.reason };
+		return { ok: true, changed: o.continues.changed, saved: o.continues.saved };
 	}
 
 	/**

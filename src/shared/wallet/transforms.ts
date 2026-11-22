@@ -45,6 +45,7 @@ import {
 	type WalletDoc,
 } from "./doc";
 import { applyPurchase, type SilverPack, type SilverPurchaseGrant, type SilverReceipt } from "./shop";
+import { applyContinuePurchase, applyContinueReturn, applyContinueUse } from "./continues";
 
 /** A run's Silver as a grant (RunSessionService.conclude -> WalletService.grantRun). */
 export interface WalletGrant {
@@ -110,6 +111,12 @@ export type WalletRefusal =
 	| "unknownProduct"
 	/** A receipt without a usable PurchaseId. */
 	| "badPurchaseId"
+	/** docs/CONTINUE.md CN5: a continue use or return without a usable key. */
+	| "badContinueKey"
+	/** A continue use with none saved. */
+	| "noContinue"
+	/** A continue return for a key that never took one. */
+	| "notTaken"
 	/** A Silver buy of an item sold for Robux only (docs/COSMETICS.md CSD13). */
 	| "robuxOnly"
 	/** A game pass grant of an item that is not sold for Robux. */
@@ -332,7 +339,13 @@ export type WalletOp =
 	/** A developer-product receipt (`pack` undefined: not a Silver pack here). */
 	| { readonly kind: "silverPurchase"; readonly receipt: SilverReceipt; readonly pack?: SilverPack }
 	/** A Robux-only item whose game pass the player owns (passes.ts, docs/COSMETICS.md CSD13). */
-	| { readonly kind: "passGrant"; readonly itemId: string };
+	| { readonly kind: "passGrant"; readonly itemId: string }
+	/** The continue product's receipt: one more saved continue (continues.ts, docs/CONTINUE.md CND2). */
+	| { readonly kind: "continuePurchase"; readonly receipt: SilverReceipt }
+	/** A run takes one saved continue under `key`. */
+	| { readonly kind: "continueUse"; readonly key: string }
+	/** The continue taken under `key` was never used: saved again (CND5). */
+	| { readonly kind: "continueReturn"; readonly key: string };
 
 /** A transaction's outcome. `write` is the value to store (undefined: cancel the write). */
 export interface WalletTxOutcome {
@@ -347,6 +360,8 @@ export interface WalletTxOutcome {
 	readonly silverPurchase?: SilverPurchaseGrant;
 	/** Op `passGrant`: the item is newly owned (false: it was owned already). */
 	readonly passGranted?: boolean;
+	/** The continue ops: saved continues after the op, and whether this call changed the doc (false: done before). */
+	readonly continues?: { readonly saved: number; readonly changed: boolean };
 }
 
 /** `op` on the stored value `stored` (module comment). Never throws. */
@@ -372,6 +387,21 @@ export function walletTransaction(
 		const r = applyPurchase(doc, op.receipt, op.pack);
 		if (!r.ok) return { ok: false, reason: r.reason, doc };
 		return { ok: true, doc: r.doc, write: encodeWalletDoc(r.doc), silverPurchase: r.grant };
+	}
+	if (op.kind === "continuePurchase" || op.kind === "continueUse" || op.kind === "continueReturn") {
+		const r =
+			op.kind === "continuePurchase"
+				? applyContinuePurchase(doc, op.receipt)
+				: op.kind === "continueUse"
+				? applyContinueUse(doc, op.key)
+				: applyContinueReturn(doc, op.key);
+		if (!r.ok) return { ok: false, reason: r.reason, doc };
+		return {
+			ok: true,
+			doc: r.doc,
+			write: r.changed ? encodeWalletDoc(r.doc) : undefined,
+			continues: { saved: r.saved, changed: r.changed },
+		};
 	}
 	if (op.kind === "passGrant") {
 		const r = applyPassGrant(doc, op.itemId, catalog);

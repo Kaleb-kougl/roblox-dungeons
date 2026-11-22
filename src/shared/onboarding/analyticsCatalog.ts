@@ -49,6 +49,7 @@ import {
 	WALLET_ANALYTICS_EVENT,
 	armoryPurchaseFieldValues,
 	purchaseFieldValues,
+	continueOfferFieldValues,
 	silverShopFieldValues,
 } from "shared/wallet";
 import {
@@ -250,6 +251,7 @@ function buildCatalog(): ReadonlyArray<AnalyticsCatalogEntry> {
 	const armory = armoryPurchaseFieldValues();
 	const shop = silverShopFieldValues();
 	const bought = purchaseFieldValues();
+	const continues = continueOfferFieldValues();
 	const out: AnalyticsCatalogEntry[] = [
 		// --- Runs (server replay)
 		{ kind: "funnel", name: RUN_FUNNEL, owner: run, steps: RUN_FUNNEL_STEPS },
@@ -311,6 +313,12 @@ function buildCatalog(): ReadonlyArray<AnalyticsCatalogEntry> {
 			field01: set(bought.kinds),
 			field02: set(bought.currencies),
 			field03: set(bought.items),
+		}),
+		// --- The continue offer (docs/CONTINUE.md CN9): the client's funnel steps and the server's `granted`
+		custom(WALLET_ANALYTICS_EVENT.continueOffer, "shared/wallet continueAnalytics.ts", {
+			field01: set(continues.steps),
+			field02: set(continues.stats, true),
+			field03: set(continues.percents, true),
 		}),
 		// --- Lobbies, invites and parties
 		custom(LOBBY_ANALYTICS_EVENT.lobbyCreated, lobby, { field01: set(LOBBY_VISIBILITIES) }),

@@ -9,9 +9,13 @@ import {
 	DEFAULT_RUN_SCORE,
 	LIVE_RUN_LIMITS,
 	STUDIO_RUN_WORLDS,
+	continueRequestProblem,
 	forRecipient,
 	gateVerdict,
 	studioRunLimits,
+	unusedContinueKeys,
+	type ContinueRefusalCode,
+	type ContinueRequestState,
 } from "shared/run";
 import type { SilverGrantBreakdown } from "shared/wallet";
 
@@ -125,5 +129,67 @@ describe("forRecipient", () => {
 		const b = forRecipient(verdict, records, undefined, undefined);
 		expect(a).never.toBe(b);
 		expect(b.silver).toBe(undefined);
+	});
+});
+
+describe("continueRequestProblem (docs/CONTINUE.md CN6)", () => {
+	const good: ContinueRequestState = {
+		requestedRunId: "run-a",
+		openRunId: "run-a",
+		members: 1,
+		open: true,
+		max: 1,
+		granted: 0,
+		busy: false,
+	};
+
+	it("the player's open solo session, in a world with continues, under its maximum: allowed", () => {
+		expect(continueRequestProblem(good)).toBeUndefined();
+	});
+
+	it("each refusal, in order", () => {
+		const cases: Array<[Partial<ContinueRequestState>, ContinueRefusalCode]> = [
+			[{ requestedRunId: "" }, "bad_request"],
+			[{ openRunId: "run-b" }, "unknown_run"],
+			[{ open: false }, "unknown_run"],
+			[{ members: 2 }, "not_solo"],
+			[{ granted: 1 }, "maxed"],
+			[{ max: 0 }, "maxed"],
+			[{ busy: true }, "busy"],
+		];
+		for (const [change, code] of cases) expect(continueRequestProblem({ ...good, ...change })).toBe(code);
+		// A spread of `{ field: undefined }` does not clear the field in Luau: these two are written out.
+		const noContinues: ContinueRequestState = {
+			requestedRunId: "run-a",
+			openRunId: "run-a",
+			members: 1,
+			open: true,
+			max: undefined,
+			granted: 0,
+			busy: false,
+		};
+		expect(
+			continueRequestProblem({
+				requestedRunId: "run-a",
+				openRunId: undefined,
+				members: 0,
+				open: false,
+				max: undefined,
+				granted: 0,
+				busy: false,
+			}),
+		).toBe("unknown_run");
+		expect(continueRequestProblem(noContinues)).toBe("no_continues");
+	});
+});
+
+describe("unusedContinueKeys (docs/CONTINUE.md CND5)", () => {
+	it("the keys past the ones the replay saw used", () => {
+		expect(unusedContinueKeys(["a#1"], 0)).toEqual(["a#1"]);
+		expect(unusedContinueKeys(["a#1"], 1)).toEqual([]);
+		expect(unusedContinueKeys(["a#1", "a#2", "a#3"], 1)).toEqual(["a#2", "a#3"]);
+		expect(unusedContinueKeys([], 0)).toEqual([]);
+		expect(unusedContinueKeys(["a#1"], 5)).toEqual([]);
+		expect(unusedContinueKeys(["a#1"], -1)).toEqual(["a#1"]);
 	});
 });

@@ -9,6 +9,7 @@ import { dailyDay } from "shared/daily";
 import { SlidingWindowLimiter } from "shared/run";
 import { playerDataKey } from "shared/settings";
 import {
+	CONTINUE_FAKE_ATTRIBUTE,
 	COSMETIC_PASS_FAKE_ATTRIBUTE,
 	MemoryWalletStore,
 	WALLET,
@@ -17,9 +18,11 @@ import {
 	WalletBook,
 	armoryPurchaseEvent,
 	itemPurchaseEvent,
+	continueStatusFields,
 	cosmeticPassStatusFields,
 	encodeWalletDoc,
 	grantEconomyEvents,
+	parseFakeContinue,
 	parseFakePasses,
 	parseFakeShop,
 	parseFakeWallet,
@@ -27,6 +30,9 @@ import {
 	silverShopStatusFields,
 	walletEchoId,
 	walletPurchaseNotice,
+	type ContinueBookResult,
+	type ContinuePurchaseBookResult,
+	type FakeContinue,
 	type FakePasses,
 	type FakeShop,
 	type SilverPack,
@@ -155,6 +161,12 @@ export class WalletService implements OnStart {
 					for (const player of Players.GetPlayers()) this.send(player);
 				}),
 			);
+			// docs/CONTINUE.md CN6: the continue's fields follow KV_FakeContinue live.
+			this.janitor.Add(
+				Workspace.GetAttributeChangedSignal(CONTINUE_FAKE_ATTRIBUTE).Connect(() => {
+					for (const player of Players.GetPlayers()) this.send(player);
+				}),
+			);
 			// docs/COSMETICS.md CSD13: the Robux-only items on sale (robuxItems) follow KV_FakePasses live.
 			this.janitor.Add(
 				Workspace.GetAttributeChangedSignal(COSMETIC_PASS_FAKE_ATTRIBUTE).Connect(() => {
@@ -241,6 +253,43 @@ export class WalletService implements OnStart {
 		const status = this.status(player);
 		status.purchase = walletPurchaseNotice(grant);
 		Events.wallet.fire(player, status);
+	}
+
+	/**
+	 * SilverShopService's receipt router (docs/CONTINUE.md CND2): one continue receipt saves one continue, through the
+	 * book (loaded or not, on this server or not). May yield.
+	 */
+	purchaseContinue(receipt: SilverReceipt): ContinuePurchaseBookResult {
+		return this.book.continuePurchase(receipt.playerId, receipt);
+	}
+
+	/** RunSessionService (docs/CONTINUE.md CN6): a run takes one saved continue under `key`. May yield. */
+	useContinue(userId: number, key: string): ContinueBookResult {
+		return this.book.continueUse(userId, key);
+	}
+
+	/** RunSessionService (docs/CONTINUE.md CND5): the continue taken under `key` was never used. May yield. */
+	returnContinue(userId: number, key: string): ContinueBookResult {
+		return this.book.continueReturn(userId, key);
+	}
+
+	/** The player (if here and loaded) gets a `wallet` push: their saved continues changed. */
+	pushContinues(userId: number): void {
+		const player = Players.GetPlayerByUserId(userId);
+		if (player !== undefined) this.send(player);
+	}
+
+	/**
+	 * The Studio continue fake in force (CONTINUE_FAKE_ATTRIBUTE, parseFakeContinue), or undefined (live servers, unset
+	 * or unparsable).
+	 */
+	fakeContinue(): FakeContinue | undefined {
+		if (!RunService.IsStudio()) return undefined;
+		const raw = Workspace.GetAttribute(CONTINUE_FAKE_ATTRIBUTE);
+		if (raw === undefined) return undefined;
+		const fake = parseFakeContinue(raw);
+		if (fake === undefined) log.warn("BAD_FAKE", `${CONTINUE_FAKE_ATTRIBUTE} = ${tostring(raw)} ignored`);
+		return fake;
 	}
 
 	/**
@@ -392,6 +441,10 @@ export class WalletService implements OnStart {
 			// docs/COSMETICS.md CSD13: the Robux-only cosmetics on sale here (their passes, or Studio's fake price).
 			const robux = cosmeticPassStatusFields(game.GameId, this.fakePasses());
 			if (robux.size() > 0) status.robuxItems = robux;
+			// docs/CONTINUE.md CN6: the continue's product here (or Studio's fake price); the offer needs one of them.
+			const cont = continueStatusFields(game.GameId, this.fakeContinue());
+			if (cont.continueProduct !== undefined) status.continueProduct = cont.continueProduct;
+			if (cont.continueFakePrice !== undefined) status.continueFakePrice = cont.continueFakePrice;
 		}
 		return status;
 	}

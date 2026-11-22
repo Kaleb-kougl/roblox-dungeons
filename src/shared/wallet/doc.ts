@@ -4,12 +4,15 @@
  * old-shaped value reads as an empty wallet.
  *
  * Stored as `{ v: 1, earned, spent, own: { [itemId]: level }, eq?: { [slot]: itemId }, runs: string[], runDay?,
- * dailyDay?, bought?, receipts? }` plus any field a newer build added:
+ * dailyDay?, bought?, receipts?, continues?, contUses? }` plus any field a newer build added:
  *   earned / spent  non-negative integers; earned is Silver from PLAY only (grants); the balance is
  *                   earned + bought - spent (never stored, never below 0)
  *   bought          Silver bought with Robux (docs/SILVER_SHOP.md SHD9; absent = 0)
  *   receipts        the last SILVER_SHOP.receiptRing granted developer-product PurchaseIds, oldest first (SHD2: a
  *                   receipt whose id is in it is a duplicate)
+ *   continues       continues bought with Robux and not used yet (docs/CONTINUE.md CND2; absent = 0)
+ *   contUses        the last CONTINUE_WALLET.useRing keys under which a run took a saved continue or gave one back,
+ *                   oldest first (a use whose key is in it took its continue already)
  *   own             item id -> level owned (>= 1); a catalogue item is clamped to its levels, an id the catalogue does
  *                   not know (a newer server's item) is kept as stored, so a transaction never deletes it
  *   eq              slot -> item id (cosmetics, phase 2)
@@ -26,7 +29,7 @@
  */
 import { DEFAULT_CHARACTER, type CharacterId, type UpgradeLevels } from "shared/characters";
 import { ARMORY_CATALOG, UPGRADE_ITEM, armoryItem, characterUnlock, type ArmoryItem } from "./catalog";
-import { SILVER_SHOP, WALLET, WALLET_DOC_VERSION } from "./config";
+import { CONTINUE_WALLET, SILVER_SHOP, WALLET, WALLET_DOC_VERSION } from "./config";
 
 /**
  * A player's wallet in memory: the decoded form of the stored document (the file comment describes each field and the
@@ -47,6 +50,10 @@ export interface WalletDoc {
 	bought?: number;
 	/** The last granted PurchaseIds, oldest first (absent: none). */
 	receipts?: string[];
+	/** Saved continues: bought with Robux, not used yet (absent: 0). */
+	continues?: number;
+	/** The last continue use / return keys, oldest first (absent: none). */
+	contUses?: string[];
 	/** Top-level fields this build does not know, kept as stored (absent: none). */
 	extra?: Map<string, unknown>;
 }
@@ -63,6 +70,8 @@ const KNOWN_FIELDS: ReadonlySet<string> = new Set([
 	"dailyDay",
 	"bought",
 	"receipts",
+	"continues",
+	"contUses",
 ]);
 
 /** The levels of the upgrade tracks with a sim lever: shared/characters UpgradeLevels (the run session's input). */
@@ -99,6 +108,8 @@ export function cloneWalletDoc(d: Readonly<WalletDoc>): WalletDoc {
 	if (d.dailyDay !== undefined) out.dailyDay = d.dailyDay;
 	if (d.bought !== undefined) out.bought = d.bought;
 	if (d.receipts !== undefined) out.receipts = [...d.receipts];
+	if (d.continues !== undefined) out.continues = d.continues;
+	if (d.contUses !== undefined) out.contUses = [...d.contUses];
 	if (d.extra !== undefined) out.extra = copyMap(d.extra);
 	return out;
 }
@@ -170,6 +181,19 @@ export function decodeWalletDoc(raw: unknown, catalog: ReadonlyArray<ArmoryItem>
 		while (kept.size() > SILVER_SHOP.receiptRing) kept.remove(0);
 		if (kept.size() > 0) doc.receipts = kept;
 	}
+	const continues = count(r.continues);
+	if (continues > 0) doc.continues = continues;
+	const contUses = r.contUses;
+	if (typeIs(contUses, "table")) {
+		const list = contUses as unknown as ReadonlyArray<unknown>;
+		const kept: string[] = [];
+		for (let i = 0; i < list.size(); i++) {
+			const id = list[i];
+			if (isId(id)) kept.push(id);
+		}
+		while (kept.size() > CONTINUE_WALLET.useRing) kept.remove(0);
+		if (kept.size() > 0) doc.contUses = kept;
+	}
 	const extra = new Map<string, unknown>();
 	for (const [k, v] of pairs(r as unknown as ReadonlyMap<unknown, unknown>)) {
 		if (typeIs(k, "string") && !KNOWN_FIELDS.has(k)) extra.set(k, v);
@@ -206,6 +230,8 @@ export function encodeWalletDoc(d: Readonly<WalletDoc>): unknown {
 	if (d.dailyDay !== undefined) out.dailyDay = d.dailyDay;
 	if (d.bought !== undefined && d.bought > 0) out.bought = d.bought;
 	if (d.receipts !== undefined && d.receipts.size() > 0) out.receipts = [...d.receipts];
+	if (d.continues !== undefined && d.continues > 0) out.continues = d.continues;
+	if (d.contUses !== undefined && d.contUses.size() > 0) out.contUses = [...d.contUses];
 	return out;
 }
 
@@ -228,7 +254,8 @@ export function walletDocsEqual(a: Readonly<WalletDoc>, b: Readonly<WalletDoc>):
 		return false;
 	}
 	if (!mapsEqual(a.own, b.own) || !mapsEqual(a.eq, b.eq) || !mapsEqual(a.extra, b.extra)) return false;
-	if ((a.bought ?? 0) !== (b.bought ?? 0)) return false;
+	if ((a.bought ?? 0) !== (b.bought ?? 0) || (a.continues ?? 0) !== (b.continues ?? 0)) return false;
+	if (!listsEqual(a.contUses ?? [], b.contUses ?? [])) return false;
 	if (!listsEqual(a.runs, b.runs) || !listsEqual(a.receipts ?? [], b.receipts ?? [])) return false;
 	return true;
 }

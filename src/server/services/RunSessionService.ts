@@ -15,7 +15,7 @@ import {
 import { LobbyRunTracker, type LobbyRunStart } from "shared/lobby";
 import type { LeaderboardPostStatus, RunFinishVerdict } from "shared/network";
 import type { RunRecordsResult } from "shared/records";
-import { planRunGrants, type SilverGrantBreakdown } from "shared/wallet";
+import { CONTINUE_WALLET, continueUseKey, planRunGrants, type SilverGrantBreakdown } from "shared/wallet";
 import {
 	DEFAULT_RUN_SCORE,
 	MAX_RUN_ID_CHARS,
@@ -31,7 +31,10 @@ import {
 	SEGMENT_REPLAY_SLICE_TICKS,
 	SEGMENT_SUBMIT_RATE,
 	SlidingWindowLimiter,
+	continueRequestProblem,
 	forRecipient,
+	unusedContinueKeys,
+	type ContinueRefusalCode,
 	replayTurn,
 	truncateReason,
 	type RunFinal,
@@ -71,6 +74,13 @@ interface SessionMeta {
 	release?: () => void;
 	pumping: boolean;
 	/**
+	 * docs/CONTINUE.md CN6: the wallet keys of the continues this run was handed (shared/wallet continueUseKey), in
+	 * order. A concluded run gives back the ones its replay never saw used (CND5).
+	 */
+	continueKeys?: string[];
+	/** A `continueRun` of this run is in its wallet transaction. */
+	continuing?: boolean;
+	/**
 	 * Party runs, captured when the lockstep session handed its final to the validator: per member the first tick of
 	 * their leave frame (PARTY_NOT_LEFT: never), for the co-op credit (shared/leaderboard partyContributors).
 	 */
@@ -94,6 +104,11 @@ export type LobbyRunStartResult = { readonly ok: true } | { readonly ok: false; 
  *                  other call is dropped unanswered) -> validator.offer
  *                  (cheap checks) -> a pump replays it through RunValidationService's replay queue (one segment per
  *                  queue turn, ReplayBudget yields) -> `segmentVerdict` per segment
+ *   continueRun    docs/CONTINUE.md CN6: rate limit (CONTINUE_WALLET.rate) -> the player's open solo session of that id, in
+ *                  a world with continues, under its maximum (shared/run continueRequestProblem) -> ONE wallet
+ *                  transaction takes a saved continue under the run's key (WalletService.useContinue) -> the validator
+ *                  may see one more continue used (grantContinue) -> `continueResult`. A concluded run gives back the
+ *                  continues its replay never saw used, and its all-time board post is the score at the first death
  *   finishRun      rate limit (RUN_FINISH_RATE; over it the call is dropped) -> validator.finish -> decided once the last segment is replayed -> `runFinished` (accepted runs
  *                  go to LeaderboardService and RecordsService, and fire RunValidationService's accepted listeners:
  *                  telemetry). The verdict carries each recipient's own personal records result (`records`).
@@ -150,6 +165,10 @@ export class RunSessionService implements OnStart {
 	private readonly segmentLimiter = new SlidingWindowLimiter<Player>(
 		SEGMENT_SUBMIT_RATE.count,
 		SEGMENT_SUBMIT_RATE.windowSeconds,
+	);
+	private readonly continueLimiter = new SlidingWindowLimiter<Player>(
+		CONTINUE_WALLET.rate.count,
+		CONTINUE_WALLET.rate.windowSeconds,
 	);
 	private readonly finishLimiter = new SlidingWindowLimiter<Player>(
 		RUN_FINISH_RATE.count,
@@ -213,6 +232,11 @@ export class RunSessionService implements OnStart {
 			}),
 		);
 		this.janitor.Add(
+			Events.continueRun.connect((player, request) => {
+				if (player.Parent !== undefined) this.continueRun(player, request);
+			}),
+		);
+		this.janitor.Add(
 			Events.lockstepInput.connect((player, runId, firstTick, data) => {
 				if (player.Parent === undefined) return; // PlayerRemoving already forgot their limiter entries
 				if (!this.inputLimiter.tryAcquire(player, os.clock())) return;
@@ -256,6 +280,7 @@ export class RunSessionService implements OnStart {
 				this.startLimiter.forget(player);
 				this.segmentLimiter.forget(player);
 				this.finishLimiter.forget(player);
+				this.continueLimiter.forget(player);
 				this.inputLimiter.forget(player);
 				this.hashLimiter.forget(player);
 				this.finalLimiter.forget(player);
@@ -770,11 +795,85 @@ export class RunSessionService implements OnStart {
 	}
 
 	/** A run was decided: forget the session, report it, post it, answer the client. */
+	/**
+	 * `continueRun` (docs/CONTINUE.md CN6, CND3): the limiter first; then the pure checks on the player's open solo
+	 * session (shared/run continueRequestProblem); then ONE wallet transaction that takes a saved continue under this
+	 * run's key (it yields); only when that committed and the session is still open does the validator learn that one
+	 * more continue may be used. A run that ended while the transaction ran gives the continue straight back.
+	 */
+	private continueRun(player: Player, request: unknown): void {
+		const now = os.clock();
+		const allowed = this.continueLimiter.tryAcquire(player, now);
+		const t = typeIs(request, "table") ? (request as Record<string, unknown>) : undefined;
+		const requestId = t !== undefined && typeIs(t.requestId, "number") ? t.requestId : 0;
+		const runId = t !== undefined && typeIs(t.runId, "string") && t.runId.size() <= MAX_RUN_ID_CHARS ? t.runId : "";
+		const refuse = (code: ContinueRefusalCode) => {
+			log.info("CONTINUE_REFUSED", `${player.UserId} run ${runId}: ${code}`);
+			if (player.Parent !== undefined) Events.continueResult.fire(player, { requestId, runId, ok: false, code });
+		};
+		if (!allowed) return refuse("rate_limited");
+		const session = this.registry.openSession(player.UserId);
+		const meta = session !== undefined ? this.meta.get(session) : undefined;
+		const problem = continueRequestProblem({
+			requestedRunId: runId,
+			openRunId: session !== undefined && meta !== undefined ? session.runId : undefined,
+			members: session?.members.size() ?? 0,
+			open: session?.validator.getStatus() === "open",
+			max: session?.setup.config.continues?.max,
+			granted: session?.validator.continues().granted ?? 0,
+			busy: meta?.continuing === true,
+		});
+		if (problem !== undefined || session === undefined || meta === undefined)
+			return refuse(problem ?? "unknown_run");
+		const key = continueUseKey(runId, session.validator.continues().granted + 1);
+		if (key === undefined) return refuse("bad_request");
+		meta.continuing = true;
+		const r = this.wallet.useContinue(player.UserId, key);
+		meta.continuing = false;
+		if (!r.ok) return refuse(r.reason === "noContinue" ? "none_saved" : "failed");
+		// The run ended while the transaction ran (the player left, a restart replaced it): give the continue back.
+		if (!this.meta.has(session) || session.validator.getStatus() !== "open") {
+			task.spawn(() => this.returnContinue(player.UserId, key));
+			return refuse("failed");
+		}
+		session.validator.grantContinue();
+		const keys = meta.continueKeys ?? [];
+		keys.push(key);
+		meta.continueKeys = keys;
+		this.registry.touch(session, os.clock());
+		log.info(
+			"CONTINUE",
+			`${player.UserId} run ${runId}: continue ${keys.size()} handed out (saved ${r.saved ?? 0})`,
+		);
+		this.wallet.pushContinues(player.UserId);
+		if (player.Parent !== undefined) {
+			Events.continueResult.fire(player, { requestId, runId, ok: true, saved: r.saved });
+		}
+	}
+
+	/** One continue goes back to the wallet (CND5). Yields. */
+	private returnContinue(userId: number, key: string): void {
+		const r = this.wallet.returnContinue(userId, key);
+		if (r.ok) {
+			log.info("CONTINUE_RETURNED", `${userId} ${key}: saved ${r.saved ?? 0}`);
+			this.wallet.pushContinues(userId);
+		} else log.warn("CONTINUE_RETURN_FAILED", `${userId} ${key}: ${r.reason ?? "?"}`);
+	}
+
 	private conclude(player: Player | undefined, session: RunSession, result: SegmentedRunResult): void {
 		const meta = this.meta.get(session);
 		if (meta === undefined) return; // already concluded
 		this.meta.delete(session);
 		this.registry.remove(session);
+		// docs/CONTINUE.md CND5: a continue the run was handed and its replay never saw used goes back to the wallet.
+		if (meta.continueKeys !== undefined) {
+			for (const key of unusedContinueKeys(meta.continueKeys, session.validator.continues().used)) {
+				task.spawn(() => this.returnContinue(session.ownerId, key));
+			}
+		}
+		// docs/CONTINUE.md CND6: the all-time boards rank a continued run by its score at the first death; records and
+		// Silver read the whole run.
+		const boardScore = result.firstDeathScore ?? result.score;
 		// A lobby's run (any outcome): the lobby goes back to forming (its members are no longer busy by now).
 		const lobbyId = this.lobbyRuns.concluded(session.runId);
 		if (lobbyId !== undefined) this.lobbyRunEnded(lobbyId, `run ${session.runId} concluded`);
@@ -813,8 +912,8 @@ export class RunSessionService implements OnStart {
 					worldKind: session.worldKind,
 					members: credited,
 					partySize: session.members.size(),
-					score: result.score.score,
-					floor: result.score.floor,
+					score: boardScore.score,
+					floor: boardScore.floor,
 					at: os.time(),
 					debug: session.debug,
 					died: s.died,

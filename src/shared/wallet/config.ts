@@ -145,6 +145,36 @@ export const SILVER_SHOP_FAKE_ATTRIBUTE = "KV_FakeShop";
 /** Keywords of SILVER_SHOP_FAKE_ATTRIBUTE (compared lower-cased). */
 export const SILVER_SHOP_FAKE_KEYWORDS = table.freeze({ off: "off" });
 
+/** The wallet side of continues (docs/CONTINUE.md CN5, CN6). Data only. */
+export interface ContinueWalletTunables {
+	/** PurchaseIds kept in the doc's receipt ring (the Silver shop's ring: one ring for every product). */
+	readonly receiptRing: number;
+	/** Use and return keys kept in the doc (`contUses`). */
+	readonly useRing: number;
+	/** Per-player budget for `continueRun` and Studio's `continueFakeBuy`. */
+	readonly rate: { readonly count: number; readonly windowSeconds: number };
+}
+
+/**
+ * The continue's wallet tunables (see ContinueWalletTunables): the receipt ring is the Silver shop's 128; the doc keeps
+ * the last 32 use and return keys; a client may send 6 continue requests per 60 s.
+ */
+export const CONTINUE_WALLET: ContinueWalletTunables = table.freeze({
+	receiptRing: SILVER_SHOP.receiptRing,
+	useRing: 32,
+	rate: table.freeze({ count: 6, windowSeconds: 60 }),
+});
+
+/**
+ * Studio-only Workspace attribute (String): fake the continue's developer product (parseFakeContinue). `off` sells
+ * none; one whole Robux price (`15`) shows the offer at that price, and a press saves a continue straight into the
+ * Studio memory store through the same transform. Ignored on live servers.
+ */
+export const CONTINUE_FAKE_ATTRIBUTE = "KV_FakeContinue";
+
+/** Keywords of CONTINUE_FAKE_ATTRIBUTE (compared lower-cased). */
+export const CONTINUE_FAKE_KEYWORDS = table.freeze({ off: "off" });
+
 /**
  * Robux-only cosmetics (docs/COSMETICS.md CSD13): every animated cosmetic is sold through a Roblox game pass. Data only.
  */
