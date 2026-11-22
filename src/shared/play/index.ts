@@ -24,6 +24,7 @@ export * from "./inputMapping";
 export * from "./liveRun";
 export * from "./rebindFlow";
 export * from "./runOverGate";
+export * from "./continueOffer";
 export * from "./snapshot";
 export * from "./submitPolicy";
 export * from "./touch";

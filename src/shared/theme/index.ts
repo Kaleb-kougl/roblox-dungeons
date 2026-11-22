@@ -212,6 +212,8 @@ export { secretArtProblems, type SecretArtProblem } from "./secretArt";
 // Roblox port (docs/SILVER.md SV7): Silver's strings, sounds, colour role and optional art ids, and its colour report
 export * from "./silver";
 export * from "./silverShop";
+// docs/CONTINUE.md CN8: the continue offer's strings
+export * from "./continue";
 export { SILVER_COLOR_RULES, silverReport, type SilverColorEntry, type SilverColorRules } from "./silverColors";
 // docs/COSMETICS.md CS3 / CS10: cosmetic colours, the Prismatic stops and strings; the readability report.
 export * from "./cosmetics";

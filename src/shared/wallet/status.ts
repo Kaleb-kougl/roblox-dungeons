@@ -94,6 +94,11 @@ export interface WalletStatus {
 	robuxItems?: WalletRobuxItem[];
 	/** A Robux-only cosmetic just granted to this player from its game pass (a purchase, or found owned at the join). */
 	passPurchase?: WalletPassNotice;
+	/**
+	 * Runs this wallet has been paid for, as far as its run ring remembers (at most WALLET.runRing). The continue offer
+	 * waits for a new account's first runs by it (docs/CONTINUE.md OC12). Absent: none.
+	 */
+	runsPaid?: number;
 	/** Saved continues (docs/CONTINUE.md CND2, CND5): bought with Robux and not used yet. Absent: none. */
 	continues?: number;
 	/**
@@ -133,6 +138,7 @@ export function walletStatusOf(
 	if (own.size() > 0) status.own = own;
 	const continues = savedContinues(doc);
 	if (continues > 0) status.continues = continues;
+	if (doc.runs.size() > 0) status.runsPaid = doc.runs.size();
 	if (doc.eq !== undefined) {
 		const equipped: WalletEquippedEntry[] = [];
 		for (const [slot, itemId] of doc.eq) equipped.push({ slot, itemId });

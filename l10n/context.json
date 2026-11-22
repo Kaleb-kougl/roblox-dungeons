@@ -5512,5 +5512,75 @@
 		"note": "Armory screen, Cosmetics tab (looks bought with Silver, the currency kept between runs): an item's name, a colour for the sparks when a bullet grazes past you or your shield blocks bullets. The first word is a colour name.",
 		"max": 24,
 		"example": "Orchid Sparks"
+	},
+	"continue.title": {
+		"note": "When a solo run ends in a death, a panel offers to continue the same run by buying one continue with Robux (Roblox's own purchase prompt), with Give up beside it: the panel's title.",
+		"max": 24,
+		"example": "You fell"
+	},
+	"continue.run": {
+		"note": "When a solo run ends in a death, a panel offers to continue the same run by buying one continue with Robux (Roblox's own purchase prompt), with Give up beside it: the run so far, under the title. {floor} is the floor number, {score} the score (whole numbers).",
+		"max": 36,
+		"example": "Floor 7 · 18790"
+	},
+	"continue.stat.chasing": {
+		"note": "When a solo run ends in a death, a panel offers to continue the same run by buying one continue with Robux (Roblox's own purchase prompt), with Give up beside it: how close the run's score is to the player's best score. {percent} is a whole number below 100 or exactly 100, {gap} the points still missing.",
+		"max": 52,
+		"example": "82% of your best · 4120 to go"
+	},
+	"continue.stat.passed": {
+		"note": "When a solo run ends in a death, a panel offers to continue the same run by buying one continue with Robux (Roblox's own purchase prompt), with Give up beside it: the run's score is already above the player's best. {margin} is how many points above. Keep NEW BEST short and loud, as on the score panel.",
+		"max": 52,
+		"example": "NEW BEST +3120 · keep it going"
+	},
+	"continue.stat.first": {
+		"note": "When a solo run ends in a death, a panel offers to continue the same run by buying one continue with Robux (Roblox's own purchase prompt), with Give up beside it: the player has no best score yet. {floor} is the floor number.",
+		"max": 44,
+		"example": "Floor 3 · your first record"
+	},
+	"continue.deepest": {
+		"note": "When a solo run ends in a death, a panel offers to continue the same run by buying one continue with Robux (Roblox's own purchase prompt), with Give up beside it: a second line when the death was on the deepest floor the player has ever reached.",
+		"max": 44,
+		"example": "One more floor for a new deepest"
+	},
+	"continue.buy": {
+		"note": "When a solo run ends in a death, a panel offers to continue the same run by buying one continue with Robux (Roblox's own purchase prompt), with Give up beside it: the button that continues the run, while Roblox's price is not shown.",
+		"max": 20,
+		"example": "Continue"
+	},
+	"continue.buyPrice": {
+		"note": "When a solo run ends in a death, a panel offers to continue the same run by buying one continue with Robux (Roblox's own purchase prompt), with Give up beside it: the button that continues the run, with Roblox's price. {robux} is a whole number of Robux (Roblox's currency; keep the word Robux).",
+		"max": 32,
+		"example": "Continue · 15 Robux"
+	},
+	"continue.buyPriceIcon": {
+		"note": "When a solo run ends in a death, a panel offers to continue the same run by buying one continue with Robux (Roblox's own purchase prompt), with Give up beside it: the button that continues the run, shown beside Roblox's Robux icon, so without the word Robux. {robux} is a whole number.",
+		"max": 24,
+		"example": "Continue · 15"
+	},
+	"continue.useSaved": {
+		"note": "When a solo run ends in a death, a panel offers to continue the same run by buying one continue with Robux (Roblox's own purchase prompt), with Give up beside it: the button when the player already owns a continue bought earlier and not used; it costs nothing now.",
+		"max": 30,
+		"example": "Use saved continue"
+	},
+	"continue.giveUp": {
+		"note": "When a solo run ends in a death, a panel offers to continue the same run by buying one continue with Robux (Roblox's own purchase prompt), with Give up beside it: the button that ends the run instead.",
+		"max": 18,
+		"example": "Give up"
+	},
+	"continue.working": {
+		"note": "When a solo run ends in a death, a panel offers to continue the same run by buying one continue with Robux (Roblox's own purchase prompt), with Give up beside it: shown after the purchase while the game brings the player back.",
+		"max": 32,
+		"example": "Getting you up..."
+	},
+	"continue.saved": {
+		"note": "A short notice over the run-over screen: the player bought a continue, the game could not use it in time, and it is kept for their next run.",
+		"max": 52,
+		"example": "Your continue is saved for next time"
+	},
+	"continue.option": {
+		"note": "Options screen: the label of an On / Off row that turns the continue offer (a panel offering to continue a run after a death for Robux) on or off.",
+		"max": 24,
+		"example": "Continue offer"
 	}
 }
