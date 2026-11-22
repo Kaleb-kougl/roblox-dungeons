@@ -137,7 +137,10 @@ export function buildRunConfig(seed: number, options: RunConfigOptions = {}): Ru
 	const world = options.world ?? "game";
 	const partySize = options.partySize ?? 1;
 	// Always scored; the boss door has no meaning there.
-	if (world === "endless") return buildEndlessRunConfig(seed, partySize, { characters: options.characters });
+	// docs/CONTINUE.md CND4: the endless world's solo runs carry continues, here as in ./worlds.ts (the client builds its
+	// run from the registry and a whole-run submission is replayed from here: the two configs must hash alike).
+	if (world === "endless")
+		return buildEndlessRunConfig(seed, partySize, { characters: options.characters, continues: true });
 	if (world === "greybox") {
 		const grey: SimConfig =
 			options.scoring !== undefined ? { ...DEFAULT_SIM_CONFIG, scoring: options.scoring } : DEFAULT_SIM_CONFIG;

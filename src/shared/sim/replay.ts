@@ -32,6 +32,7 @@ import { writePactsHash } from "./pacts/pacts";
 import { writeGoldenHash } from "./golden/golden";
 import { writeSecretsHash } from "./secrets/secrets";
 import { writeSilverHash } from "./silver/silver";
+import { writeContinuesHash } from "./continues/continues";
 import { isFiniteNumber, isIntegerNumber, numberToJsString } from "./jsnum";
 import { isJsonArray, isJsonObject, jsonToJsString, parseJson, type JsonValue } from "./json";
 import { jsMin } from "shared/jsmath";
@@ -219,6 +220,8 @@ export function writeHashFields(state: Readonly<SimState>, out: number[]): numbe
 	// Secret rooms (docs/SECRET_ROOMS.md SR4), only when the run has them, appended last (after golden).
 	if (state.secrets !== undefined) writeSecretsHash(state.secrets, out);
 	if (state.silver !== undefined) writeSilverHash(state.silver, out);
+	// Continues (docs/CONTINUE.md CN1), only when the run has them, appended last (after silver).
+	if (state.continues !== undefined) writeContinuesHash(state.continues, out);
 	return out;
 }
 

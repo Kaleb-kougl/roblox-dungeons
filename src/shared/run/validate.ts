@@ -15,6 +15,7 @@ import {
 	Button,
 	PORT_BUTTONS,
 	decodeRecording,
+	continuesUsedOf,
 	hashState,
 	isPartyWiped,
 	type Recording,
@@ -73,7 +74,9 @@ export type RunRejectCode =
 	| "spawn_mismatch"
 	| "replay_error"
 	| "hash_mismatch"
-	| "summary_mismatch";
+	| "summary_mismatch"
+	// docs/CONTINUE.md CND3: a whole-run submission has no server to hand out a continue, so it may not use one
+	| "continue_unpaid";
 
 /**
  * The server's verdict on a whole-run submission (`validateRun`). Every number in it is the server's own replay; the
@@ -297,6 +300,10 @@ export function validateRun(
 	const serverHash = hashState(state);
 	const summary = summarizeRun(state, telemetry);
 	const done = { serverHash, summary, telemetry };
+	const continued = continuesUsedOf(state);
+	if (continued > 0) {
+		return reject("continue_unpaid", `continue unpaid: ${continued} used in a whole-run submission`, done);
+	}
 	if (serverHash !== submission.claimedHash) {
 		return reject("hash_mismatch", `hash mismatch: claimed ${submission.claimedHash}, replay ${serverHash}`, done);
 	}

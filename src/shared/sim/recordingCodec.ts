@@ -54,7 +54,7 @@
 import { AXIS_MAX, EMPTY_INPUT, SIM_BUTTONS, isValidSimInput, type InputFrame } from "./input";
 import { isFiniteNumber, isIntegerNumber } from "./jsnum";
 import type { Recording } from "./replay";
-import { FORFEIT_BUTTON, MAX_PARTY_SIZE, PARTY_LEFT_BUTTON } from "./partyData";
+import { CONTINUE_BUTTON, FORFEIT_BUTTON, MAX_PARTY_SIZE, PARTY_LEFT_BUTTON } from "./partyData";
 
 /** Byte 0 of every (solo) binary recording. */
 export const BINARY_RECORDING_VERSION = 1;
@@ -68,9 +68,9 @@ export const PARTY_SIM_BUTTONS = bit32.bor(SIM_BUTTONS, PARTY_LEFT_BUTTON);
  * Every bit a recorded frame may carry, solo or party: SIM_BUTTONS plus FORFEIT_BUTTON (= PARTY_LEFT_BUTTON, so this
  * equals PARTY_SIM_BUTTONS; one bit, one meaning: the player leaves the run for good).
  */
-export const RECORDED_BUTTONS = bit32.bor(SIM_BUTTONS, FORFEIT_BUTTON, PARTY_LEFT_BUTTON);
-/** The recorded bits beyond SIM_BUTTONS (the one leave / forfeit bit). */
-const LEAVE_BITS = bit32.bor(FORFEIT_BUTTON, PARTY_LEFT_BUTTON);
+export const RECORDED_BUTTONS = bit32.bor(SIM_BUTTONS, FORFEIT_BUTTON, PARTY_LEFT_BUTTON, CONTINUE_BUTTON);
+/** The recorded bits beyond SIM_BUTTONS (the leave / forfeit bit and the continue bit, docs/CONTINUE.md). */
+const LEAVE_BITS = bit32.bor(FORFEIT_BUTTON, PARTY_LEFT_BUTTON, CONTINUE_BUTTON);
 const MIN_PARTY_STREAMS = 2;
 
 const OFFSET_SEED = 1;

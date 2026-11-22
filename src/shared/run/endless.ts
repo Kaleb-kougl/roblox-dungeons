@@ -70,6 +70,7 @@ import {
 	PELLETS_CONFIG,
 	ENDLESS_TREASURE_CONFIG,
 	SECRETS_CONFIG,
+	ENDLESS_CONTINUES_CONFIG,
 	ENDLESS_SILVER_CONFIG,
 	isValidPartySize,
 	type EndlessFloorWorld,
@@ -344,6 +345,12 @@ export interface EndlessRunOptions {
 	 * ./worlds.ts rosterUnlockFloors). Absent: ENDLESS_ROSTER_UNLOCK_FLOORS (false). True: the DSD9 rule (specs only).
 	 */
 	readonly unlockFloors?: boolean;
+	/**
+	 * docs/CONTINUE.md CN2 / CND4: the run has continues (SimConfig.continues = ENDLESS_CONTINUES_CONFIG). Only the
+	 * `endless` world sets it (./worlds.ts), and only a solo run gets them: a party size above 1 ignores it. Absent:
+	 * none (the Daily, dev, specs).
+	 */
+	readonly continues?: boolean;
 }
 
 /**
@@ -405,7 +412,12 @@ export function buildEndlessRunConfig(
 	// docs/SWORD_SPACING.md SPD6: the sword's spacing brake, read when the config is built (absent under
 	// SwordSpacing.WEB); a run-config field, so every floor of the run brakes the same way.
 	const spacing = swordSpacing();
-	const base: SimConfig = spacing !== undefined ? { ...solo, spacing } : solo;
+	const spaced: SimConfig = spacing !== undefined ? { ...solo, spacing } : solo;
+	// docs/CONTINUE.md CN2: solo runs of a world that asks for them (the endless world) only.
+	const base: SimConfig =
+		options.continues === true && partySize === DEFAULT_PARTY_SIZE
+			? { ...spaced, continues: ENDLESS_CONTINUES_CONFIG }
+			: spaced;
 	const characters = options.characters !== undefined ? partyCharacters(options.characters, partySize) : undefined;
 	const upgrades = characters !== undefined ? partyUpgrades(options.upgrades, partySize) : undefined;
 	const config =

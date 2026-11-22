@@ -156,7 +156,12 @@ function registerBuiltinWorlds(): void {
 	// Endless mode (always scored; the boss door has no meaning there). One line per new world.
 	// docs/ARCHER.md AR4: endless / daily / dev build every player's character (the Knight for a missing pick).
 	registerRunWorld(ENDLESS_WORLD_KIND, (seed, o) =>
-		buildEndlessRunConfig(seed, o.partySize, { characters: o.characters ?? [], upgrades: o.upgrades }),
+		buildEndlessRunConfig(seed, o.partySize, {
+			characters: o.characters ?? [],
+			upgrades: o.upgrades,
+			// docs/CONTINUE.md CND4: the endless world's solo runs only (never the Daily, dev or a party).
+			continues: true,
+		}),
 	);
 	// The Daily (docs/DAILY.md): the endless descent, identical setup for the same seed. The server picks its seed of
 	// the day (RunSessionDeps.dailySeed, a server-only secret); a server world (not SERVER_REFUSED_WORLDS).

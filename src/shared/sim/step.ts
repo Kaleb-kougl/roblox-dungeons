@@ -23,7 +23,7 @@ import { clearScoreEvents, stepScore, type ScoringConfig } from "./score/score";
 import { clearRunEvents, closeDraft, stepDraft, stepRun } from "./progression/progression";
 import { SOLO_PLAYER, isDraftOpen } from "./progression/runMods";
 import { hasLeftBit, markPlayerLeft, partySize, playerAt, weaponsAt, type PartyConfig } from "./party";
-import { FORFEIT_BUTTON } from "./partyData";
+import { CONTINUE_BUTTON, FORFEIT_BUTTON } from "./partyData";
 import type { TutorialSimConfig } from "./tutorial/tutorial";
 import { clearBreakableEvents, type BreakablesConfig } from "./breakables/breakables";
 import { clearDropsEvents, stepDrops, type DropsConfig } from "./drops/drops";
@@ -45,6 +45,7 @@ import { clearSecretsEvents } from "./secrets/secrets";
 import { stepSecrets } from "./secrets/stepSecrets";
 import type { SecretsConfig } from "./secrets/secretsData";
 import { clearSilverEvents, type SilverConfig } from "./silver/silver";
+import { clearContinuesEvents, continueSoloRun, type ContinuesConfig } from "./continues/continues";
 import type { SolidCells } from "shared/dungeon";
 import type { PlayerTraits } from "./playerData";
 import { tickSpacing } from "./combat/spacing";
@@ -314,6 +315,16 @@ export interface SimConfig {
 	 */
 	silver?: SilverConfig;
 	/**
+	 * Continues (docs/CONTINUE.md CN1, continues/continues.ts): presence turns them on (ENDLESS_CONTINUES_CONFIG is the
+	 * game's, on the solo endless world only). Absent: no continues state, nothing extra hashed, CONTINUE_BUTTON does
+	 * nothing (every fixture, M1, the tutorial, the Daily, co-op). Present: state.continues is created, a solo tick whose
+	 * input carries CONTINUE_BUTTON while the player is dead and a continue is left brings the player back, and it is
+	 * hashed as the "continues" subsystem, appended after every other group (after "silver"). No score source, no rng.
+	 *
+	 * State: {@link SimState.continues}.
+	 */
+	continues?: ContinuesConfig;
+	/**
 	 * Sword spacing (docs/SWORD_SPACING.md Design 1-4, SP2 / SP3; a Roblox-port retune): the Knight's walk while attacking
 	 * (the weapon's `spacing` hook) and the finisher's lunge stop at a contact enemy's keep distance. Read from the RUN
 	 * config (step() / stepParty, never a floor's world, like `traits`); shared/run `swordSpacing()` sets it in every live
@@ -346,8 +357,9 @@ const partyPrev: number[] = [];
  *
  * Tick order (fixed; part of the determinism contract):
  *   1. clear per-tick events (and the score's, the breakables', the drops', the affixes', the builds', the pellets',
- *      the treasure's, the pacts', the Goldling's, the secrets', the Silver's); then FORFEIT_BUTTON ("Leave run") -> forfeitSoloRun:
- *      the player dies at this tick; then (dev runs only) a DEV_GOD_BUTTON edge toggles god mode (stepDevToggle)
+ *      the treasure's, the pacts', the Goldling's, the secrets', the Silver's, the continues'); then FORFEIT_BUTTON ("Leave run") -> forfeitSoloRun:
+ *      the player dies at this tick; else CONTINUE_BUTTON -> continueSoloRun (only with config.continues: a dead
+ *      player with a continue left comes back, docs/CONTINUE.md); then (dev runs only) a DEV_GOD_BUTTON edge toggles god mode (stepDevToggle)
  *   2. stepPlayer  (movement, facing, roll, hearts, flask, Ember); with config.spacing the tick's brake list is built
  *                  first, from the tick-start state (docs/SWORD_SPACING.md), and read by the walk and the lunge
  *   3. stepCombat   (Ember clear, actors act, the player's weapons, bullets step, hits, contact damage)
@@ -407,10 +419,13 @@ export function step(
 	if (state.golden !== undefined) clearGoldenEvents(state.golden);
 	if (state.secrets !== undefined) clearSecretsEvents(state.secrets);
 	if (state.silver !== undefined) clearSilverEvents(state.silver);
+	if (state.continues !== undefined) clearContinuesEvents(state.continues);
 	const run = state.run;
 	// Read before the forfeit, which closes an open draft: that tick stays a frozen draft tick.
 	const frozen = run !== undefined && isDraftOpen(state);
 	if (bit32.band(input.buttons, FORFEIT_BUTTON) !== 0) forfeitSoloRun(state);
+	// docs/CONTINUE.md CN1: a forfeit on the same tick wins (the player ends dead).
+	else if (bit32.band(input.buttons, CONTINUE_BUTTON) !== 0) continueSoloRun(state);
 	if (state.dev !== undefined) stepDevToggle(state, soloInputs, soloPrev);
 	if (run !== undefined) {
 		clearRunEvents(run);
@@ -520,6 +535,7 @@ export function stepParty(
 	if (state.golden !== undefined) clearGoldenEvents(state.golden);
 	if (state.secrets !== undefined) clearSecretsEvents(state.secrets);
 	if (state.silver !== undefined) clearSilverEvents(state.silver);
+	if (state.continues !== undefined) clearContinuesEvents(state.continues);
 	for (let i = 0; i < n; i++) if (hasLeftBit(inputs[i].buttons)) markPlayerLeft(state, i);
 	if (state.dev !== undefined) stepDevToggle(state, inputs, partyPrev);
 	const run = state.run;

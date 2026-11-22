@@ -34,6 +34,7 @@ import { pactsHashNames, writePactsHash } from "./pacts/pacts";
 import { goldenHashNames, writeGoldenHash } from "./golden/golden";
 import { secretsHashNames, writeSecretsHash } from "./secrets/secrets";
 import { silverHashNames, writeSilverHash } from "./silver/silver";
+import { continuesHashNames, writeContinuesHash } from "./continues/continues";
 
 /** The fixtures' subsystem groups, in hash order. */
 export const HASH_SUBSYSTEMS = ["core", "combatHeader", "actors", "weapons", "enemyBullets", "playerBullets"] as const;
@@ -70,7 +71,9 @@ export type HashSubsystem = (typeof HASH_SUBSYSTEMS)[number];
  *            chest centre, facing, tier, the open's tick / credit / kind, who took the chest), the run counters), when
  *            state.secrets exists (after golden)
  *   silver   Silver in crates (docs/SILVER.md SC2: the run's total, the floor's Silver per breakables slot), when
- *            state.silver exists; the LAST group (after secrets)
+ *            state.silver exists (after secrets)
+ *   continues continues (docs/CONTINUE.md CN1: used, the last continue's tick), when state.continues exists; the LAST
+ *            group (after silver)
  */
 export const ENDLESS_HASH_SUBSYSTEM = "endless";
 /** Name of the port's hash group for M2 scoring; present when `state.score` exists. */
@@ -104,8 +107,10 @@ export const PACTS_SUBSYSTEM = "pacts";
 export const GOLDEN_SUBSYSTEM = "golden";
 /** Name of the port's hash group for secret rooms; present when `state.secrets` exists. */
 export const SECRETS_SUBSYSTEM = "secrets";
-/** Name of the port's hash group for Silver in crates; present when `state.silver` exists. The last group. */
+/** Name of the port's hash group for Silver in crates; present when `state.silver` exists. */
 export const SILVER_SUBSYSTEM = "silver";
+/** Name of the port's hash group for continues; present when `state.continues` exists. The last group. */
+export const CONTINUES_SUBSYSTEM = "continues";
 /** Every group name a layout can have. */
 export type HashGroupName =
 	| HashSubsystem
@@ -124,7 +129,8 @@ export type HashGroupName =
 	| typeof PACTS_SUBSYSTEM
 	| typeof GOLDEN_SUBSYSTEM
 	| typeof SECRETS_SUBSYSTEM
-	| typeof SILVER_SUBSYSTEM;
+	| typeof SILVER_SUBSYSTEM
+	| typeof CONTINUES_SUBSYSTEM;
 
 /** One subsystem's slice of a layout: the half-open index range [start, finish) of its values. */
 export interface HashGroup {
@@ -304,6 +310,13 @@ export function hashLayout(state: Readonly<SimState>, withNames = false): HashLa
 		writeSilverHash(silver, values);
 		if (withNames) silverHashNames(silver, names);
 		close(SILVER_SUBSYSTEM);
+	}
+
+	const continues = state.continues;
+	if (continues !== undefined) {
+		writeContinuesHash(continues, values);
+		if (withNames) continuesHashNames(continues, names);
+		close(CONTINUES_SUBSYSTEM);
 	}
 
 	return { values, names, groups };

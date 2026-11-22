@@ -31,6 +31,8 @@
 import {
 	SIM_HZ,
 	configPartySize,
+	CONTINUE_BUTTON,
+	continuesLeftOf,
 	createSimState,
 	decodeRecording,
 	hashState,
@@ -123,6 +125,8 @@ export type SegmentRejectCode =
 	| "final_tick_mismatch"
 	| "summary_mismatch"
 	| "score_mismatch"
+	// docs/CONTINUE.md CND3: the replay used a continue the server never handed out
+	| "continue_unpaid"
 	// session (runSessions.ts / the service)
 	| "unknown_run"
 	| "expired"
@@ -184,6 +188,20 @@ export interface SegmentedRunResult {
 	 * Undefined on every rejection.
 	 */
 	silver?: RunSilver;
+	/**
+	 * Accepted runs whose replay used a continue (docs/CONTINUE.md CND6): the score and floor at the end of the tick
+	 * before the first continue, i.e. at the first death. The all-time boards post this instead of `score`; records and
+	 * Silver read the final state. Undefined on a run without a continue and on every rejection.
+	 */
+	firstDeathScore?: RunScore;
+}
+
+/** A validator's continues (docs/CONTINUE.md CND3): what the session handed out against what the replay used. */
+export interface RunContinues {
+	/** Continues the server handed out for this run (SegmentedValidator.grantContinue). */
+	readonly granted: number;
+	/** Continues the server's replay has seen used so far. */
+	readonly used: number;
 }
 
 /**
@@ -252,6 +270,12 @@ interface Mismatch {
 }
 
 const EMPTY_SUMMARY: Readonly<RunSummary> = table.freeze({ ticks: 0, kills: 0, bossDefeated: false, died: false });
+
+/** Frame `i` of a solo recording carries CONTINUE_BUTTON (docs/CONTINUE.md). */
+function frameHasContinue(recording: Readonly<Recording>, i: number): boolean {
+	const f = recording.frames[i];
+	return f !== undefined && bit32.band(f.buttons, CONTINUE_BUTTON) !== 0;
+}
 
 /**
  * The run's Silver rows from its final replayed state (docs/SILVER.md SV4): shared/silver runSilver over
@@ -349,6 +373,11 @@ export class SegmentedValidator {
 	private final: RunFinal | undefined;
 	private result: SegmentedRunResult | undefined;
 	private firstFloorChange: number | undefined;
+	/** docs/CONTINUE.md CND3: continues handed out (grantContinue) and seen used by the replay. */
+	private continuesGranted = 0;
+	private continuesUsed = 0;
+	/** The score at the end of the tick before the first continue (CND6). */
+	private firstDeathScore: RunScore | undefined;
 
 	constructor(params: SegmentedRunParams) {
 		this.runId = params.runId;
@@ -602,9 +631,23 @@ export class SegmentedValidator {
 			const result = this.rejectSegment(seg, "replay_error", `replay error: ${errorMessage(outcome)}`, verdicts);
 			return { stepped: 0, verdicts, result };
 		}
-		const { stepped, mismatch } = outcome as { stepped: number; mismatch?: Mismatch };
+		const { stepped, mismatch, unpaidAtTick } = outcome as {
+			stepped: number;
+			mismatch?: Mismatch;
+			unpaidAtTick?: number;
+		};
 		// Aborted (expiry, player left) while a hook yielded mid-slice: the state is gone, nothing more to report.
 		if (this.result !== undefined) return { stepped, verdicts };
+		if (unpaidAtTick !== undefined) {
+			const result = this.rejectSegment(
+				seg,
+				"continue_unpaid",
+				`continue unpaid: continue ${this.continuesUsed} at tick ${unpaidAtTick} in segment ${seg.index}, ` +
+					`${this.continuesGranted} handed out`,
+				verdicts,
+			);
+			return { stepped, verdicts, result };
+		}
 		if (mismatch !== undefined) {
 			const result = this.rejectSegment(
 				seg,
@@ -647,6 +690,20 @@ export class SegmentedValidator {
 		return { stepped, verdicts };
 	}
 
+	/**
+	 * The server handed out one continue for this run (docs/CONTINUE.md CND3): the replay may see one more used. Call it
+	 * before the segment carrying the continue tick can be replayed (the client sets the bit only after the server's
+	 * answer). No-op once the run is decided.
+	 */
+	grantContinue(): void {
+		if (this.result === undefined) this.continuesGranted += 1;
+	}
+
+	/** Continues handed out against continues the replay has seen used (kept after the run is decided). */
+	continues(): RunContinues {
+		return { granted: this.continuesGranted, used: this.continuesUsed };
+	}
+
 	/** Rejects the run from outside (session expiry, the player left mid-run). No-op once decided. */
 	abort(code: SegmentRejectCode, reason: string): SegmentedRunResult {
 		if (this.result !== undefined) return this.result;
@@ -659,7 +716,7 @@ export class SegmentedValidator {
 		seg: PendingSegment,
 		maxTicks: number,
 		hooks: ReplayHooks,
-	): { stepped: number; mismatch?: Mismatch } {
+	): { stepped: number; mismatch?: Mismatch; unpaidAtTick?: number } {
 		const state = this.state!;
 		const telemetry = this.telemetry!;
 		const config = this.setup.config;
@@ -669,12 +726,26 @@ export class SegmentedValidator {
 		const checkEvery = hooks.checkpointEvery ?? 1;
 		const onCheckpoint = hooks.onCheckpoint;
 		let stepped = 0;
+		const continues = state.continues;
 		while (seg.cursor < n && stepped < maxTicks && this.result === undefined) {
+			// docs/CONTINUE.md CND6: the score at the first death is the score before the first continue's tick.
+			const before =
+				continues !== undefined && this.firstDeathScore === undefined && continuesLeftOf(state) > 0
+					? frameHasContinue(recording, seg.cursor)
+					: false;
+			const scoreBefore = before ? this.readScore(state) : undefined;
 			stepRecorded(state, recording, seg.cursor, config);
 			seg.cursor++;
 			stepped++;
 			telemetry.observe(state);
 			const tick = state.tick;
+			if (continues !== undefined && continues.events.continued !== 0) {
+				this.continuesUsed = continues.used;
+				if (this.firstDeathScore === undefined && scoreBefore !== undefined)
+					this.firstDeathScore = { score: scoreBefore.score, floor: scoreBefore.floor };
+				// CND3: one the server never handed out rejects the run.
+				if (continues.used > this.continuesGranted) return { stepped, unpaidAtTick: tick - 1 };
+			}
 			if (this.firstFloorChange === undefined && state.events.floorChanged !== 0)
 				this.firstFloorChange = tick - 1;
 			if (every > 0 && tick % every === 0 && tick < seg.endTick) {
@@ -736,6 +807,7 @@ export class SegmentedValidator {
 			telemetry,
 			firstFloorChangeTick: this.firstFloorChange,
 			silver,
+			firstDeathScore: this.firstDeathScore,
 		};
 		this.release();
 		return this.result;

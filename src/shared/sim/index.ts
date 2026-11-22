@@ -75,3 +75,4 @@ export * from "./pacts";
 export * from "./golden";
 export * from "./secrets";
 export * from "./silver";
+export * from "./continues";

@@ -160,6 +160,7 @@ const REJECT_CODES = membersOf<RunRejectCode | SegmentRejectCode>({
 	empty_run: true,
 	final_tick_mismatch: true,
 	score_mismatch: true,
+	continue_unpaid: true,
 	unknown_run: true,
 	expired: true,
 	abandoned: true,
