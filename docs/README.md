@@ -67,6 +67,7 @@ One doc per gameplay or presentation feature: plan, decisions, tasks, as built.
 | [BUILDS_V2.md](BUILDS_V2.md) | Builds v2, wave 1 |
 | [CODEX.md](CODEX.md) | Codex |
 | [COMBO.md](COMBO.md) | Combo you chase |
+| [CONTINUE.md](CONTINUE.md) | Continue: a second life at a death, bought with Robux |
 | [COSMETICS.md](COSMETICS.md) | Cosmetics from recoloured sprites |
 | [DAILY.md](DAILY.md) | Daily dungeon and seeded rosters |
 | [DIFFICULTY.md](DIFFICULTY.md) | Dynamic difficulty ("Respite"): plan |

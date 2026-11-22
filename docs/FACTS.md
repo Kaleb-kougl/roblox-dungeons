@@ -13,7 +13,7 @@ instead of copying a number (docs/CODEBASE_SCALE.md DX10).
 | Boons (`BOON_COUNT`) | 20 | `shared/sim` progression |
 | Codex entries | 94 | `shared/codex` `CODEX_CATALOG` |
 | Analytics custom event names | 40 of 100 | `shared/onboarding` `ANALYTICS_CATALOG` |
-| Analytics field value combinations | 5,266 of 8,000 | `analyticsCatalogCombinations()` |
+| Analytics field value combinations | 5,614 of 8,000 | `analyticsCatalogCombinations()` |
 | Analytics funnels | 3 | `ANALYTICS_CATALOG` (funnel + onboarding) |
 
 ## Theme lists
@@ -22,7 +22,7 @@ instead of copying a number (docs/CODEBASE_SCALE.md DX10).
 |---|---|
 | `PORT_AUDIO_EVENTS` | 115 |
 | `REQUIRED_ASSET_IDS` | 219 |
-| `REQUIRED_STRING_KEYS` | 679 |
+| `REQUIRED_STRING_KEYS` | 693 |
 | `COLOR_ROLES` | 137 |
 | `ENEMY_ARCHETYPES` (theme slots) | 23 |
 

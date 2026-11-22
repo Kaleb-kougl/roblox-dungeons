@@ -261,6 +261,9 @@ sim / dungeon (unchanged).
   (docs/SERVER_FINDINGS.md SFD1; pinned by `wallet/trustBoundary.spec.ts`).
 - **SHD3. Selling Silver never lowers what play pays** or raises a price.
 - **SHD4. Receipts grant whether or not the buyer is still on the server, and whether or not the join load worked.**
+- **SHD5 is amended by docs/CONTINUE.md CND8** (2026-11-22): the continue offer at a solo death is a Robux sale
+  inside a run, the only one; Get Silver itself still opens from the two balances only. The receipt handler below
+  now routes the continue's product too (shared/wallet `receiptRoute`, CND11).
 - **SHD5. Calm selling:** two entry points, a quiet `+` beside the Armory's and the main menu's balance (owner,
   2026-11-14); equal cards; no timers, sales, ribbons, badges, animation or shortfall prompts; Roblox's prompt is the
   only confirm.

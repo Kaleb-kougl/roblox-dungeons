@@ -548,7 +548,12 @@ describe("characters (docs/ARCHER.md AR5)", () => {
 
 	/** A solo client's ranked run (LiveRun, segmented) built as `character`, offered to `session` and drained. */
 	function soloRun(session: RunSession, character: CharacterId): SegmentedRunResult | undefined {
-		const setup = buildWorldSetup("endless", session.seed, { atBossDoor: false, characters: [character] });
+		// A ranked client builds what the session's server built: `continues` with it (docs/CONTINUE.md CND4).
+		const setup = buildWorldSetup("endless", session.seed, {
+			atBossDoor: false,
+			characters: [character],
+			continues: true,
+		});
 		const run = new LiveRun({
 			seed: session.seed,
 			spawnX: setup.spawn!.x,

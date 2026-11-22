@@ -7,6 +7,7 @@ import {
 	DEFAULT_SEGMENT_LIMITS,
 	LIVE_RUN_LIMITS,
 	SegmentedValidator,
+	buildDevRunConfig,
 	buildRunConfig,
 	buildWorldSetup,
 	validateRun,
@@ -27,9 +28,11 @@ import { LiveRun, RANKED_WORLD_KIND } from "shared/play";
 
 const LATE = 1e9;
 const SEED = 1337;
+/** A ranked session's build options (the server passes `continues` for every session it starts). */
+const RANKED = { atBossDoor: false, continues: true };
 
 function rankedRun(runId: string | undefined, worldKind = RANKED_WORLD_KIND): LiveRun {
-	const setup = buildWorldSetup(worldKind, SEED, { atBossDoor: false });
+	const setup = buildWorldSetup(worldKind, SEED, RANKED);
 	return new LiveRun({
 		seed: SEED,
 		spawnX: setup.spawn!.x,
@@ -62,7 +65,7 @@ function validate(run: LiveRun, runId: string, granted: number): SegmentedRunRes
 		runId,
 		seed: SEED,
 		worldKind: RANKED_WORLD_KIND,
-		setup: buildWorldSetup(RANKED_WORLD_KIND, SEED, { atBossDoor: false }),
+		setup: buildWorldSetup(RANKED_WORLD_KIND, SEED, RANKED),
 		createdAt: 0,
 		limits: DEFAULT_SEGMENT_LIMITS,
 	});
@@ -80,14 +83,14 @@ function validate(run: LiveRun, runId: string, granted: number): SegmentedRunRes
 }
 
 describe("the worlds", () => {
-	it("the ranked endless world's solo run has continues; the Daily and a party do not", () => {
-		expect(buildWorldSetup(RANKED_WORLD_KIND, SEED, { atBossDoor: false }).config.continues).toBe(
-			ENDLESS_CONTINUES_CONFIG,
-		);
-		expect(buildWorldSetup(DAILY_WORLD_KIND, SEED, { atBossDoor: false }).config.continues).toBeUndefined();
-		expect(
-			buildWorldSetup(RANKED_WORLD_KIND, SEED, { atBossDoor: false, partySize: 2 }).config.continues,
-		).toBeUndefined();
+	it("a ranked solo run of the endless world has continues; unranked, the Daily, dev and a party do not", () => {
+		expect(buildWorldSetup(RANKED_WORLD_KIND, SEED, RANKED).config.continues).toBe(ENDLESS_CONTINUES_CONFIG);
+		expect(buildWorldSetup(RANKED_WORLD_KIND, SEED, { atBossDoor: false }).config.continues).toBeUndefined();
+		expect(buildWorldSetup(DAILY_WORLD_KIND, SEED, RANKED).config.continues).toBeUndefined();
+		expect(buildWorldSetup(RANKED_WORLD_KIND, SEED, { ...RANKED, partySize: 2 }).config.continues).toBeUndefined();
+		expect(buildDevRunConfig(SEED).config.continues).toBeUndefined();
+		// What validateRun replays a whole-run (unranked) submission with.
+		expect(buildRunConfig(SEED, { world: LIVE_RUN_LIMITS.world }).config.continues).toBeUndefined();
 	});
 });
 
@@ -177,10 +180,9 @@ describe("a continued run on the server", () => {
 		expect([result?.ok, result?.firstDeathScore]).toEqual([true, undefined]);
 	});
 
-	it("a whole-run submission (unranked) may not carry a continue", () => {
+	it("an unranked run has no continues: nothing to request, the bit does nothing, and it validates as a death", () => {
 		// validateRun's own config (buildRunConfig in the live world), as an unranked client run is built.
 		const setup = buildRunConfig(SEED, { world: LIVE_RUN_LIMITS.world });
-		expect(setup.config.continues).toBe(ENDLESS_CONTINUES_CONFIG);
 		const run = new LiveRun({
 			seed: SEED,
 			spawnX: setup.spawn!.x,
@@ -190,13 +192,12 @@ describe("a continued run on the server", () => {
 		});
 		walk(run, 200);
 		die(run);
-		const dead = validateRun(run.submission(), LIVE_RUN_LIMITS);
-		expect(dead.reason).toBe(undefined);
-		expect(dead.ok).toBe(true);
-		run.requestContinue();
-		run.frame(SIM_DT, EMPTY_INPUT);
-		walk(run, 50);
+		expect([run.requestContinue(), run.continuesUsed()]).toEqual([false, 0]);
+		// A tampered client stepping the bit anyway stays dead (no config, no revive).
+		run.frame(SIM_DT, { ...EMPTY_INPUT, buttons: CONTINUE_BUTTON });
+		expect(run.state.player.dead).toBe(1);
 		const v = validateRun(run.submission(), LIVE_RUN_LIMITS);
-		expect([v.ok, v.code]).toEqual([false, "continue_unpaid"]);
+		expect(v.reason).toBe(undefined);
+		expect([v.ok, v.summary.died]).toEqual([true, true]);
 	});
 });

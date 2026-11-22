@@ -483,6 +483,8 @@ export class RunSessionRegistry {
 				partySize: party.size(),
 				characters,
 				upgrades: upgrades?.levels,
+				// docs/CONTINUE.md CND4: a server session is ranked (only the endless world's solo run reads it).
+				continues: true,
 			}),
 		);
 		if (!built) {

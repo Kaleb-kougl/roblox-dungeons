@@ -347,8 +347,9 @@ export interface EndlessRunOptions {
 	readonly unlockFloors?: boolean;
 	/**
 	 * docs/CONTINUE.md CN2 / CND4: the run has continues (SimConfig.continues = ENDLESS_CONTINUES_CONFIG). Only the
-	 * `endless` world sets it (./worlds.ts), and only a solo run gets them: a party size above 1 ignores it. Absent:
-	 * none (the Daily, dev, specs).
+	 * `endless` world of a RANKED run passes it (./worlds.ts WorldBuildOptions.continues: the server hands continues
+	 * out, so a run without a server session has none), and only a solo run gets them: a party ignores it. Absent:
+	 * none (the Daily, dev, an unranked run, every tool and spec that does not ask).
 	 */
 	readonly continues?: boolean;
 }
@@ -413,7 +414,7 @@ export function buildEndlessRunConfig(
 	// SwordSpacing.WEB); a run-config field, so every floor of the run brakes the same way.
 	const spacing = swordSpacing();
 	const spaced: SimConfig = spacing !== undefined ? { ...solo, spacing } : solo;
-	// docs/CONTINUE.md CN2: solo runs of a world that asks for them (the endless world) only.
+	// docs/CONTINUE.md CN2: a solo run whose world asks for them (a ranked endless run) only.
 	const base: SimConfig =
 		options.continues === true && partySize === DEFAULT_PARTY_SIZE
 			? { ...spaced, continues: ENDLESS_CONTINUES_CONFIG }

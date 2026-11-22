@@ -276,7 +276,7 @@ export class ContinueController implements OnStart {
 			saved: status?.continues ?? 0,
 			price: this.priceFor(status),
 			armed: this.flow.armed(now),
-			working: this.flow.working() || this.flow.phase === "prompting",
+			working: this.flow.working(),
 		};
 	}
 

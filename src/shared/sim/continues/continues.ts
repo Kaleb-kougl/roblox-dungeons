@@ -1,6 +1,6 @@
 /**
  * Continues in the sim (docs/CONTINUE.md CN1, decisions CND3 / CND10; a Roblox-port feature, no web source). OPT-IN:
- * only a SimConfig with `continues` (ENDLESS_CONTINUES_CONFIG: the solo endless world; shared/run
+ * only a SimConfig with `continues` (ENDLESS_CONTINUES_CONFIG: a ranked solo run of the endless world; shared/run
  * buildEndlessRunConfig) creates `SimState.continues`, and only then does anything here run or the hash grow the
  * appended `continues` group (after `silver`, LAST). Without it nothing changes (M1, every golden fixture, the
  * tutorial, the Daily, co-op, every replay that does not set it).

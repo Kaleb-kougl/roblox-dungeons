@@ -115,6 +115,9 @@ export function makeSoloRun(
 			dev,
 			characters: [character],
 			upgrades,
+			// docs/CONTINUE.md CND4: a run the server started (ranked) is built as the server builds it, continues
+			// included; the unranked fallback has no server to hand one out.
+			continues: runId !== undefined,
 		});
 		const spawn = setup.spawn ?? { x: 0, z: 0 };
 		const stressCfg = stressConfig(stress, spawn.x, spawn.z);
