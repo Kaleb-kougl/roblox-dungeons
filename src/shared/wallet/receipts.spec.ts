@@ -3,6 +3,7 @@
 import { describe, expect, it } from "@rbxts/jest-globals";
 import {
 	CONTINUE_CLIENT_STEPS,
+	CONTINUE_PRODUCTS,
 	CONTINUE_NO_PERCENT,
 	CONTINUE_STAT_KINDS,
 	ROBLOX_DUNGEONS_GAME_ID,
@@ -31,8 +32,12 @@ function info(productId: number, purchaseId = "p-1"): Record<string, unknown> {
 }
 
 describe("receiptProductIdsFor", () => {
-	it("today (no continue product entered): exactly the Silver packs' ids, so the live handler is unchanged", () => {
-		expect(receiptProductIdsFor(GAME)).toEqual(silverProductIdsFor(GAME));
+	it("the game's universe: the four Silver packs and the continue, no repeats; without a continue table, the packs", () => {
+		const ids = receiptProductIdsFor(GAME);
+		expect(ids.size()).toBe(silverProductIdsFor(GAME).size() + 1);
+		expect(ids.includes(CONTINUE_PRODUCTS.get(GAME)!)).toBe(true);
+		for (const id of silverProductIdsFor(GAME)) expect(ids.includes(id)).toBe(true);
+		expect(receiptProductIdsFor(GAME, new Map())).toEqual(silverProductIdsFor(GAME));
 	});
 
 	it("with the continue's product: the packs' ids and it, sorted, once", () => {
@@ -61,8 +66,10 @@ describe("receiptRoute", () => {
 			robuxSpent: 15,
 			placeId: 9,
 		});
-		const off = receiptRoute(info(4242), GAME, false);
+		const off = receiptRoute(info(4242), GAME, false, new Map());
 		expect([off.kind, off.kind === "defer" && off.reason]).toEqual(["defer", "notOurs"]);
+		// The game's own table routes its product.
+		expect(receiptRoute(info(CONTINUE_PRODUCTS.get(GAME)!), GAME, false).kind).toBe("continue");
 	});
 
 	it("closing, junk and a stranger's product defer whatever the product", () => {

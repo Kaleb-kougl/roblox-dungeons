@@ -1,9 +1,9 @@
 # Continue: a second life at death, bought with Robux (plan, as built)
 
 Status (2026-11-22): **built headless** on branch `continue` (CN1-CN10): typecheck, lint, the specs and the build are
-green. **Nothing has run in Studio**, and **no continue is sold yet**: `CONTINUE_PRODUCTS` is empty until the owner
-creates the developer product and enters its id (CN11), so the offer is off in every universe and the live receipt
-handler's filter is unchanged. Owner answers (2026-11-22): **OC2 Robux only**, **OC3 15 Robux**. Every other call
+green. **Nothing has run in Studio.** The developer product exists (id `3734794311`, entered in `CONTINUE_PRODUCTS`
+for Roblox Dungeons' universe, owner 2026-11-22), so **once this branch is live the offer is on** and the receipt
+handler takes the product: do the Studio pass (CN12) before merging. Owner answers (2026-11-22): **OC2 Robux only**, **OC3 15 Robux**. Every other call
 below was built as recommended and is the owner's to change. Task prefix **CN**, decisions **CND**.
 
 Goal: when a solo endless run ends in a death, the player may buy one continue with Robux, stand back up and keep the
@@ -28,7 +28,7 @@ Four rules shape everything:
 
 | # | Question | Built as | Alternative |
 |---|---|---|---|
-| OC1 | SHD5 said nothing is sold in a run or at a death. Does the continue offer amend it? | **Open: built as yes, for this one offer only**; Get Silver stays out of the death screen | Keep SHD5 whole: leave `CONTINUE_PRODUCTS` empty |
+| OC1 | SHD5 said nothing is sold in a run or at a death. Does the continue offer amend it? | **Built as yes, for this one offer only** (the owner created the product, 2026-11-22); Get Silver stays out of the death screen | |
 | OC2 | What pays? | **Answered: Robux only** (CND1) | |
 | OC3 | Price | **Answered: 15 Robux**, set in Creator Hub, read from Roblox per player (CND12) | |
 | OC4 | How many per run? | One (`ENDLESS_CONTINUES_CONFIG.max`) | Up to 3 |
@@ -106,7 +106,7 @@ product (or its price not read) and no saved continue.
   `continuePurchase` (one ring of `PurchaseId`s with the Silver packs), `continueUse` (key `<runId>#<n>`, idempotent),
   `continueReturn` (once per key). None moves Silver. `WalletStatus` gains `continues`, `continueProduct`,
   `continueFakePrice`, `runsPaid`.
-- `CONTINUE_PRODUCTS` (game id -> product id): **empty**. `receiptRoute` / `receiptProductIdsFor`
+- `CONTINUE_PRODUCTS` (game id -> product id): Roblox Dungeons' universe -> `3734794311`. `receiptRoute` / `receiptProductIdsFor`
   (shared/wallet receipts.ts): SilverShopService binds one receipt handler for the packs and the continue (CND11).
 - `RunSessionService.continueRun`: limiter first (`CONTINUE_WALLET.rate` 6 / 60 s), `continueRequestProblem` (the
   player's open solo session of that id, a world with continues, under its maximum, no request in flight), one
@@ -140,8 +140,8 @@ percent bucket (`p0` .. `p100`, `none`); value = seconds on the panel. Reject co
 ### Changed from the plan
 
 - **Products exist already.** The plan said no developer product existed; the four Silver packs' products are live
-  (`SILVER_PRODUCTS`). The router therefore ships into a live handler: with `CONTINUE_PRODUCTS` empty its product
-  filter and every pack path are exactly as before (receipts.spec).
+  (`SILVER_PRODUCTS`). The router therefore ships into a live handler: its filter gains the continue's product and
+  every pack path is exactly as before (receipts.spec).
 - **The world still moves for the first 0.8 s.** A dead solo run keeps stepping today (the floor behind the run-over
   panel), so the death's first moments play out and the world holds still only once the panel is up.
 - **New accounts are counted by the wallet** (`runsPaid`, the run ring's size), not by a new counter.
@@ -163,10 +163,9 @@ percent bucket (`p0` .. `p100`, `none`); value = seconds on the panel. Reject co
 - [x] **CN8. Panel and controller.** Typechecked and built only.
 - [x] **CN9. Telemetry.** The catalogue budget spec.
 - [x] **CN10. Docs.** This file, the CLAUDE.md row, docs/README.md, the decision log.
-- [ ] **CN11. [owner] Product and checks.** Decide OC1. Create the `Continue` developer product in Creator Hub (name,
-  icon, description, translations) at **15 Robux**, enter its id in `CONTINUE_PRODUCTS` for
-  `ROBLOX_DUNGEONS_GAME_ID` (shared/wallet continues.ts; update the `no product is entered yet` spec), run the Studio
-  check, then one real purchase on the published place.
+- [ ] **CN11. [owner] Product and checks.** Done: the `Continue` developer product (id `3734794311`) is in
+  `CONTINUE_PRODUCTS`. Open: its icon, description and translations in Creator Hub, the price check (15 Robux), the
+  Studio check, then one real purchase on the published place.
 - [ ] **CN12. [owner] Studio pass of the client.** None of the panel, the hold, the audio or the prompt has run.
 
 ## Studio check

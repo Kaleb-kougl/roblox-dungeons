@@ -1266,6 +1266,6 @@ one receipt handler for the Silver packs and the continue), `shared/run` service
 SilverShopService's receipt handler saves a continue for the continue's product (`WalletService.purchaseContinue`,
 `Processed` only after the write committed or for a duplicate). `RunSessionService.conclude` gives back every
 continue the run was handed and its replay never saw used, and posts a continued run's score at its first death to the
-all-time boards; records and Silver read the whole run. `CONTINUE_PRODUCTS` is empty until the owner enters the
-product id: until then no continue is sold and the receipt filter is the Silver packs'. Log lines: `CONTINUE`,
+all-time boards; records and Silver read the whole run. `CONTINUE_PRODUCTS` holds the product id of Roblox
+Dungeons' universe; another universe sells no continue and its receipt filter is the Silver packs'. Log lines: `CONTINUE`,
 `CONTINUE_REFUSED`, `CONTINUE_RETURNED`, `CONTINUE_RETURN_FAILED`.

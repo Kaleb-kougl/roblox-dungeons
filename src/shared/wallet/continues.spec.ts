@@ -59,10 +59,11 @@ class CommitThenCrash implements WalletStore {
 }
 
 describe("the product table", () => {
-	it("no product is entered yet: nothing is sold in the game's universe until the owner adds it (CN11)", () => {
-		expect(continueProductFor(ROBLOX_DUNGEONS_GAME_ID)).toBeUndefined();
-		expect(CONTINUE_PRODUCTS.size()).toBe(0);
-		expect(continueStatusFields(ROBLOX_DUNGEONS_GAME_ID, undefined)).toEqual({});
+	it("the game's universe sells the continue's product; an unknown universe sells none", () => {
+		expect(continueProductFor(ROBLOX_DUNGEONS_GAME_ID)).toBe(3734794311);
+		expect(CONTINUE_PRODUCTS.size()).toBe(1);
+		expect(continueStatusFields(ROBLOX_DUNGEONS_GAME_ID, undefined)).toEqual({ continueProduct: 3734794311 });
+		expect(continueStatusFields(1, undefined)).toEqual({});
 	});
 
 	it("a universe with a product sells it; another product or universe is not ours", () => {

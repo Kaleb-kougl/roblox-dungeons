@@ -53,8 +53,8 @@ task in its own doc, then run the script again (docs/CODEBASE_SCALE.md DX11).
 
 ### CONTINUE.md
 
-- [ ] CN11. [owner] Product and checks. Decide OC1. Create the `Continue` developer product in Creator Hub (name, icon, description, translations) at 15 Ro… (`docs/CONTINUE.md` line 166)
-- [ ] CN12. [owner] Studio pass of the client. None of the panel, the hold, the audio or the prompt has run. (`docs/CONTINUE.md` line 170)
+- [ ] CN11. [owner] Product and checks. Done: the `Continue` developer product (id `3734794311`) is in `CONTINUE_PRODUCTS`. Open: its icon, description and… (`docs/CONTINUE.md` line 166)
+- [ ] CN12. [owner] Studio pass of the client. None of the panel, the hold, the audio or the prompt has run. (`docs/CONTINUE.md` line 169)
 
 ### COSMETICS.md
 

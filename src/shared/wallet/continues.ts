@@ -3,7 +3,7 @@
  * one developer product and SAVED in the wallet doc before anything uses it. Pure.
  *
  *   CONTINUE_PRODUCTS        the developer product id per universe (game.GameId): an unknown universe sells no
- *                            continue. Filled by the owner (CN11); the Robux price is Roblox's, never in code
+ *                            continue. The Robux price is Roblox's, never in code
  *   applyContinuePurchase    one receipt on the STORED doc (inside UpdateAsync): a PurchaseId already in `receipts` is
  *                            a `duplicate` (no write); otherwise `continues += 1` and the id joins the ring (the Silver
  *                            packs' ring: one ring of PurchaseIds for every product). Never touches Silver
@@ -17,17 +17,17 @@
  */
 import { CONTINUE_FAKE_KEYWORDS, CONTINUE_WALLET, WALLET } from "./config";
 import { cloneWalletDoc, type WalletDoc } from "./doc";
-import type { SilverReceipt } from "./shop";
+import { ROBLOX_DUNGEONS_GAME_ID, type SilverReceipt } from "./shop";
 
 /** Per universe (game.GameId): the continue's developer product id. */
 export type ContinueProductTable = ReadonlyMap<number, number>;
 
 /**
  * The continue's developer product of each universe (docs/CONTINUE.md CN11): with no entry for a universe no continue
- * is sold there (no offer, its receipts are not ours). EMPTY until the owner creates the product in Creator Hub (15
- * Robux, CND12) and enters its id for ROBLOX_DUNGEONS_GAME_ID (shop.ts).
+ * is sold there (no offer, its receipts are not ours). Roblox Dungeons' product, created 2026-11-22 in Creator Hub
+ * (15 Robux by default, CND12; the price is read from Roblox at run time, never from here).
  */
-export const CONTINUE_PRODUCTS: ContinueProductTable = new Map<number, number>();
+export const CONTINUE_PRODUCTS: ContinueProductTable = new Map<number, number>([[ROBLOX_DUNGEONS_GAME_ID, 3734794311]]);
 
 /** This universe's continue product id (undefined: none sold here). */
 export function continueProductFor(

@@ -1727,11 +1727,11 @@ Superseded in older entries (kept as written):
   (also on `validateRun`), `SegmentedRunResult.firstDeathScore`. Money: Robux only (owner), one developer product
   at 15 Robux (owner); a receipt saves a continue in the wallet doc (`continues`, `contUses`; `v` stays 1) in the
   same write as its `PurchaseId`, `continueRun` takes one for the run, an unused one goes back. One receipt handler
-  for every product (`receiptRoute`); **`CONTINUE_PRODUCTS` ships empty**, so nothing is sold and the live filter
-  is the Silver packs' as before. The all-time boards post a continued run's first-death score; records and Silver
+  for every product (`receiptRoute`); `CONTINUE_PRODUCTS` holds the owner's product (`3734794311`), so the live
+  filter is the Silver packs' plus it. The all-time boards post a continued run's first-death score; records and Silver
   read the whole run. **Amends docs/SILVER_SHOP.md SHD5** (a sale inside a run, at a death) for this one offer.
   Client: SimController's `ContinueGate` holds a solo death's submission while the offer runs (`isRunOver()` false,
   the HUD snapshot `playing`, the wipe's jingle held). New: custom event `ContinueOffer` (41 of 100 names, after Shop analytics' `Purchase`), juice
   setting `continueOffer`, 14 strings `continue.*`, `KV_FakeContinue`, `KV_ContinueDebug`, remotes `continueRun` /
-  `continueResult` / `continueReport` / `continueFakeBuy`. Open: the owner's agreement on SHD5 (OC1), the product
+  `continueResult` / `continueReport` / `continueFakeBuy`. Open: the product's icon and one real purchase
   (CN11), the Studio pass of the whole client half (CN12): none of it has run in Studio.
