@@ -100,6 +100,30 @@ export interface RunContext {
 }
 
 /**
+ * The continue offer as SimController sees it (docs/CONTINUE.md CN4; ContinueController implements it and registers
+ * with `setContinueGate`: one direction only, so SimController never injects it). Without a gate a solo death is
+ * submitted on its frame, as before.
+ */
+export interface ContinueGate {
+	/**
+	 * Before a solo frame steps: the offer's clock. True while the world holds still (the panel is up, or the run is
+	 * about to step its continue tick): the frame then steps nothing but a pending continue tick.
+	 */
+	readonly before: (ctx: RunContext, run: LiveRun) => boolean;
+	/**
+	 * After a solo frame whose run is dead and not submitted yet (every such frame): true while the offer holds the
+	 * death's submission. The first call of a death decides whether it gets an offer at all.
+	 */
+	readonly death: (ctx: RunContext, run: LiveRun) => boolean;
+	/** The run stepped its continue tick this frame: the player is back. */
+	readonly resumed: (ctx: RunContext, run: LiveRun) => void;
+	/** The held death was submitted (declined, timed out, refused): the run is over now. */
+	readonly released: (ctx: RunContext) => void;
+	/** The restart key or a leave while the death is held: the offer ends at once (the caller submits the death). */
+	readonly cancel: (restart: boolean) => void;
+}
+
+/**
  * A subscriber to the run: called with the run's context by `onRunStarted` (now if a run exists, and at every run
  * start) or by `onFloorChanged` (after the run moved to another floor, with the new floor's context). The render and UI
  * controllers rebuild their views from it.

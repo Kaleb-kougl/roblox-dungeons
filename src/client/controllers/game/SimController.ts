@@ -85,6 +85,7 @@ import {
 	floorModifierOf,
 	floorSecretOf,
 	type DraftRevealDriver,
+	type ContinueGate,
 	type RunContext,
 	type RunExitListener,
 	type RunListener,
@@ -111,6 +112,7 @@ import {
 
 export { floorModifierOf, floorSecretOf } from "./sim";
 export type {
+	ContinueGate,
 	DraftRevealDriver,
 	RunContext,
 	RunExitListener,
@@ -273,6 +275,10 @@ export class SimController implements OnStart {
 	private robloxMenuOpen = false;
 	/** The finished tutorial run is frozen on screen (no ticks) until the next run starts. */
 	private frozen = false;
+	/** docs/CONTINUE.md CN4: the continue offer (ContinueController; undefined: a death is submitted on its frame). */
+	private continueGate: ContinueGate | undefined;
+	/** A solo death whose submission the continue offer holds: the run is not over yet (isRunOver, the HUD snapshot). */
+	private deathHeld = false;
 	/** The stage loader (StageController), once registered. */
 	private stage: StageDriver | undefined;
 	/** Solo: neutral input while the stage cover owns the input; buttons held through its end stay masked. */
@@ -570,7 +576,40 @@ export class SimController implements OnStart {
 	isRunOver(): boolean {
 		const ctx = this.ctx;
 		if (ctx === undefined) return false;
-		return ctx.live !== undefined ? ctx.live.outcome() !== "playing" : ctx.coop?.isOver() === true;
+		// docs/CONTINUE.md CN4: a death the continue offer holds is not run over yet (no run-over panel, jingle or recap).
+		if (ctx.live !== undefined) return ctx.live.outcome() !== "playing" && !this.deathHeld;
+		return ctx.coop?.isOver() === true;
+	}
+
+	/**
+	 * A solo death is waiting on the continue offer (docs/CONTINUE.md CN4): the player is dead, nothing is submitted
+	 * and the run is not over. AudioController holds the game-over jingle by it.
+	 */
+	isDeathHeld(): boolean {
+		return this.deathHeld;
+	}
+
+	/** The continue offer registers itself (docs/CONTINUE.md CN4; see ContinueGate). */
+	setContinueGate(gate: ContinueGate): void {
+		this.continueGate = gate;
+	}
+
+	/**
+	 * The current solo run is being left or replaced before its submission: a death the continue offer still holds is
+	 * submitted as the death it is (docs/CONTINUE.md CN4), anything else as abandoned (as before).
+	 */
+	private submitLeft(restart = false): void {
+		const ctx = this.ctx;
+		const live = ctx?.live;
+		if (ctx === undefined || live === undefined) return;
+		if (this.deathHeld) {
+			this.continueGate?.cancel(restart);
+			this.deathHeld = false;
+			this.submissions.submit("death");
+			this.continueGate?.released(ctx);
+			return;
+		}
+		this.submissions.submit("abandoned");
 	}
 
 	/**
@@ -621,7 +660,7 @@ export class SimController implements OnStart {
 	startTutorial(): void {
 		if (this.ctx?.coop !== undefined && !this.ctx.coop.isOver()) return;
 		this.clearExits();
-		if (this.ctx?.live !== undefined) this.submissions.submit("abandoned");
+		this.submitLeft();
 		this.nextRunLobbyId = "";
 		this.beginTutorial();
 	}
@@ -661,7 +700,7 @@ export class SimController implements OnStart {
 		if (this.ctx?.coop !== undefined && !this.ctx.coop.isOver()) return;
 		if (!isValidRunSeed(seed)) return;
 		this.clearExits();
-		if (this.ctx?.live !== undefined) this.submissions.submit("abandoned");
+		this.submitLeft();
 		this.nextRunLobbyId = "";
 		this.runCharacter = this.pickCharacter(character);
 		this.devRun = {
@@ -773,7 +812,7 @@ export class SimController implements OnStart {
 	startSolo(lobbyId?: string, worldKind: RunWorldKind = RANKED_WORLD_KIND, character?: CharacterId): void {
 		if (this.ctx?.coop !== undefined && !this.ctx.coop.isOver()) return;
 		this.clearExits();
-		if (this.ctx?.live !== undefined) this.submissions.submit("abandoned"); // (only if not submitted yet, as R does)
+		this.submitLeft(); // (only if not submitted yet, as R does)
 		this.nextRunLobbyId = lobbyId ?? "";
 		this.rankedWorld = worldKind;
 		this.runCharacter = this.pickCharacter(character);
@@ -906,6 +945,7 @@ export class SimController implements OnStart {
 			this.leaveRun();
 			return;
 		}
+		this.submitLeft(); // a death the continue offer still held (docs/CONTINUE.md); nothing for a submitted run
 		this.stopRun("exited");
 	}
 
@@ -1089,6 +1129,7 @@ export class SimController implements OnStart {
 		this.drawnLocal.reset();
 		this.counter++;
 		this.submissions.submitted = false;
+		this.deathHeld = false;
 		this.hudTimer = 0;
 		this.hitstop.clear();
 		const floor = client.state.endless?.floor ?? 0;
@@ -1412,6 +1453,7 @@ export class SimController implements OnStart {
 		const { run, config, dungeon, endlessFloor, characters } = made;
 		this.counter++;
 		this.submissions.submitted = false;
+		this.deathHeld = false;
 		this.hudTimer = 0;
 		this.pausedByMenu = false;
 		this.pausedByUi = false;
@@ -1580,7 +1622,12 @@ export class SimController implements OnStart {
 		if (godPulse) input.buttons = bit32.bor(input.buttons, DEV_GOD_BUTTON);
 		const stepStart = this.debug ? os.clock() : 0;
 		const pausedBefore = run.isPaused();
-		const ticks = run.frame(dt, input, simPacerFor(partySize(run.state), this.hitstop)); // solo: the hitstop clock paces
+		// docs/CONTINUE.md CN4: while the continue offer's panel is up the world holds still (no input, no tick; only a
+		// pending continue tick steps).
+		const still = this.continueGate?.before(ctx, run) === true;
+		const ticks = still
+			? run.frame(dt, EMPTY_INPUT, FROZEN_PACER)
+			: run.frame(dt, input, simPacerFor(partySize(run.state), this.hitstop)); // solo: the hitstop clock paces
 		// P / Start resumed it (the PAUSE edge; that frame steps nothing): held pad buttons wait for a release, as in unpause.
 		if (pausedBefore && !run.isPaused()) this.inputController.blockHeldPadInputs();
 		if (godPulse && ticks > 0) this.pendingGodToggle = false;
@@ -1600,8 +1647,22 @@ export class SimController implements OnStart {
 		}
 
 		const outcome = run.outcome();
-		if (outcome !== "playing" && !this.submissions.submitted)
+		// docs/CONTINUE.md CN4: the continue tick ran (the player is back), or the offer holds this death's submission.
+		const gate = this.continueGate;
+		if (run.continuedThisFrame) {
+			this.deathHeld = false;
+			gate?.resumed(ctx, run);
+			this.inputController.blockHeldPadInputs();
+			this.hudTimer = HUD_SNAPSHOT_INTERVAL_SEC;
+		}
+		const wasHeld = this.deathHeld;
+		this.deathHeld =
+			outcome === "dead" && !this.submissions.submitted && gate !== undefined && gate.death(ctx, run);
+		if (wasHeld !== this.deathHeld) this.hudTimer = HUD_SNAPSHOT_INTERVAL_SEC;
+		if (outcome !== "playing" && !this.submissions.submitted && !this.deathHeld) {
 			this.submissions.submit(outcome === "dead" ? "death" : "victory");
+			if (wasHeld) gate?.released(ctx);
+		}
 		// Leave run / a forfeiting restart: the forfeit tick ran and its death was submitted. Leave run stays on the
 		// finished run, so its run-over panel shows the run's stats ("You left the run"; Again / Main menu from there);
 		// the pause it was asked from is lifted so the panel reads like any death.
@@ -1635,7 +1696,7 @@ export class SimController implements OnStart {
 		}
 		if (this.hudTimer >= HUD_SNAPSHOT_INTERVAL_SEC) {
 			this.hudTimer = 0;
-			clientStore.setSnapshot(soloSnapshot(run, this.rumour.chip()));
+			clientStore.setSnapshot(soloSnapshot(run, this.rumour.chip(), this.deathHeld));
 		}
 	}
 
@@ -1675,7 +1736,7 @@ export class SimController implements OnStart {
 			logInfo(`[Sim] run ${ctx.counter}: restarting (forfeit; counts as a death)`);
 			return;
 		}
-		this.submissions.submit("abandoned");
+		this.submitLeft(true);
 		this.beginRun();
 	}
 

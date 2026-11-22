@@ -74,8 +74,18 @@ describe("juice settings schema", () => {
 			roomClear: true,
 			particles: "normal",
 			reducedMotion: false,
+			continueOffer: true,
 		});
 		expect(defaultJuiceSettings(true).reducedMotion).toBe(true);
+	});
+
+	it("continueOffer (port, docs/CONTINUE.md OC11): on by default, sanitized, a juice key", () => {
+		expect(defaultJuiceSettings().continueOffer).toBe(true);
+		expect(JUICE_SETTING_KEYS.includes("continueOffer")).toBe(true);
+		expect(sanitizeJuiceOverrides({ continueOffer: false })).toEqual({ continueOffer: false });
+		expect(sanitizeJuiceOverrides({ continueOffer: "off" })).toEqual({});
+		expect(resolveJuiceSettings({ continueOffer: false }).continueOffer).toBe(false);
+		expect(resolveJuiceSettings({}).continueOffer).toBe(true);
 	});
 
 	it("screenShake (port, docs/FEEL.md J8): sanitized, round-trips, absent in old docs, cleared by a reset", () => {

@@ -1596,6 +1596,12 @@ export class AudioCueMapper {
 	readonly watch = new StateWatch();
 	/** The room clear celebration plays the jingle itself (docs/ROOM_CLEAR.md RC4; Room clear On). */
 	celebratesRoomClears = false;
+	/**
+	 * docs/CONTINUE.md CN8: the continue offer holds this wipe's run-over jingle (the client sets it each frame from
+	 * SimController.isDeathHeld). The death's own sounds still play; the jingle is the caller's once the offer ends
+	 * without a continue (runOverJingle).
+	 */
+	holdsRunOverJingle = false;
 	// This frame's candidates (parallel lists, reused).
 	private readonly pendingIds = new Array<string>();
 	private readonly pendingVolumes = new Array<number>();
@@ -2151,7 +2157,7 @@ export class AudioCueMapper {
 		if (w.relicTaken) this.cue(SFX.relicTake, 1);
 		if (w.shrineUsed) this.cue(SFX.shrineUse, 1);
 		// A record run's run over sounds like a win (NB5); the fanfare on the edges (the tracker's, never after run over).
-		if (w.wiped) this.cue(runOverJingle(newBest.recordRun), 1);
+		if (w.wiped && !this.holdsRunOverJingle) this.cue(runOverJingle(newBest.recordRun), 1);
 		if (newBest.fanfare) this.cue(SFX.bestNew, 1);
 		// The Daily's rank layer (DS10): one celebration sound per frame, new best > rank threshold > friend passed.
 		else if (rank.rankUp) this.cue(SFX.rankUp, 1);

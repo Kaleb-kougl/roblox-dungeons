@@ -14,6 +14,7 @@ import { recapSlice } from "./recap";
 import { recordsSlice } from "./records";
 import { settingsSlice } from "./settings";
 import { silverShopSlice } from "./silverShop";
+import { continueOfferSlice } from "./continueOffer";
 import { spikesSlice } from "./spikes";
 import { stageSlice } from "./stage";
 import { tooltipSlice } from "./tooltip";
@@ -59,6 +60,7 @@ export * from "./records";
 export * from "./selectors";
 export * from "./settings";
 export * from "./silverShop";
+export * from "./continueOffer";
 export * from "./spikes";
 export * from "./stage";
 export * from "./tooltip";
@@ -90,6 +92,7 @@ export const clientStore = combineProducers({
 	codex: codexSlice,
 	wallet: walletSlice,
 	silverShop: silverShopSlice,
+	continueOffer: continueOfferSlice,
 	cosmeticPass: cosmeticPassSlice,
 });
 

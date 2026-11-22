@@ -32,6 +32,7 @@ import { RebindController } from "./RebindController";
 import { SettingsController } from "./SettingsController";
 import { SilverShopController } from "./SilverShopController";
 import { CosmeticPassController } from "./CosmeticPassController";
+import { ContinueController } from "./ContinueController";
 import { WalletController } from "./WalletController";
 import type { SilverPackId, SilverShopFrom } from "shared/wallet";
 
@@ -67,6 +68,7 @@ export class HudController implements OnStart {
 		private readonly wallet: WalletController,
 		private readonly silverShop: SilverShopController,
 		private readonly cosmeticPass: CosmeticPassController,
+		private readonly continues: ContinueController,
 	) {}
 
 	onStart(): void {
@@ -115,6 +117,8 @@ export class HudController implements OnStart {
 			setLeaveConfirm: click((open: boolean) => this.menu.setLeaveConfirm(open)),
 			leaveRun: click(() => this.menu.leaveRun()),
 			exitRun: click(() => this.menu.exitRun()),
+			continueBuy: click(() => this.continues.buy()),
+			continueGiveUp: click(() => this.continues.giveUp()),
 			again: click(() => this.recap.again()),
 			runOverCharacter: click(() => this.menu.runOverCharacter()),
 			toggleRecapDetails: click(() => this.recap.toggleDetails()),
