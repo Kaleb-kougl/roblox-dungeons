@@ -1,7 +1,8 @@
 # Silver top-up: the right pack when you are short
 
-Status (2026-11-27): **building** on branch `silver-topup` (from `continue` @ `6965d959`). Owner calls answered
-2026-11-27 (below). Numbers marked *(tune)* are starting points. Task prefix **TU**, decisions **TUD**.
+Status (2026-11-27): **built (TU0-TU7), not run in Studio**, on branch `silver-topup` (from `continue` @ `6965d959`).
+Owner calls answered 2026-11-27 (below). Pending: TU8, the owner's Studio check. Numbers marked *(tune)* are starting
+points. Task prefix **TU**, decisions **TUD**.
 
 Goal: when a player goes to buy an item they cannot afford, in the Armory or on the character screen's locked Archer
 card, a `Get N Silver` button opens Roblox's purchase prompt for the **smallest Silver pack that covers the shortfall**.
@@ -152,6 +153,8 @@ the catalogue stay as they are.
 
 ### Client
 
+(Planned shape; what was built takes a `SilverTopUpOffer`: see "As built".)
+
 - `SilverShopController.topUp(itemId, level, packId, from)`: the pack's product (or `silverShopFakeBuy` under
   `KV_FakeShop`), `PromptProductPurchase`, pending with the target. No buy follows the grant.
 - `ensurePrices()`: the existing price read, also run when the Armory opens and when the character screen shows a
@@ -183,7 +186,8 @@ SH10's).
   steps from a top-up). `SILVER_SHOP_FROMS` is the server's check list, so `readSilverShopReport` accepts them with no
   server code change.
 - The item bought afterwards is already logged by `ArmoryPurchase`.
-- Field budget rechecked by the `analyticsCatalog` spec (3,586 of 8,000 combinations before this).
+- Field budget rechecked by the `analyticsCatalog` spec (5,614 of 8,000 combinations before this, 5,684 after;
+  SilverShop 7 x 5 x 5 = 175).
 - Watch: top-up share of all pack sales; cancel rate at the prompt; how often a top-up is followed by the item's buy
   in the same session; top-ups by tier, by kind and by character screen origin (lobby, run over); top-ups by accounts in
   their first 3 runs.
@@ -201,29 +205,118 @@ are. A spec holds `characterTopUpShown("outro")` false.
   list it already reads.
 - **Kill switch:** `SILVER_TOPUP.enabled` (true); false hides every top-up button and changes nothing else.
 
+## As built (2026-11-27)
+
+Built by three tracks on branch `silver-topup` (shared core; client; docs), then an independent review of the whole
+diff and a fix pass. No server, sim or wallet doc change.
+
+### Shared (pure, specced)
+
+- **shared/wallet:** `topUpPack(shortfall, packs?)` -> `SilverTopUpPack` `{ pack, covers, leftover, stillShort }`
+  (undefined for a shortfall of 0 or less, NaN, or no shown pack); `SILVER_TOPUP` `{ enabled: true }` (config.ts).
+  Telemetry: `SilverShopPanelFrom` (`armory` / `mainMenu`), `SilverTopUpFrom` (`armoryItem` / `characterCard`),
+  `SilverShopFrom` their union; `SILVER_SHOP_PANEL_FROMS`, `SILVER_TOPUP_FROMS`, `SILVER_SHOP_FROMS` (the server's
+  check list). The panel's `shopOpen` / `flow.from` take only the panel's two.
+- **shared/view/menu silverShop.ts:**
+  - Offers: `SilverTopUpTarget` `{ itemId, level, from }`, `SilverTopUpOffer` (the pack shape plus its target),
+    `topUpShopOn(status)` (= `silverShopEntryShown` and `SILVER_TOPUP.enabled`), `topUpOffer`, `sameTopUpTarget`
+    (item and level, not `from`), `topUpPacks(status, gameId)` (under `KV_FakeShop` the packs with a fake price, else
+    the packs with a product in this universe: the one place the pack list is chosen).
+  - Flow: `SilverShopPending.target`, `SilverShopAdded.target`; `shopTopUp` (no open panel needed, refused while any
+    purchase is pending); `shopReportFrom` (the target's `from`, else the panel's); `shopPurchaseArrived(..., targetShown)`
+    (no toast when the target is on screen); `shopAddedStep` / `shopAddedExpired` (a panel card shows a grant for
+    `addedShowSec`, the item's ready line lasts `topUpReadySec`); `shopPendingTimeout` (a prompt Roblox never answers is
+    dropped after `promptTimeoutSec` 120 s, a bought purchase with no grant after `boughtTimeoutSec` 60 s with the
+    on-its-way toast; a late grant still lands); `topUpButton` (state ready / loading / unavailable / busy / adding /
+    onItsWay, label, price, note, `pressable`: only `ready`); `topUpReadyShown`; `pendingTopUpShown` /
+    `shownTopUpTargets`.
+  - **`TopUpPressGate`** (review finding 1): `ready` when the button turns pressable, `idle` when it stops, `began` for
+    a press on the button; `accept()` only for a press that began after it became ready.
+  - Tunables `SILVER_SHOP_VIEW.topUpReadySec` 10, `promptTimeoutSec` 120, `boughtTimeoutSec` 60 *(tune)*.
+- **topUp.ts:** `topUpOfferNow(status, target, packs)`: the offer rebuilt from the item's row (or the Archer's lock) and
+  the current balance, so a press never acts on a stale render.
+- **armory.ts / cosmetics.ts:** `ArmoryBuyAction` `topUp`; `armoryTopUp`; `armoryDetail(row, s, shopOn, packs)` and
+  `cosmeticDetail(..., shopOn, packs)`: a poor row with `shopOn` gets `buy: "topUp"` and the offer; affordable rows and
+  Robux-only items unchanged. Layout: `ARMORY_SCREEN.topUpButton` 280 x 40, `armoryTopUpWidth`, `armoryBuyRows`.
+- **characterLock.ts / character.ts:** `characterLockState(id, status, shopOn, packs)` (`locked.topUp`),
+  `characterTopUpShown(origin)` (false only for `outro`), `characterTopUpRoom`; `CHARACTER_VIEW.topUpButton`,
+  `topUpNoteRows`, `topUpPreviewPx` and `characterTopUpHeight`; the card and layout heights take an optional `topUp`.
+- **Theme:** `SILVER_SHOP_KEYS` `topUp`, `topUpLeft`, `topUpExact`, `topUpShort`, `topUpReady` (English in the
+  placeholder manifest; `l10n/context.json` with length limits 18 / 40 / 24 / 24 / 32). `REQUIRED_STRING_KEYS` 693 ->
+  698.
+- Specs: `wallet/shopTopUp`, `view/menu/topUp`, `topUpFlow`, `topUpGuards`, additions to `shopAnalytics`,
+  `analyticsCatalog`, `theme/silverShop`, `character`, `fit`.
+
+### Client
+
+- `SilverShopController`: `topUp(offer)` refuses with the shop off, a price not ready, a purchase pending, a target not
+  shown or an offer `topUpOfferNow` no longer gives; then `shopTopUp`, a `prompted` report from the target, Roblox's
+  prompt (or the fake buy). `buy` and `topUp` share one private prompt path; existing log lines keep their text (one
+  new `[SilverShop] TOPUP:` line through `clientLogger`). `ensurePrices` (the panel's read, once a session) runs when the
+  Armory opens with the shop on or the character screen (not the outro) shows a top-up. The tick runs the timeouts.
+- Store `silverShop.shown` (per `from`, set by the screens through the `topUpShown` action): the Armory publishes its
+  focused item at its next level, the character screen its locked cards (never from the outro). The grant's toast is
+  skipped only when the pending target is among them (review finding 2).
+- Menu action `silverTopUp(offer)`; `SilverTopUp.tsx`: `useSilverTopUp()`, `TopUpButton` (its own key and name
+  `TopUp`, own ref, the press gate), the note and the ready line, `useSelectionHandoff` (the pad's selection moves
+  between `Buy` and `TopUp`, and from the Archer's `TopUp` to `Unlock` when the Silver lands).
+- `ArmoryScreen` / `ArmoryCosmetics`: the top-up in the Buy button's place; the hold never starts on it. `CharacterScreen`:
+  a fixed-height top-up room under every card's lock row while needed (kept for the visit, so cards never shrink), the
+  Archer's button and a one-line note, or the ready line.
+- `MenuButton` (`client/ui/hud/primitives.tsx`) gained an optional `lead` (text before the Robux icon).
+- Entry guard: callers of `.silverTopUp(` only ArmoryScreen / ArmoryCosmetics / CharacterScreen (both the Armory and
+  the character screen must call it); `silverShop.topUp(` only in HudController.
+
+### Deviations
+
+- **Character previews shrink while the top-up room shows** (row 100 px, compact 36 px; portrait stays 96): with full
+  previews the 693 x 320 phone overflowed at 100 % and 125 % and a 720p console dropped to 0.95. Look at the compact
+  36 px preview in Studio.
+- **The Archer card's note is one line that shrinks to fit** (keeps the room small).
+- **No Silver item is tier 8 today**: the 5,000 cosmetics are the Robux-only Prismatics, so the Hoard fallback (OC3) is
+  built and specced but reached by no current item.
+
+### Review (2026-11-27)
+
+An independent review of the diff found: (1) a held `Hold to buy` press could open Roblox's prompt on release when the
+buy left the next level short (the top-up reused the Buy button's Instance) -> its own Instance and `TopUpPressGate`;
+(2) the toast was skipped by screen, not by target -> `silverShop.shown`; (3) a pending purchase never timed out ->
+`shopPendingTimeout`; (4) the press trusted the last render -> `topUpOfferNow`; (5) a panel card showed a top-up grant
+for 10 s -> `addedShowSec`; (7) the Archer card lost the pad selection -> the handoff; (8) two fit tests claimed more
+than they checked -> renamed / fixed. All fixed and specced.
+
+### Verify as run (2026-11-27, the VM)
+
+typecheck, lint, format:check, check:docs, docs:check, check:assets, check:autolocalize, check:kvnames, test:art (364),
+test:checks (70), test:l10n (36), l10n:check, build (with `NODE_OPTIONS=--max-old-space-size=3300`: the VM's 4 GB runs
+out at Node's default heap), check:locals (none at or above 185), facts:check: all pass. Lune: shared/view/menu (354),
+wallet (199), theme (833), l10n (46), onboarding (106), view/hud (671), view/fx (522), view/codex (76), view/silver (29),
+run/silverCensus, run/serviceRules: all pass. Not run: the rest of the spec suite (one CI shard of twelve outlasts the
+VM's 3-minute command limit); CI runs it.
+
 ## Tasks
 
 Each step is a commit; specs next to the code; `npm run verify` before each.
 
 - [x] **TU0. Owner calls.** Answered 2026-11-27 (above).
-- [ ] **TU1. `topUpPack`.** -> Verify: the table above, shortfall 0 / negative / exactly a pack / one over a pack /
+- [x] **TU1. `topUpPack`.** -> Verify: the table above, shortfall 0 / negative / exactly a pack / one over a pack /
   over the largest (the Hoard, `stillShort`); retired packs never offered; compared by Silver.
-- [ ] **TU2. Armory detail and the Archer card.** `topUp`, `ArmoryDetail.topUp`, `shopOn`; `characterLockState`'s
+- [x] **TU2. Armory detail and the Archer card.** `topUp`, `ArmoryDetail.topUp`, `shopOn`; `characterLockState`'s
   `topUp`, `characterTopUpShown`. -> Verify: poor + shop on -> top-up; shop off, unavailable wallet, Robux-only, maxed,
   owned -> as today; affordable rows unchanged (the hold, the tier 6+ confirm); the outro -> no button; every existing
   armory / cosmetics / characterLock spec passes untouched.
-- [ ] **TU3. Flow.** `shopTopUp`, `target`, `topUpButton`, the settle without a toast. -> Verify: press -> bought ->
+- [x] **TU3. Flow.** `shopTopUp`, `target`, `topUpButton`, the settle without a toast. -> Verify: press -> bought ->
   push -> the row turns affordable, nothing bought; cancelled -> nothing; push before finished; a second press while
   pending refused; screen closed -> toast; a tier 8 item after a Hoard offers the next pack; the panel's existing flow
   specs pass untouched.
-- [ ] **TU4. Theme and l10n.** -> Verify: contract / placeholder / vale specs, pinned tails, `l10n:check`,
+- [x] **TU4. Theme and l10n.** -> Verify: contract / placeholder / vale specs, pinned tails, `l10n:check`,
   `check:locals`; the longest translated button text fits the Armory's 200 px button and the Archer card's lock row.
-- [ ] **TU5. Client.** Controller `topUp`, `ensurePrices`, the action, the Armory detail panes and the Archer card. ->
+- [x] **TU5. Client.** Controller `topUp`, `ensurePrices`, the action, the Armory detail panes and the Archer card. ->
   Verify: typecheck / lint / build; the entry guard; fit specs (phone, portrait) for the Armory detail with the top-up
   line and for the character screen with the button.
-- [ ] **TU6. Telemetry.** `armoryItem`, `characterCard`. -> Verify: catalogue budget spec; `readSilverShopReport`
+- [x] **TU6. Telemetry.** `armoryItem`, `characterCard`. -> Verify: catalogue budget spec; `readSilverShopReport`
   accepts the new values and still refuses unknown ones.
-- [ ] **TU7. Docs.** This file (as built); docs/SILVER_SHOP.md (SHD5 amended: the top-up, its two places and the
+- [x] **TU7. Docs.** This file (as built); docs/SILVER_SHOP.md (SHD5 amended: the top-up, its two places and the
   character screen's origins); the decision log; the CLAUDE.md row; docs/README.md; `npm run tasks:open`.
 - [ ] **TU8. [owner] Studio check** (below), then one real top-up on the published place.
 
@@ -243,7 +336,13 @@ Each step is a commit; specs next to the code; `npm run verify` before each.
 8. Pad only: A on the top-up, Roblox's prompt takes the pad, focus returns to the button, then to `Hold to buy` once
    the Silver lands. Touch upright and landscape on the smallest phone, the Armory and the character screen.
 9. A run, a death, the draft, the tutorial: no top-up anywhere.
-10. Look first at: an accidental tap (Roblox's prompt must catch it), the character screen in a lobby while others
+10. Hold `Hold to buy` on Vigor I at 60 Silver and keep holding after `Bought`: Vigor II turns into `Get 150 Silver`,
+    and releasing opens **nothing** (the press gate); a fresh press opens the prompt. Same with the pad's A.
+11. Pad: on the Archer card, a selected `Get 150 Silver` hands the selection to `Unlock` once the Silver lands; in the
+    Armory, the selection moves between `Hold to buy` and the top-up both ways.
+12. Top up, then switch tab before the grant lands: a toast (the item is not on screen). The two pending timeouts are
+    specced, not hand-tested.
+13. Look first at: an accidental tap (Roblox's prompt must catch it), the character screen in a lobby while others
     ready, and the button text in long translations.
 
 ## Decisions

@@ -2,9 +2,9 @@
  * Roblox port (docs/SILVER_SHOP.md SH4): the theme's Silver shop keys: every string the Get Silver panel and the `+`
  * beside a Silver balance need, and the Silver top-up's (docs/SILVER_TOPUP.md TU4: the `Get N Silver` button on an
  * item the player is short for, the line under it, the grant's `hold to buy`; its price, `...`, `Unavailable`,
- * `Adding Silver...` and `Your Silver is on its way` are the panel's keys). Pure data with no runtime import, like silver.ts: contract.ts sits near Luau's
- * 200-locals limit, so it spreads silverShopStringKeys() LAST inside REQUIRED_STRING_KEYS' function (one import, no
- * other top-level local). No sounds of its own (a grant plays sfx.silver.gain, SHOP_BUY_SOUND's neighbour) and no
+ * `Adding Silver...` and `Your Silver is on its way` are the panel's keys). Pure data with no runtime import, like
+ * silver.ts: contract.ts sits near Luau's 200-locals limit, so it spreads silverShopStringKeys() LAST inside
+ * REQUIRED_STRING_KEYS' function (one import, no other top-level local). No sounds of its own (a grant plays sfx.silver.gain, SHOP_BUY_SOUND's neighbour) and no
  * colour role (the Silver role and the menu roles).
  *
  * The string keys are built inside a function (silverShopStringKeys) so this module adds one top-level local to the
