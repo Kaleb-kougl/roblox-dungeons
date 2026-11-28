@@ -46,12 +46,13 @@ import {
 	type ArmoryRow,
 	type ArmoryTab,
 	type SilverTopUpButton,
+	type SilverTopUpTarget,
 } from "shared/view/menu";
 import { SILVER_SHOP, armoryItemLabel, statusBalance, walletShown } from "shared/view/silver";
 import { useMenuActions } from "./actions";
 import { SilverBalance } from "./SilverBalance";
 import { cosmeticDetailLines, cosmeticListRows } from "./ArmoryCosmetics";
-import { topUpLines, topUpReadyLine, useSilverTopUp } from "./SilverTopUp";
+import { topUpLines, topUpReadyLine, useSelectionHandoff, useSilverTopUp } from "./SilverTopUp";
 
 const HIDDEN = 1;
 const STROKE = 1;
@@ -190,8 +191,12 @@ function Detail(props: {
 	confirm: boolean;
 	result: string | undefined;
 	onConfirm: (yes: boolean) => void;
-	/** docs/SILVER_TOPUP.md: a poor item's top-up button (the detail's buy is `topUp`), drawn in the buy button's place. */
+	/**
+	 * docs/SILVER_TOPUP.md: a poor item's top-up button (the detail's buy is `topUp`), drawn in the buy button's place
+	 * (its own Instance, `topUpRef`).
+	 */
 	topUp: SilverTopUpButton | undefined;
+	topUpRef: React.MutableRefObject<TextButton | undefined>;
 	onTopUp: () => void;
 	/** docs/SILVER_TOPUP.md: `Silver added: hold to buy` under the hold (topUpReadyShown). */
 	ready: boolean;
@@ -271,13 +276,12 @@ function Detail(props: {
 				</Row>,
 			);
 		} else if (d.buy === "topUp" && props.topUp !== undefined) {
-			// docs/SILVER_TOPUP.md: in the buy button's place (its key, name and ref), a plain press.
+			// docs/SILVER_TOPUP.md: in the buy button's place, a plain press.
 			for (const e of topUpLines({
 				view: props.topUp,
 				order: 12,
-				name: "Buy",
 				size: new Vector2(armoryTopUpWidth(props.sizes.detailWidth), S.topUpButton.y),
-				buttonRef: props.buyRef,
+				buttonRef: props.topUpRef,
 				onPress: props.onTopUp,
 			}))
 				lines.push(e);
@@ -381,6 +385,8 @@ export function ArmoryScreen() {
 	const holdRef = useRef(new BuyHold());
 	const holdItem = useRef<string | undefined>(undefined);
 	const buyRef = useRef<TextButton>();
+	// docs/SILVER_TOPUP.md: the top-up in the buy button's place is its own Instance; the pad's selection follows a swap.
+	const topUpRef = useRef<TextButton>();
 	const firstRef = useRef<TextButton>();
 	const listRef = useRef<ScrollingFrame>();
 	const shown = walletShown(status);
@@ -435,6 +441,21 @@ export function ArmoryScreen() {
 			target.buy === "hold" || target.buy === "holdConfirm",
 			now,
 		);
+	// docs/SILVER_TOPUP.md: the focused item at its next level is the top-up target on screen (a grant for it shows
+	// under its hold, a press for it counts); none once the Armory closes.
+	const shownTarget: SilverTopUpTarget | undefined =
+		target !== undefined && focusedRow !== undefined && shown === "loaded"
+			? { itemId: target.itemId, level: focusedRow.level + 1, from: "armoryItem" }
+			: undefined;
+	const shownKey = shownTarget !== undefined ? `${shownTarget.itemId}:${shownTarget.level}` : "";
+	useEffect(() => {
+		actions.topUpShown("armoryItem", shownTarget !== undefined ? [shownTarget] : []);
+	}, [shownKey]);
+	useEffect(() => () => actions.topUpShown("armoryItem", []), []);
+	const actionSlot = topUp !== undefined ? "topUp" : "buy";
+	useSelectionHandoff(actionSlot, [buyRef, topUpRef], () =>
+		actionSlot === "topUp" ? topUpRef.current : buyRef.current,
+	);
 	const pressTopUp = () => {
 		if (offer === undefined || topUp === undefined || !topUp.pressable) return;
 		actions.playUi(SFX.uiConfirm);
@@ -651,6 +672,7 @@ export function ArmoryScreen() {
 											buying,
 											robuxPending: pass.pending !== undefined,
 											topUp,
+											topUpRef,
 											topUpWidth: armoryTopUpWidth(sizes.detailWidth),
 											onTopUp: pressTopUp,
 											ready,
@@ -688,6 +710,7 @@ export function ArmoryScreen() {
 							confirm={confirmId !== undefined && confirmId === target?.itemId}
 							result={result}
 							topUp={topUp}
+							topUpRef={topUpRef}
 							onTopUp={pressTopUp}
 							ready={ready}
 							onConfirm={(yes) => {

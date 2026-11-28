@@ -3,7 +3,7 @@ import { Janitor } from "@rbxts/janitor";
 import { MarketplaceService, Players, RunService } from "@rbxts/services";
 import { clientLogger, logInfo, logWarn } from "client/log";
 import { Events } from "client/network";
-import { clientStore, type ClientState } from "client/store";
+import { clientStore, shownTopUpTargets, type ClientState } from "client/store";
 import { CHARACTER_IDS } from "shared/characters";
 import { SFX } from "shared/view/audio";
 import {
@@ -14,24 +14,28 @@ import {
 	characterLockState,
 	characterTopUpShown,
 	fakeShopPrices,
+	pendingTopUpShown,
 	priceReady,
-	shopAddedExpired,
+	sameTopUpTarget,
+	shopAddedStep,
 	shopClose,
 	shopNoticeShown,
 	shopOpen,
+	shopPendingTimeout,
 	shopPrompt,
 	shopPromptFinished,
 	shopPurchaseArrived,
 	shopReportFrom,
 	shopTopUp,
 	silverShopEntryShown,
+	topUpOfferNow,
 	topUpPacks,
 	topUpShopOn,
 	type SilverShopFlow,
 	type SilverShopStepReport,
 	type SilverTopUpOffer,
 } from "shared/view/menu";
-import { SILVER_SHOP_KEYS } from "shared/theme";
+import { SILVER_SHOP_KEYS, type StringVars } from "shared/theme";
 import {
 	SILVER_SHOP,
 	shownSilverProducts,
@@ -62,11 +66,15 @@ import { AudioController } from "../audio/AudioController";
  *   grant     the `wallet` push's `purchase` settles a matching pending purchase (before or after the prompt closed),
  *             plays sfx.silver.gain, shows `+N Silver` on its card, or a notice toast with the panel closed (a grant
  *             from an earlier session too). `Your Silver is on its way` after SILVER_SHOP.pendingNoticeSec.
+ *   timeout   a prompt Roblox never answers is dropped after SILVER_SHOP_VIEW.promptTimeoutSec, a bought purchase
+ *             whose grant never pushes after boughtTimeoutSec (a `Your Silver is on its way` toast): the cards and
+ *             buttons are never busy for the rest of the session; a late grant still lands.
  *   hidden    the panel closes when the wallet stops showing the `+` (unloaded, shop off).
  *   top-up    `topUp(offer)` (docs/SILVER_TOPUP.md: an Armory item's or the locked Archer card's `Get N Silver`, a plain
  *             press, TUD4): the same one-at-a-time purchase as a card's, with the item it buys toward, the panel closed.
- *             Its grant only adds Silver (TUD3: nothing is bought); with the Armory or the character screen still up
- *             it shows as `Silver added: hold to buy` under the item's hold instead of a toast. The prices are read
+ *             Its grant only adds Silver (TUD3: nothing is bought); with its item still on screen (the screens say
+ *             which top-up targets they show) it shows as `Silver added: hold to buy` under the item's hold instead of
+ *             a toast. A press is checked against the wallet as it is (topUpOfferNow). The prices are read
  *             (ensurePrices: the same once-a-session read as the panel's) when the Armory opens with the top-up on
  *             and when the character screen shows a card with a top-up.
  * Every step that matters reports a `silverShopReport` funnel step (opened / prompted / bought / cancelled / settled /
@@ -135,12 +143,19 @@ export class SilverShopController implements OnStart {
 
 	/**
 	 * A top-up button pressed (docs/SILVER_TOPUP.md): Roblox's purchase prompt for the offer's pack (Studio's fake: the
-	 * fake buy), the pending purchase keeping the item it buys toward. Nothing while the top-up is off, the pack's price
-	 * is not known (OC5: the button reads `...` / `Unavailable`) or another purchase is pending. Never buys the item.
+	 * fake buy), the pending purchase keeping the item it buys toward. Nothing while the top-up is off, the item is not
+	 * on screen (its screen says which targets it shows), the offer no longer matches the wallet as it is now
+	 * (topUpOfferNow: another pack, or no shortfall left), the pack's price is not known (OC5: the button reads `...` /
+	 * `Unavailable`) or another purchase is pending. Never buys the item.
 	 */
-	topUp(offer: Readonly<SilverTopUpOffer>): void {
+	topUp(pressed: Readonly<SilverTopUpOffer>): void {
 		const st = clientStore.getState();
-		if (!topUpShopOn(st.wallet.status)) return;
+		const status = st.wallet.status;
+		if (!topUpShopOn(status)) return;
+		const shown = shownTopUpTargets(st.silverShop.shown);
+		if (!shown.some((t) => sameTopUpTarget(t, pressed.target))) return;
+		const offer = topUpOfferNow(status, pressed.target, topUpPacks(status, game.GameId));
+		if (offer === undefined || offer.packId !== pressed.packId) return;
 		if (st.silverShop.prices.get(offer.packId)?.kind !== "ready") return;
 		const product = this.productOf(st.wallet.status, offer.packId);
 		if (product === undefined) return;
@@ -206,35 +221,41 @@ export class SilverShopController implements OnStart {
 	private onPurchase(n: WalletPurchaseNotice): void {
 		const st = clientStore.getState();
 		const flow = st.silverShop.flow;
-		// docs/SILVER_TOPUP.md: a top-up's grant shows under its item's hold while the Armory or the character screen is up.
-		const screen = st.menu.nav.screen;
-		const targetShown = screen === "armory" || (screen === "character" && st.menu.character !== undefined);
+		// docs/SILVER_TOPUP.md: a top-up's grant shows under its item's hold while that item is on screen.
+		const targetShown = pendingTopUpShown(flow, shownTopUpTargets(st.silverShop.shown));
 		const a = shopPurchaseArrived(flow, n, os.clock(), targetShown);
 		this.setFlow(a.flow);
 		this.reportStep(a.report, flow);
 		this.audio.playUi(SFX.silverGain);
 		logInfo(`[SilverShop] +${n.silver} Silver (${n.packId}), balance ${n.balance}`);
-		if (a.toast) {
-			this.toastSerial++;
-			clientStore.pushLobbyNotice(
-				{
-					id: -this.toastSerial,
-					key: SILVER_SHOP_KEYS.added,
-					vars: { silver: n.silver },
-					until: os.clock() + SILVER_SHOP_VIEW.toastSec,
-				},
-				MENU_VIEW.maxNotices,
-			);
-		}
+		if (a.toast) this.toast(SILVER_SHOP_KEYS.added, { silver: n.silver });
+	}
+
+	/** A notice toast (MENU_VIEW notices) for SILVER_SHOP_VIEW.toastSec. */
+	private toast(key: string, vars?: StringVars): void {
+		this.toastSerial++;
+		clientStore.pushLobbyNotice(
+			{ id: -this.toastSerial, key, vars, until: os.clock() + SILVER_SHOP_VIEW.toastSec },
+			MENU_VIEW.maxNotices,
+		);
 	}
 
 	/** Per frame, cheap: the on-its-way notice and the end of a grant's moment on its card (dispatched on change). */
 	private tick(): void {
 		const st = clientStore.getState().silverShop;
 		const now = os.clock();
+		// A purchase Roblox never answered, or a grant never pushed, stops keeping the buttons busy (SILVER_SHOP_VIEW).
+		const late = shopPendingTimeout(st.flow, now);
+		if (late !== undefined) {
+			this.setFlow(late.flow);
+			this.log.info("PENDING_DROPPED", late.toast ? "bought, no grant pushed yet" : "the prompt never answered");
+			if (late.toast) this.toast(SILVER_SHOP_KEYS.onItsWay);
+			return;
+		}
 		const notice = shopNoticeShown(st.flow, now, SILVER_SHOP.pendingNoticeSec);
 		if (notice !== st.notice) clientStore.setSilverShopNotice(notice);
-		if (shopAddedExpired(st.flow, now)) this.setFlow({ ...st.flow, added: undefined });
+		const added = shopAddedStep(st.flow, now);
+		if (added !== undefined) this.setFlow(added);
 	}
 
 	/**

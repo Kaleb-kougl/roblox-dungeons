@@ -322,6 +322,7 @@ export function cosmeticDetailLines(props: {
 	onRobux: () => void;
 	/** docs/SILVER_TOPUP.md: a poor item's top-up button (its buy is `topUp`), in the buy button's place, this wide. */
 	topUp: SilverTopUpButton | undefined;
+	topUpRef: React.MutableRefObject<TextButton | undefined>;
 	topUpWidth: number;
 	onTopUp: () => void;
 	/** docs/SILVER_TOPUP.md: `Silver added: hold to buy` under the hold. */
@@ -432,13 +433,12 @@ export function cosmeticDetailLines(props: {
 			/>,
 		);
 	} else if (d.buy === "topUp" && props.topUp !== undefined) {
-		// docs/SILVER_TOPUP.md: in the buy button's place (its key, name and ref), a plain press.
+		// docs/SILVER_TOPUP.md: in the buy button's place (its own Instance), a plain press.
 		for (const e of topUpLines({
 			view: props.topUp,
 			order: 6,
-			name: "Buy",
 			size: new Vector2(props.topUpWidth, S.topUpButton.y),
-			buttonRef: props.buyRef,
+			buttonRef: props.topUpRef,
 			onPress: props.onTopUp,
 		}))
 			lines.push(e);

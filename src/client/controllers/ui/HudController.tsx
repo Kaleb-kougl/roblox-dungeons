@@ -168,6 +168,7 @@ export class HudController implements OnStart {
 			closeSilverShop: click(() => this.silverShop.close()),
 			buySilver: click((packId: SilverPackId) => this.silverShop.buy(packId)),
 			silverTopUp: click((offer: SilverTopUpOffer) => this.silverShop.topUp(offer)),
+			topUpShown: (from, targets) => clientStore.setSilverTopUpShown(from, targets),
 			inviteFriends: click(() => this.menu.inviteFriends()),
 			playTutorial: click(() => this.tutorial.playTutorial("menu")),
 			back: click(() => this.menu.back()),

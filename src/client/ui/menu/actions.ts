@@ -1,8 +1,8 @@
 import React, { useContext } from "@rbxts/react";
 import type { CharacterId } from "shared/characters";
 import type { LobbyVisibility, LobbyWorld } from "shared/lobby";
-import type { SilverTopUpOffer } from "shared/view/menu";
-import type { SilverPackId, SilverShopPanelFrom } from "shared/wallet";
+import type { SilverTopUpOffer, SilverTopUpTarget } from "shared/view/menu";
+import type { SilverPackId, SilverShopPanelFrom, SilverTopUpFrom } from "shared/wallet";
 
 /**
  * What the menu shell and the lobby screens can do (tasks L3 / L5). HudController builds it from MenuController and
@@ -73,6 +73,12 @@ export interface MenuActions {
 	 * item is never bought, its own hold is). Only those screens call it (scripts/check-silver-shop-entry.test.js).
 	 */
 	readonly silverTopUp: (offer: SilverTopUpOffer) => void;
+	/**
+	 * docs/SILVER_TOPUP.md: the top-up targets a screen shows now (the Armory's focused item at its next level, the
+	 * character screen's locked cards; empty when it closes). A press counts only for a shown target, and a grant for one
+	 * shows under its item instead of a toast.
+	 */
+	readonly topUpShown: (from: SilverTopUpFrom, targets: ReadonlyArray<SilverTopUpTarget>) => void;
 	/** Roblox's invite prompt without a lobby (docs/INVITES.md ID7). */
 	readonly inviteFriends: () => void;
 	/** One screen back (the Back buttons). */
@@ -138,6 +144,7 @@ const NOOP: MenuActions = {
 	closeSilverShop: nothing,
 	buySilver: nothing,
 	silverTopUp: nothing,
+	topUpShown: nothing,
 	inviteFriends: nothing,
 	back: nothing,
 	screenBack: nothing,

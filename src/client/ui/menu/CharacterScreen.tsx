@@ -36,10 +36,11 @@ import {
 	upgradesLine,
 	type CharacterLockState,
 	type SilverTopUpButton,
+	type SilverTopUpTarget,
 } from "shared/view/menu";
 import { useMenuActions } from "./actions";
 import { CharacterPreview } from "./CharacterPreview";
-import { topUpLines, topUpReadyLine, useSilverTopUp } from "./SilverTopUp";
+import { topUpLines, topUpReadyLine, useSelectionHandoff, useSilverTopUp } from "./SilverTopUp";
 
 const HIDDEN = 1;
 const V = CHARACTER_VIEW;
@@ -84,6 +85,15 @@ function CardButton(props: {
 	const l = props.layout;
 	const inner = l.cardW - 2 * V.cardPad;
 	const c = props.card;
+	// docs/SILVER_TOPUP.md: when the Silver lands the top-up goes and the `Unlock` hold comes (another Instance): the
+	// pad's selection moves with it.
+	const unlockRef = useRef<TextButton>();
+	const topUpRef = useRef<TextButton>();
+	const lockSlot =
+		props.topUp !== undefined ? "topUp" : props.lock.kind === "locked" && props.lock.canBuy ? "unlock" : "none";
+	useSelectionHandoff(lockSlot, [unlockRef, topUpRef], () =>
+		lockSlot === "topUp" ? topUpRef.current : lockSlot === "unlock" ? unlockRef.current : undefined,
+	);
 	const dim = props.focused ? 0 : V.dimText;
 	return (
 		<textbutton
@@ -149,12 +159,20 @@ function CardButton(props: {
 					text={str(key)}
 				/>
 			))}
-			<LockRow key="Lock" order={3 + c.lineKeys.size()} width={inner} lock={props.lock} onBuy={props.onBuy} />
+			<LockRow
+				key="Lock"
+				order={3 + c.lineKeys.size()}
+				width={inner}
+				lock={props.lock}
+				onBuy={props.onBuy}
+				unlockRef={unlockRef}
+			/>
 			{props.room ? (
 				<TopUpRoom
 					key="TopUp"
 					order={4 + c.lineKeys.size()}
 					width={inner}
+					buttonRef={topUpRef}
 					topUp={props.topUp}
 					ready={props.ready}
 					onTopUp={props.onTopUp}
@@ -187,9 +205,16 @@ function CardButton(props: {
  * locked one the `Unlock 300` hold button when the balance covers it (0.4 s, mouse / touch / the pad's A: BuyHold,
  * then the wallet's push answers with sfx.shop.buy), else `Unlock 300` and `Need 140 more`.
  */
-function LockRow(props: { order: number; width: number; lock: CharacterLockState; onBuy: (itemId: string) => void }) {
+function LockRow(props: {
+	order: number;
+	width: number;
+	lock: CharacterLockState;
+	onBuy: (itemId: string) => void;
+	/** The `Unlock` hold button (the card's selection handoff reads it). */
+	unlockRef: React.MutableRefObject<TextButton | undefined>;
+}) {
 	const lock = props.lock;
-	const ref = useRef<TextButton>();
+	const ref = props.unlockRef;
 	const hold = useRef(new BuyHold());
 	const [fill, setFill] = useBinding(0);
 	const itemId = lock.kind === "locked" && lock.canBuy ? lock.itemId : undefined;
@@ -293,6 +318,7 @@ function LockRow(props: { order: number; width: number; lock: CharacterLockState
 function TopUpRoom(props: {
 	order: number;
 	width: number;
+	buttonRef: React.MutableRefObject<TextButton | undefined>;
 	topUp: SilverTopUpButton | undefined;
 	ready: boolean;
 	onTopUp: () => void;
@@ -302,7 +328,7 @@ function TopUpRoom(props: {
 		body = topUpLines({
 			view: props.topUp,
 			order: 1,
-			name: "TopUp",
+			buttonRef: props.buttonRef,
 			size: new Vector2(props.width, V.topUpButton),
 			textSize: HUD_VIEW.smallText,
 			noteWidth: props.width,
@@ -383,6 +409,16 @@ export function CharacterScreen() {
 		if (wantsRoom) setRoomKept(true);
 	}, [wantsRoom]);
 	const room = wantsRoom || roomKept;
+	// docs/SILVER_TOPUP.md: the locked cards are the top-up targets on screen when this opening may show a top-up.
+	const shownTargets: SilverTopUpTarget[] = [];
+	if (screen !== undefined && characterTopUpShown(screen.origin))
+		for (const lock of lockList)
+			if (lock.kind === "locked") shownTargets.push({ itemId: lock.itemId, level: 1, from: "characterCard" });
+	const shownKey = shownTargets.map((t) => t.itemId).join(",");
+	useEffect(() => {
+		actions.topUpShown("characterCard", shownTargets);
+	}, [shownKey]);
+	useEffect(() => () => actions.topUpShown("characterCard", []), []);
 	const buying = walletState.buying !== undefined;
 	const topUpOf = (lock: CharacterLockState | undefined) =>
 		lock !== undefined && lock.kind === "locked" && lock.topUp !== undefined
