@@ -1,15 +1,18 @@
 import { Controller, OnStart } from "@flamework/core";
 import { Janitor } from "@rbxts/janitor";
 import { MarketplaceService, Players, RunService } from "@rbxts/services";
-import { logInfo, logWarn } from "client/log";
+import { clientLogger, logInfo, logWarn } from "client/log";
 import { Events } from "client/network";
-import { clientStore } from "client/store";
+import { clientStore, type ClientState } from "client/store";
+import { CHARACTER_IDS } from "shared/characters";
 import { SFX } from "shared/view/audio";
 import {
 	MENU_VIEW,
 	PRICE_FAILED,
 	PRICE_LOADING,
 	SILVER_SHOP_VIEW,
+	characterLockState,
+	characterTopUpShown,
 	fakeShopPrices,
 	priceReady,
 	shopAddedExpired,
@@ -19,17 +22,24 @@ import {
 	shopPrompt,
 	shopPromptFinished,
 	shopPurchaseArrived,
+	shopReportFrom,
+	shopTopUp,
 	silverShopEntryShown,
+	topUpPacks,
+	topUpShopOn,
 	type SilverShopFlow,
 	type SilverShopStepReport,
+	type SilverTopUpOffer,
 } from "shared/view/menu";
 import { SILVER_SHOP_KEYS } from "shared/theme";
 import {
 	SILVER_SHOP,
 	shownSilverProducts,
 	type SilverPackId,
+	type SilverShopFrom,
 	type SilverShopPanelFrom,
 	type SilverShopReport,
+	type SilverTopUpFrom,
 	type WalletPurchaseNotice,
 	type WalletStatus,
 } from "shared/wallet";
@@ -53,6 +63,12 @@ import { AudioController } from "../audio/AudioController";
  *             plays sfx.silver.gain, shows `+N Silver` on its card, or a notice toast with the panel closed (a grant
  *             from an earlier session too). `Your Silver is on its way` after SILVER_SHOP.pendingNoticeSec.
  *   hidden    the panel closes when the wallet stops showing the `+` (unloaded, shop off).
+ *   top-up    `topUp(offer)` (docs/SILVER_TOPUP.md: an Armory item's or the locked Archer card's `Get N Silver`, a plain
+ *             press, TUD4): the same one-at-a-time purchase as a card's, with the item it buys toward, the panel closed.
+ *             Its grant only adds Silver (TUD3: nothing is bought); with the Armory or the character screen still up
+ *             it shows as `Silver added: hold to buy` under the item's hold instead of a toast. The prices are read
+ *             (ensurePrices: the same once-a-session read as the panel's) when the Armory opens with the top-up on
+ *             and when the character screen shows a card with a top-up.
  * Every step that matters reports a `silverShopReport` funnel step (opened / prompted / bought / cancelled / settled /
  * pricesFailed with where it opened from, the pack and, settled, the seconds since the prompt).
  */
@@ -64,6 +80,7 @@ export class SilverShopController implements OnStart {
 	private reading = false;
 	/** Toast serials: negative, so they never meet LobbyController's (positive) notice ids. */
 	private toastSerial = 0;
+	private readonly log = clientLogger("SilverShop");
 
 	constructor(private readonly audio: AudioController) {}
 
@@ -76,6 +93,15 @@ export class SilverShopController implements OnStart {
 			}),
 		);
 		this.janitor.Add(RunService.Heartbeat.Connect(() => this.tick()));
+		// docs/SILVER_TOPUP.md: a screen that shows a top-up button wants the packs' prices.
+		this.janitor.Add(
+			clientStore.subscribe(
+				(st: ClientState) => this.topUpPricesWanted(st),
+				(from, prev) => {
+					if (from !== undefined && from !== prev) this.ensurePrices(from);
+				},
+			),
+		);
 	}
 
 	/** The `+` beside a Silver balance: the panel opens over that screen. */
@@ -97,16 +123,60 @@ export class SilverShopController implements OnStart {
 	buy(packId: SilverPackId): void {
 		const st = clientStore.getState();
 		const flow = st.silverShop.flow;
-		const fake = fakeShopPrices(st.wallet.status) !== undefined;
-		let productId: number | undefined;
-		if (!fake) {
-			productId = shownSilverProducts(game.GameId).find((e) => e.pack.id === packId)?.productId;
-			if (productId === undefined) return;
-		}
+		const product = this.productOf(st.wallet.status, packId);
+		if (product === undefined) return;
+		const productId = product.id;
 		const prompted = shopPrompt(flow, packId, productId, os.clock());
 		if (prompted === undefined) return;
 		this.setFlow(prompted);
 		this.report({ step: "prompted", from: flow.from ?? "mainMenu", pack: packId });
+		this.prompt(packId, productId);
+	}
+
+	/**
+	 * A top-up button pressed (docs/SILVER_TOPUP.md): Roblox's purchase prompt for the offer's pack (Studio's fake: the
+	 * fake buy), the pending purchase keeping the item it buys toward. Nothing while the top-up is off, the pack's price
+	 * is not known (OC5: the button reads `...` / `Unavailable`) or another purchase is pending. Never buys the item.
+	 */
+	topUp(offer: Readonly<SilverTopUpOffer>): void {
+		const st = clientStore.getState();
+		if (!topUpShopOn(st.wallet.status)) return;
+		if (st.silverShop.prices.get(offer.packId)?.kind !== "ready") return;
+		const product = this.productOf(st.wallet.status, offer.packId);
+		if (product === undefined) return;
+		const productId = product.id;
+		const prompted = shopTopUp(st.silverShop.flow, offer.packId, productId, offer.target, os.clock());
+		if (prompted === undefined) return;
+		this.setFlow(prompted);
+		this.report({ step: "prompted", from: offer.target.from, pack: offer.packId });
+		const t = offer.target;
+		this.log.info("TOPUP", `${offer.packId} toward ${t.itemId} level ${t.level} (${t.from})`);
+		this.prompt(offer.packId, productId);
+	}
+
+	/**
+	 * Reads the packs' prices for a top-up button (`from`: where it shows): the panel's once-a-session read, shared with
+	 * it (the failed ones are read again, the ready ones kept; Studio's fake prices at once).
+	 */
+	ensurePrices(from: SilverTopUpFrom): void {
+		this.readPrices(clientStore.getState().wallet.status, from);
+	}
+
+	/**
+	 * The pack's developer product here: `{ id: undefined }` with Studio's fake prices (no product, the fake buy), the
+	 * product id otherwise, or undefined when this universe has none for the pack.
+	 */
+	private productOf(
+		status: WalletStatus | undefined,
+		packId: SilverPackId,
+	): { readonly id: number | undefined } | undefined {
+		if (fakeShopPrices(status) !== undefined) return { id: undefined };
+		const id = shownSilverProducts(game.GameId).find((e) => e.pack.id === packId)?.productId;
+		return id !== undefined ? { id } : undefined;
+	}
+
+	/** Roblox's prompt for the pending purchase's pack, or Studio's fake buy (`productId` undefined). */
+	private prompt(packId: SilverPackId, productId: number | undefined): void {
 		if (productId === undefined) {
 			logInfo(`[SilverShop] fake buy ${packId} (KV_FakeShop)`);
 			// Studio's fake shop has no prompt: the press is the purchase, so the pending purchase is bought at once.
@@ -134,8 +204,12 @@ export class SilverShopController implements OnStart {
 	}
 
 	private onPurchase(n: WalletPurchaseNotice): void {
-		const flow = clientStore.getState().silverShop.flow;
-		const a = shopPurchaseArrived(flow, n, os.clock());
+		const st = clientStore.getState();
+		const flow = st.silverShop.flow;
+		// docs/SILVER_TOPUP.md: a top-up's grant shows under its item's hold while the Armory or the character screen is up.
+		const screen = st.menu.nav.screen;
+		const targetShown = screen === "armory" || (screen === "character" && st.menu.character !== undefined);
+		const a = shopPurchaseArrived(flow, n, os.clock(), targetShown);
 		this.setFlow(a.flow);
 		this.reportStep(a.report, flow);
 		this.audio.playUi(SFX.silverGain);
@@ -163,7 +237,28 @@ export class SilverShopController implements OnStart {
 		if (shopAddedExpired(st.flow, now)) this.setFlow({ ...st.flow, added: undefined });
 	}
 
-	private readPrices(status: WalletStatus | undefined): void {
+	/**
+	 * Where a top-up button that wants the prices shows now (docs/SILVER_TOPUP.md), or undefined: the Armory with the
+	 * top-up on, or the character screen (not from the tutorial outro) with a card that offers one. Cheap for every other
+	 * state (the store calls it on each change).
+	 */
+	private topUpPricesWanted(st: ClientState): SilverTopUpFrom | undefined {
+		const screen = st.menu.nav.screen;
+		if (screen !== "armory" && screen !== "character") return undefined;
+		const status = st.wallet.status;
+		if (!topUpShopOn(status)) return undefined;
+		if (screen === "armory") return "armoryItem";
+		const ch = st.menu.character;
+		if (ch === undefined || !characterTopUpShown(ch.origin)) return undefined;
+		const packs = topUpPacks(status, game.GameId);
+		for (const id of CHARACTER_IDS) {
+			const lock = characterLockState(id, status, true, packs);
+			if (lock.kind === "locked" && lock.topUp !== undefined) return "characterCard";
+		}
+		return undefined;
+	}
+
+	private readPrices(status: WalletStatus | undefined, from?: SilverShopFrom): void {
 		const fake = fakeShopPrices(status);
 		if (fake !== undefined) {
 			clientStore.setSilverShopPrices(fake);
@@ -200,7 +295,10 @@ export class SilverShopController implements OnStart {
 			this.pricesRead = true;
 			this.reading = false;
 			if (failed)
-				this.report({ step: "pricesFailed", from: clientStore.getState().silverShop.flow.from ?? "mainMenu" });
+				this.report({
+					step: "pricesFailed",
+					from: from ?? clientStore.getState().silverShop.flow.from ?? "mainMenu",
+				});
 		});
 	}
 
@@ -210,7 +308,7 @@ export class SilverShopController implements OnStart {
 
 	private reportStep(r: SilverShopStepReport | undefined, before: SilverShopFlow): void {
 		if (r === undefined) return;
-		const report: SilverShopReport = { step: r.step, from: before.from ?? "mainMenu", pack: r.pack };
+		const report: SilverShopReport = { step: r.step, from: shopReportFrom(before), pack: r.pack };
 		if (r.seconds !== undefined) report.seconds = r.seconds;
 		this.report(report);
 	}

@@ -1,6 +1,7 @@
 import React, { useContext } from "@rbxts/react";
 import type { CharacterId } from "shared/characters";
 import type { LobbyVisibility, LobbyWorld } from "shared/lobby";
+import type { SilverTopUpOffer } from "shared/view/menu";
 import type { SilverPackId, SilverShopPanelFrom } from "shared/wallet";
 
 /**
@@ -66,6 +67,12 @@ export interface MenuActions {
 	readonly closeSilverShop: () => void;
 	/** A Get Silver card: Roblox's purchase prompt for the pack (SilverShopController.buy: one at a time). */
 	readonly buySilver: (packId: SilverPackId) => void;
+	/**
+	 * A top-up button (docs/SILVER_TOPUP.md: an Armory item's detail, the character screen's locked Archer card): Roblox's
+	 * purchase prompt for the offer's pack, a plain press (SilverShopController.topUp: one purchase at a time; the
+	 * item is never bought, its own hold is). Only those screens call it (scripts/check-silver-shop-entry.test.js).
+	 */
+	readonly silverTopUp: (offer: SilverTopUpOffer) => void;
 	/** Roblox's invite prompt without a lobby (docs/INVITES.md ID7). */
 	readonly inviteFriends: () => void;
 	/** One screen back (the Back buttons). */
@@ -130,6 +137,7 @@ const NOOP: MenuActions = {
 	openSilverShop: nothing,
 	closeSilverShop: nothing,
 	buySilver: nothing,
+	silverTopUp: nothing,
 	inviteFriends: nothing,
 	back: nothing,
 	screenBack: nothing,

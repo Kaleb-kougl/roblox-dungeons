@@ -35,6 +35,7 @@ import { CosmeticPassController } from "./CosmeticPassController";
 import { ContinueController } from "./ContinueController";
 import { WalletController } from "./WalletController";
 import type { SilverPackId, SilverShopPanelFrom } from "shared/wallet";
+import type { SilverTopUpOffer } from "shared/view/menu";
 
 /** Stock CoreGui that means nothing here (the player is a sim entity: no Humanoid health, no tools). */
 const HIDDEN_CORE_GUI = [Enum.CoreGuiType.Health, Enum.CoreGuiType.Backpack];
@@ -166,6 +167,7 @@ export class HudController implements OnStart {
 			openSilverShop: click((from: SilverShopPanelFrom) => this.silverShop.open(from)),
 			closeSilverShop: click(() => this.silverShop.close()),
 			buySilver: click((packId: SilverPackId) => this.silverShop.buy(packId)),
+			silverTopUp: click((offer: SilverTopUpOffer) => this.silverShop.topUp(offer)),
 			inviteFriends: click(() => this.menu.inviteFriends()),
 			playTutorial: click(() => this.tutorial.playTutorial("menu")),
 			back: click(() => this.menu.back()),

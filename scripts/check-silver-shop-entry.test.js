@@ -3,6 +3,10 @@
 // in a run, at run over, in the draft, on a lock card, on the character screen, in a lobby or the tutorial. Scans the
 // real src/ tree (comments stripped): who calls the menu action `openSilverShop(...)` and SilverShopController's
 // `open(...)`, and which screens draw a SilverBalance (the `+`).
+//
+// The Silver top-up (docs/SILVER_TOPUP.md TUD5, amending SHD5) is a second, narrower way to buy the same packs: a
+// `Get N Silver` button on an Armory item's detail and the character screen's locked Archer card only. Who calls the
+// menu action `silverTopUp(...)` and SilverShopController's `topUp(...)` is held to those screens and HudController.
 "use strict";
 
 const assert = require("node:assert/strict");
@@ -50,5 +54,29 @@ describe("the Silver shop's entry points", () => {
 
 	it("only the menu shell mounts the Get Silver panel", () => {
 		assert.deepEqual(filesMatching(/<GetSilverPanel\b/), ["client/ui/menu/MenuLayer.tsx"]);
+	});
+});
+
+/** The screens that may draw a top-up button and call the menu action silverTopUp(...) (docs/SILVER_TOPUP.md OC2). */
+const TOP_UP_SCREENS = [
+	"client/ui/menu/ArmoryCosmetics.tsx",
+	"client/ui/menu/ArmoryScreen.tsx",
+	"client/ui/menu/CharacterScreen.tsx",
+];
+
+describe("the Silver top-up's entry points (docs/SILVER_TOPUP.md TUD5)", () => {
+	it("only the Armory's detail and the character screen call the menu action silverTopUp(...)", () => {
+		const callers = filesMatching(/\.silverTopUp\s*\(/);
+		for (const f of callers) assert.ok(TOP_UP_SCREENS.includes(f), `${f} calls silverTopUp(...)`);
+		// Both places are wired: the Armory (its screen or its Cosmetics tab) and the character screen.
+		assert.ok(callers.includes("client/ui/menu/CharacterScreen.tsx"), "the character screen calls silverTopUp(...)");
+		assert.ok(
+			callers.some((f) => f.startsWith("client/ui/menu/Armory")),
+			"the Armory calls silverTopUp(...)",
+		);
+	});
+
+	it("only HudController's menu action calls SilverShopController.topUp(...)", () => {
+		assert.deepEqual(filesMatching(/silverShop\.topUp\s*\(/), ["client/controllers/ui/HudController.tsx"]);
 	});
 });

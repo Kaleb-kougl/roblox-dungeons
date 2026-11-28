@@ -31,6 +31,7 @@ import {
 	armoryPips,
 	armoryRows,
 	armoryTabKey,
+	armoryTopUpWidth,
 	cosmeticDetail,
 	cosmeticEquipArgs,
 	cosmeticItemEntries,
@@ -39,14 +40,18 @@ import {
 	screenSkin,
 	stepTab,
 	tabStep,
+	topUpButton,
+	topUpReadyShown,
 	type ArmoryDetail,
 	type ArmoryRow,
 	type ArmoryTab,
+	type SilverTopUpButton,
 } from "shared/view/menu";
 import { SILVER_SHOP, armoryItemLabel, statusBalance, walletShown } from "shared/view/silver";
 import { useMenuActions } from "./actions";
 import { SilverBalance } from "./SilverBalance";
 import { cosmeticDetailLines, cosmeticListRows } from "./ArmoryCosmetics";
+import { topUpLines, topUpReadyLine, useSilverTopUp } from "./SilverTopUp";
 
 const HIDDEN = 1;
 const STROKE = 1;
@@ -185,6 +190,11 @@ function Detail(props: {
 	confirm: boolean;
 	result: string | undefined;
 	onConfirm: (yes: boolean) => void;
+	/** docs/SILVER_TOPUP.md: a poor item's top-up button (the detail's buy is `topUp`), drawn in the buy button's place. */
+	topUp: SilverTopUpButton | undefined;
+	onTopUp: () => void;
+	/** docs/SILVER_TOPUP.md: `Silver added: hold to buy` under the hold (topUpReadyShown). */
+	ready: boolean;
 	/** docs/COSMETICS.md CS6: the Cosmetics tab's own lines (ArmoryCosmetics cosmeticDetailLines) instead. */
 	custom?: React.Element[];
 }) {
@@ -260,6 +270,17 @@ function Detail(props: {
 					/>
 				</Row>,
 			);
+		} else if (d.buy === "topUp" && props.topUp !== undefined) {
+			// docs/SILVER_TOPUP.md: in the buy button's place (its key, name and ref), a plain press.
+			for (const e of topUpLines({
+				view: props.topUp,
+				order: 12,
+				name: "Buy",
+				size: new Vector2(armoryTopUpWidth(props.sizes.detailWidth), S.topUpButton.y),
+				buttonRef: props.buyRef,
+				onPress: props.onTopUp,
+			}))
+				lines.push(e);
 		} else if (d.buy !== "none" || props.buying) {
 			lines.push(
 				<MenuButton
@@ -274,6 +295,7 @@ function Detail(props: {
 					onActivated={() => undefined}
 				/>,
 			);
+			if (props.ready && !props.buying) lines.push(topUpReadyLine({ order: 13 }));
 		}
 		if (props.result !== undefined) {
 			lines.push(
@@ -339,6 +361,11 @@ function resultLine(itemId: string, level: number | undefined, ok: boolean, reas
  * its slot's header (swatch, name, `Animated`, Equipped / Owned / price), the detail's live preview (the slot's
  * character turning, the focused item tried on), the same buy hold and confirm, then Equip / Take off (`walletEquip`);
  * a bought row stamps. The pad, touch and portrait follow the other tabs (the detail sheet scrolls).
+ *
+ * The Silver top-up (docs/SILVER_TOPUP.md, every tab): a poor item, with the shop on here, shows `Get N Silver` with
+ * the pack's Robux price in the buy button's place (its focus slot: the pad's A presses it) and `Covers it, ...` /
+ * `Still N to go` under it; a plain press opens Roblox's prompt (actions.silverTopUp). Nothing is bought: once the
+ * Silver lands the item's own hold (and tier 6+ confirm) is back, with `Silver added: hold to buy` under it.
  */
 export function ArmoryScreen() {
 	const actions = useMenuActions();
@@ -363,16 +390,20 @@ export function ArmoryScreen() {
 	const pass = useSelector(selectCosmeticPass);
 	// docs/COSMETICS.md CS6: the bought row's stamp (its id and the os.clock of the answer).
 	const [flash, setFlash] = useState<{ itemId: string; at: number } | undefined>(undefined);
+	// docs/SILVER_TOPUP.md: a poor item's top-up (the shop on, the packs sold here) and its button's state.
+	const top = useSilverTopUp();
 	const cosmetics = tab === "cosmetics";
 	const rows = cosmetics ? [] : armoryRows(tab, status);
 	const focusRow = rows.find((r) => r.itemId === focusId) ?? rows[0];
-	const detail = focusRow !== undefined ? armoryDetail(focusRow, str) : undefined;
+	const detail = focusRow !== undefined ? armoryDetail(focusRow, str, top.shopOn, top.packs) : undefined;
 	// docs/COSMETICS.md CS6: the Cosmetics tab's grouped list, its focused item and the look its preview tries on.
 	const entries = cosmetics ? armoryCosmeticEntries(status) : [];
 	const items = cosmeticItemEntries(entries);
 	const focusEntry = items.find((e) => e.row.itemId === focusId) ?? items[0];
 	const cosmetic =
-		focusEntry !== undefined ? cosmeticDetail(focusEntry, str, pass.prices.get(focusEntry.row.itemId)) : undefined;
+		focusEntry !== undefined
+			? cosmeticDetail(focusEntry, str, pass.prices.get(focusEntry.row.itemId), top.shopOn, top.packs)
+			: undefined;
 	const previewCharacter = cosmeticPreviewCharacter(cosmetic?.itemId, picked);
 	const previewLook = cosmeticPreviewLook(status, previewCharacter, cosmetic?.itemId);
 	// What the buy hold acts on: the focused upgrade / unlock, or the focused cosmetic.
@@ -386,6 +417,29 @@ export function ArmoryScreen() {
 	const detailRef = useRef(target);
 	detailRef.current = target;
 	const buying = ws.buying !== undefined;
+	// The focused item's top-up button, and `Silver added: hold to buy` once its Silver landed (docs/SILVER_TOPUP.md).
+	const now = os.clock();
+	const offer = cosmetics ? cosmetic?.topUp : detail?.topUp;
+	const topUp =
+		offer !== undefined
+			? topUpButton(offer, top.shop.prices, top.shop.flow, now, top.robuxIcon, buying)
+			: undefined;
+	const focusedRow = cosmetics ? cosmetic?.entry.row : detail?.row;
+	const ready =
+		target !== undefined &&
+		focusedRow !== undefined &&
+		topUpReadyShown(
+			top.shop.flow,
+			target.itemId,
+			focusedRow.level + 1,
+			target.buy === "hold" || target.buy === "holdConfirm",
+			now,
+		);
+	const pressTopUp = () => {
+		if (offer === undefined || topUp === undefined || !topUp.pressable) return;
+		actions.playUi(SFX.uiConfirm);
+		actions.silverTopUp(offer);
+	};
 
 	// Opening: what is affordable now is seen (the main menu's badge dot clears); a later push adds what became so.
 	useEffect(() => {
@@ -409,7 +463,8 @@ export function ArmoryScreen() {
 
 	const start = (itemId: string) => {
 		const d = detailRef.current;
-		if (d === undefined || d.itemId !== itemId || d.buy === "none" || buying) return;
+		// docs/SILVER_TOPUP.md: the top-up is a plain press (its onActivated), never the hold.
+		if (d === undefined || d.itemId !== itemId || d.buy === "none" || d.buy === "topUp" || buying) return;
 		holdItem.current = itemId;
 		holdRef.current.press(os.clock());
 	};
@@ -595,6 +650,10 @@ export function ArmoryScreen() {
 											buyRef,
 											buying,
 											robuxPending: pass.pending !== undefined,
+											topUp,
+											topUpWidth: armoryTopUpWidth(sizes.detailWidth),
+											onTopUp: pressTopUp,
+											ready,
 											onRobux: () => {
 												if (actions.armoryBuyRobux(cosmetic.itemId))
 													actions.playUi(SFX.uiConfirm);
@@ -628,6 +687,9 @@ export function ArmoryScreen() {
 							buying={buying}
 							confirm={confirmId !== undefined && confirmId === target?.itemId}
 							result={result}
+							topUp={topUp}
+							onTopUp={pressTopUp}
+							ready={ready}
 							onConfirm={(yes) => {
 								const id = confirmId;
 								setConfirmId(undefined);

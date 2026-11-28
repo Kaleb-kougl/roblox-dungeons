@@ -66,6 +66,8 @@ const DIAMOND_ROTATION = 45;
 const DIAMOND_FILL = 0.72;
 /** A disabled MenuButton's text transparency. */
 const DISABLED_TEXT = 0.6;
+/** Between a MenuButton's `lead` and its text when no icon sits between them. */
+const LEAD_GAP = "  ";
 /** An untinted image. */
 const WHITE = new Color3(1, 1, 1);
 /** Text box height = text size + this (room for the stroke). */
@@ -836,6 +838,8 @@ function IconLabel(props: {
 	color: ColorRole;
 	transparency: number;
 	font: Enum.Font;
+	/** Text before the icon (MenuButtonProps.lead). */
+	lead?: string;
 }) {
 	return (
 		<frame Size={UDim2.fromScale(FULL, FULL)} BackgroundTransparency={HIDDEN} Active={false} ZIndex={SKIN_Z.label}>
@@ -846,6 +850,22 @@ function IconLabel(props: {
 				SortOrder={Enum.SortOrder.LayoutOrder}
 				Padding={new UDim(0, HUD_VIEW.gap)}
 			/>
+			{props.lead !== undefined ? (
+				<textlabel
+					key="Lead"
+					LayoutOrder={0}
+					Size={UDim2.fromScale(0, FULL)}
+					AutomaticSize={Enum.AutomaticSize.X}
+					BackgroundTransparency={HIDDEN}
+					Active={false}
+					ZIndex={SKIN_Z.label}
+					Font={props.font}
+					TextSize={props.textSize}
+					TextColor3={role(props.color)}
+					Text={props.lead}
+					TextTransparency={props.transparency}
+				/>
+			) : undefined}
 			<ArtImage
 				name="Icon"
 				id={props.icon}
@@ -899,6 +919,11 @@ export interface MenuButtonProps {
 	 * otherwise no icon and the text exactly as today.
 	 */
 	icon?: string;
+	/**
+	 * Text drawn before the icon, the three centred as one (docs/SILVER_TOPUP.md: `Get 150 Silver`, the Robux icon,
+	 * `20`). Without the icon shown it leads the text, two spaces between. Absent: the label exactly as before.
+	 */
+	lead?: string;
 	/** Which locale font the label uses (default "text"; "name" for a display name or an endonym, LD13). */
 	font?: FontRole;
 	/**
@@ -1022,6 +1047,7 @@ export const MenuButton = React.forwardRef<TextButton, MenuButtonProps>((props, 
 	const disabled = props.disabled === true;
 	const badge = props.badge !== undefined && props.badge !== "" ? props.badge : undefined;
 	const fit = props.fit === true;
+	const leadText = props.lead !== undefined ? `${props.lead}${LEAD_GAP}${props.text}` : props.text;
 	// docs/STAGE_ASSETS.md SA18: the flat button until its art has downloaded (useUiArt re-renders on the flip)
 	useUiArt();
 	const has = skinHasOf(UI_IMAGES);
@@ -1041,7 +1067,7 @@ export const MenuButton = React.forwardRef<TextButton, MenuButtonProps>((props, 
 				BorderSizePixel={0}
 				Font={font}
 				TextSize={textSize}
-				Text={props.text}
+				Text={icon !== undefined ? props.text : leadText}
 				TextTransparency={HIDDEN}
 				Event={{
 					Activated: () => {
@@ -1060,6 +1086,7 @@ export const MenuButton = React.forwardRef<TextButton, MenuButtonProps>((props, 
 					<IconLabel
 						key="Label"
 						icon={icon}
+						lead={props.lead}
 						text={props.text}
 						textSize={textSize}
 						font={font}
@@ -1068,7 +1095,7 @@ export const MenuButton = React.forwardRef<TextButton, MenuButtonProps>((props, 
 					/>
 				) : fit ? (
 					<FitLabel
-						text={props.text}
+						text={leadText}
 						font={font}
 						textSize={textSize}
 						color={skinnedButtonTextRole(active, focused)}
@@ -1085,7 +1112,7 @@ export const MenuButton = React.forwardRef<TextButton, MenuButtonProps>((props, 
 						Font={font}
 						TextSize={textSize}
 						TextColor3={role(skinnedButtonTextRole(active, focused))}
-						Text={props.text}
+						Text={leadText}
 						TextTransparency={disabled ? DISABLED_TEXT : 0}
 					/>
 				)}
@@ -1119,7 +1146,7 @@ export const MenuButton = React.forwardRef<TextButton, MenuButtonProps>((props, 
 			Font={font}
 			TextSize={textSize}
 			TextColor3={role(active ? "uiPanel" : focused ? "uiText" : "uiTextDim")}
-			Text={props.text}
+			Text={leadText}
 			TextTransparency={props.fill !== undefined || fit ? HIDDEN : disabled ? DISABLED_TEXT : 0}
 			Event={{
 				Activated: () => {
@@ -1141,7 +1168,7 @@ export const MenuButton = React.forwardRef<TextButton, MenuButtonProps>((props, 
 			{badge !== undefined ? <ButtonBadge text={badge} /> : undefined}
 			{fit ? (
 				<FitLabel
-					text={props.text}
+					text={leadText}
 					font={font}
 					textSize={textSize}
 					color={active ? "uiPanel" : focused ? "uiText" : "uiTextDim"}
@@ -1157,7 +1184,7 @@ export const MenuButton = React.forwardRef<TextButton, MenuButtonProps>((props, 
 					Font={font}
 					TextSize={textSize}
 					TextColor3={role(active ? "uiPanel" : focused ? "uiText" : "uiTextDim")}
-					Text={props.text}
+					Text={leadText}
 					TextTransparency={disabled ? DISABLED_TEXT : 0}
 				/>
 			) : undefined}
