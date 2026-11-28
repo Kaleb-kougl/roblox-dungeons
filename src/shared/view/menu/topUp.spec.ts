@@ -16,13 +16,14 @@ import {
 	silverPack,
 	walletStatusOf,
 	type SilverPack,
+	type SilverPackId,
 	type WalletStatus,
 } from "shared/wallet";
 import { armoryDetail, armoryRows, armoryTopUp, type ArmoryRow } from "./armory";
 import { CHARACTER_SCREEN_ORIGINS } from "./character";
-import { characterLockState, characterTopUpShown } from "./characterLock";
+import { characterLockState, characterTopUpRoom, characterTopUpShown } from "./characterLock";
 import { armoryCosmeticEntries, cosmeticDetail, cosmeticItemEntries, type CosmeticItemEntry } from "./cosmetics";
-import { sameTopUpTarget, topUpOffer, topUpShopOn } from "./silverShop";
+import { sameTopUpTarget, topUpOffer, topUpPacks, topUpShopOn } from "./silverShop";
 
 const quiet = () => {};
 const PACK = new ThemePack(PLACEHOLDER_MANIFEST, { warn: quiet });
@@ -224,5 +225,68 @@ describe("top-up: the character screen's Archer card (TU2)", () => {
 		expect(characterTopUpShown("outro")).toBe(false);
 		const shown = CHARACTER_SCREEN_ORIGINS.filter((o) => characterTopUpShown(o));
 		expect([...shown]).toEqual(["solo", "daily", "dev", "lobby", "runOver"]);
+	});
+});
+
+describe("the packs a top-up may offer here (TU5: topUpPacks)", () => {
+	const GAME = 42;
+	const products = new Map<number, ReadonlyMap<SilverPackId, number>>([
+		[
+			GAME,
+			new Map<SilverPackId, number>([
+				["pouch", 11],
+				["chest", 13],
+			]),
+		],
+	]);
+	const ids = (packs: ReadonlyArray<SilverPack>) => packs.map((p) => p.id);
+
+	it("the shown packs with a product in this universe; none in another", () => {
+		expect(ids(topUpPacks(fake("160"), GAME, products))).toEqual(["pouch", "chest"]);
+		expect(ids(topUpPacks(fake("160"), GAME + 1, products))).toEqual([]);
+		expect(ids(topUpPacks(undefined, GAME, products))).toEqual(["pouch", "chest"]);
+		// No product for the Purse: the Archer at 0 Silver (300 short) is offered the Chest.
+		const lock = characterLockState("archer", fake("0"), true, topUpPacks(fake("0"), GAME, products));
+		expect(lock.kind === "locked" ? lock.topUp?.packId : undefined).toBe("chest");
+		// No pack here: no offer.
+		const none = characterLockState("archer", fake("0"), true, topUpPacks(fake("0"), GAME + 1, products));
+		expect(none.kind === "locked" ? none.topUp : "not locked").toBe(undefined);
+	});
+
+	it("Studio's fake prices (KV_FakeShop): the packs that have one, whatever the universe's products", () => {
+		const status: WalletStatus = {
+			...fake("160"),
+			fakePrices: [
+				{ packId: "pouch", robux: 20 },
+				{ packId: "purse", robux: 55 },
+				{ packId: "chest", robux: 115 },
+				{ packId: "hoard", robux: 265 },
+			],
+		};
+		expect(ids(topUpPacks(status, GAME + 1, products))).toEqual(["pouch", "purse", "chest", "hoard"]);
+		expect(ids(topUpPacks({ ...status, fakePrices: [{ packId: "purse", robux: 55 }] }, GAME, products))).toEqual([
+			"purse",
+		]);
+		expect(ids(topUpPacks({ ...status, fakePrices: [] }, GAME, products))).toEqual(["pouch", "chest"]);
+	});
+});
+
+describe("the character screen's top-up room (TU5: characterTopUpRoom)", () => {
+	const locks = (status: WalletStatus, shopOn: boolean) =>
+		CHARACTER_IDS.map((id) => characterLockState(id, status, shopOn));
+
+	it("a card short with the shop on keeps the room; the shop off (or the outro) and an affordable card do not", () => {
+		expect(characterTopUpRoom(locks(fake("160"), true), false)).toBe(true);
+		expect(characterTopUpRoom(locks(fake("160"), false), false)).toBe(false);
+		expect(
+			characterTopUpRoom(locks(fake("160"), topUpShopOn(fake("160")) && characterTopUpShown("outro")), false),
+		).toBe(false);
+		expect(characterTopUpRoom(locks(fake("500"), true), false)).toBe(false);
+		expect(characterTopUpRoom(locks(fake("0;character.archer:1"), true), false)).toBe(false);
+		expect(characterTopUpRoom(locks({ loaded: false }, true), false)).toBe(false);
+	});
+
+	it("the Silver just landed for a card (`Silver added: hold to buy`): the room stays", () => {
+		expect(characterTopUpRoom(locks(fake("310"), true), true)).toBe(true);
 	});
 });

@@ -16,7 +16,8 @@
  *   layout      the panel's widths, columns and rows (silverShopLayout / silverShopRows), shared with fit.spec.ts.
  *   top-up      docs/SILVER_TOPUP.md: a `Get N Silver` button on an item the player is short for (an Armory item's
  *               detail, the character screen's locked Archer card): the offer (topUpOffer: shared/wallet topUpPack's
- *               pack and the item it buys toward), whether the buttons show at all (topUpShopOn), the purchase
+ *               pack and the item it buys toward), the packs it may offer here (topUpPacks: the ones with a product
+ *               in this universe, or Studio's fake ones), whether the buttons show at all (topUpShopOn), the purchase
  *               (shopTopUp: the same one-at-a-time pending purchase as a card's, with its target), the button
  *               (topUpButton) and the moment its Silver lands for the item on screen (topUpReadyShown). The button
  *               never buys the item (TUD3): the Silver lands, the item's own hold buys it.
@@ -27,11 +28,15 @@ import type { StringVars } from "shared/theme";
 import { SILVER_SHOP_KEYS } from "shared/theme";
 import {
 	SILVER_PACKS,
+	SILVER_PRODUCTS,
 	SILVER_SHOP,
 	SILVER_SHOP_PANEL_FROMS,
 	SILVER_TOPUP,
+	shownSilverPacks,
+	shownSilverProducts,
 	topUpPack,
 	type SilverPack,
+	type SilverProductTable,
 	type SilverPackId,
 	type SilverShopFrom,
 	type SilverShopPanelFrom,
@@ -469,6 +474,23 @@ export function topUpShopOn(
 	tunables: Readonly<SilverTopUpTunables> = SILVER_TOPUP,
 ): boolean {
 	return tunables.enabled && silverShopEntryShown(status);
+}
+
+/**
+ * The packs a top-up may offer here (topUpOffer's `packs`; the screens pass it to armoryDetail, cosmeticDetail and
+ * characterLockState): with Studio's fake prices (KV_FakeShop: WalletStatus.fakePrices) the shown packs that have one,
+ * else the shown packs with a developer product in universe `gameId` (shownSilverProducts), so a button never offers a
+ * pack that cannot be bought here. Empty: no top-up (topUpOffer finds no pack).
+ */
+export function topUpPacks(
+	status: Readonly<WalletStatus> | undefined,
+	gameId: number,
+	products: SilverProductTable = SILVER_PRODUCTS,
+): SilverPack[] {
+	const fake = status?.fakePrices;
+	if (fake !== undefined && fake.size() > 0)
+		return shownSilverPacks().filter((p) => fake.some((e) => e.packId === p.id));
+	return shownSilverProducts(gameId, products).map((e) => e.pack);
 }
 
 /**

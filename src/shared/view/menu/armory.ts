@@ -109,6 +109,13 @@ export const ARMORY_SCREEN = {
 	pip: 10,
 	/** The buy button. */
 	buyButton: { x: 200, y: 40 },
+	/**
+	 * docs/SILVER_TOPUP.md: the top-up button in the buy button's place (`Get 2500 Silver`, Roblox's Robux icon and the
+	 * price: wider than the hold's text), never wider than the detail's inner width (armoryTopUpWidth).
+	 */
+	topUpButton: { x: 280, y: 40 },
+	/** A text line is its size + this (client/ui/hud Text). */
+	lineExtra: 4,
 	/** A dimmed price's text transparency (two tiers or more above the dearest owned). */
 	dimTransparency: 0.55,
 	scrollBar: 6,
@@ -468,6 +475,26 @@ export class BuyHold {
 		if (this.done) return 1;
 		return math.clamp((nowSec - at) / SILVER_SHOP.holdSec, 0, 1);
 	}
+}
+
+/** The top-up button's width in a detail pane `detailWidth` wide (its padding inside): ARMORY_SCREEN.topUpButton, capped. */
+export function armoryTopUpWidth(detailWidth: number): number {
+	return math.min(ARMORY_SCREEN.topUpButton.x, detailWidth - 2 * HUD_VIEW.pad);
+}
+
+/**
+ * The detail's buy block top to bottom (reference px, no gaps; ArmoryScreen's Detail and the Cosmetics tab draw these,
+ * fit.spec.ts measures them): the price line, then the button `buy` draws (the hold's, or the top-up's:
+ * docs/SILVER_TOPUP.md) and the line under it (a top-up's `Covers it, ...` / `Still N to go`, or `Silver added: hold to
+ * buy` under a hold when `readyLine`). `none` draws the price alone.
+ */
+export function armoryBuyRows(buy: ArmoryBuyAction, readyLine = false): number[] {
+	const S = ARMORY_SCREEN;
+	const rows = [HUD_VIEW.textSize + S.lineExtra];
+	if (buy === "none") return rows;
+	rows.push(buy === "topUp" ? S.topUpButton.y : S.buyButton.y);
+	if (buy === "topUp" || readyLine) rows.push(HUD_VIEW.smallText + S.lineExtra);
+	return rows;
 }
 
 /**

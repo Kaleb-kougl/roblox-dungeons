@@ -174,6 +174,12 @@ export const CHARACTER_VIEW = {
 	cardWidth: { row: 232, compact: 232, column: 280 },
 	/** The idle preview's square: the full row, the compact row (a landscape phone), the portrait column. */
 	previewPx: { row: 128, compact: 72, column: 96 },
+	/**
+	 * docs/SILVER_TOPUP.md: the preview's square while the cards keep the top-up's room (characterTopUpHeight), smaller
+	 * by about the room's height so the screen keeps its size: the smallest landscape phone (693 x 320) stays above the
+	 * fit's floor and a 720 p console at full size (character.spec.ts).
+	 */
+	topUpPreviewPx: { row: 100, compact: 36, column: 96 },
 	/** Inside a card, around its content. */
 	cardPad: 8,
 	/** Between the cards. */
@@ -197,6 +203,13 @@ export const CHARACTER_VIEW = {
 	/** docs/SILVER.md SV18: the lock row's height (the unlock hold button) and the locked card's art transparency. */
 	lockRow: MENU_VIEW.smallButton.y,
 	lockedArtTransparency: 0.6,
+	/**
+	 * docs/SILVER_TOPUP.md: the locked card's top-up under its lock row (characterTopUpHeight): the button's height and
+	 * the lines its note (`Covers it, 10 Silver left over`, `Silver added: hold to buy`) is given room for (one: it
+	 * shrinks to the card's width instead of wrapping).
+	 */
+	topUpButton: MENU_VIEW.smallButton.y,
+	topUpNoteRows: 1,
 } as const;
 
 /** How the cards are arranged: side by side, side by side with a smaller preview (a short safe area), or stacked. */
@@ -227,22 +240,37 @@ function line(size: number): number {
 }
 
 /**
+ * The top-up's room in a card (docs/SILVER_TOPUP.md), under the lock row: the `Get N Silver` button and its note's
+ * CHARACTER_VIEW.topUpNoteRows lines. CharacterScreen draws it this tall in every card while the screen keeps the room
+ * (characterTopUpRoom), so the cards stay one size.
+ */
+export function characterTopUpHeight(): number {
+	const v = CHARACTER_VIEW;
+	return v.topUpButton + HUD_VIEW.gap + v.topUpNoteRows * line(HUD_VIEW.smallText);
+}
+
+/**
  * A card's height: the preview, the name, the summary lines (each given summaryRows lines of small text), then (docs/
  * SILVER.md SV18) the lock row (the Archer's `Unlock 300` hold or `Need N more`; every card keeps its room so the
- * cards stay one size) and the upgrades line (the upgrades the next run applies).
+ * cards stay one size), with `topUp` the top-up's room under it (characterTopUpHeight; docs/SILVER_TOPUP.md), and the
+ * upgrades line (the upgrades the next run applies).
  */
-export function characterCardHeight(previewPx: number): number {
+export function characterCardHeight(previewPx: number, topUp = false): number {
 	const v = CHARACTER_VIEW;
 	const summary =
 		CHARACTER_SUMMARY_LINES * v.summaryRows * HUD_VIEW.smallText + CHARACTER_SUMMARY_LINES * v.lineExtra;
-	const silver = HUD_VIEW.gap + v.lockRow + HUD_VIEW.gap + line(HUD_VIEW.smallText);
+	const room = topUp ? HUD_VIEW.gap + characterTopUpHeight() : 0;
+	const silver = HUD_VIEW.gap + v.lockRow + room + HUD_VIEW.gap + line(HUD_VIEW.smallText);
 	return 2 * v.cardPad + previewPx + HUD_VIEW.gap + line(HUD_VIEW.titleText) + HUD_VIEW.gap + summary + silver;
 }
 
-/** The layout of `arrangement`. */
-export function characterLayout(arrangement: CharacterArrangement): CharacterLayout {
+/**
+ * The layout of `arrangement` (`topUp`: the cards keep the top-up's room, characterCardHeight, with the smaller
+ * CHARACTER_VIEW.topUpPreviewPx previews).
+ */
+export function characterLayout(arrangement: CharacterArrangement, topUp = false): CharacterLayout {
 	const v = CHARACTER_VIEW;
-	const previewPx = v.previewPx[arrangement];
+	const previewPx = (topUp ? v.topUpPreviewPx : v.previewPx)[arrangement];
 	const n = CHARACTER_IDS.size();
 	const cardW = v.cardWidth[arrangement];
 	const cards = arrangement === "column" ? cardW : n * cardW + (n - 1) * v.cardGap;
@@ -250,18 +278,18 @@ export function characterLayout(arrangement: CharacterArrangement): CharacterLay
 		arrangement,
 		previewPx,
 		cardW,
-		cardH: characterCardHeight(previewPx),
+		cardH: characterCardHeight(previewPx, topUp),
 		panelW: cards + 2 * v.panelPad,
 	};
 }
 
 /**
  * The panel's size as drawn (reference px, before any fit), for the fit specs: the title (the balance beside it), the cards (a column stacks
- * them with the card gap), the buttons row, and on a desktop / pad the key hint or hint bar line; the vertical padding
- * is the caller's (it depends on the frame art's snapped scale).
+ * them with the card gap; `topUp`: with the top-up's room, docs/SILVER_TOPUP.md), the buttons row, and on a desktop / pad
+ * the key hint or hint bar line; the vertical padding is the caller's (it depends on the frame art's snapped scale).
  */
-export function characterContentHeight(arrangement: CharacterArrangement, hintLine: boolean): number {
-	const l = characterLayout(arrangement);
+export function characterContentHeight(arrangement: CharacterArrangement, hintLine: boolean, topUp = false): number {
+	const l = characterLayout(arrangement, topUp);
 	const n = CHARACTER_IDS.size();
 	const cards = arrangement === "column" ? n * l.cardH + (n - 1) * CHARACTER_VIEW.cardGap : l.cardH;
 	// docs/SILVER.md SV18: the balance (or `Characters unavailable`) sits beside the title, in its row.

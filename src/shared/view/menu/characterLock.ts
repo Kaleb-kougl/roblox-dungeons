@@ -80,6 +80,17 @@ export function characterTopUpShown(origin: CharacterScreenOrigin): boolean {
 	return origin !== "outro";
 }
 
+/**
+ * The character screen keeps the top-up's room in every card (shared/view/menu characterTopUpHeight;
+ * docs/SILVER_TOPUP.md): a card offers a top-up (`locks`, built with the screen's `shopOn`), or `ready`: a top-up's
+ * Silver just landed for a card and its `Silver added: hold to buy` shows. CharacterScreen keeps the room for the rest
+ * of the visit once it was on, so the cards never shrink under the player's finger; with the shop off or from the
+ * tutorial outro the cards are exactly as before.
+ */
+export function characterTopUpRoom(locks: ReadonlyArray<CharacterLockState>, ready: boolean): boolean {
+	return ready || locks.some((l) => l.kind === "locked" && l.topUp !== undefined);
+}
+
 /** The characters the screen offers: every one with a loaded wallet; else the Knight alone (`Characters unavailable`). */
 export function offeredCharacters(status: Readonly<WalletStatus> | undefined): ReadonlyArray<CharacterId> {
 	if (walletShown(status) === "loaded") return CHARACTER_IDS;
