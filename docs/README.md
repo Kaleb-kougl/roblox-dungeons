@@ -104,6 +104,7 @@ One doc per gameplay or presentation feature: plan, decisions, tasks, as built.
 | [SILVER.md](SILVER.md) | Silver, the cross-run currency |
 | [SHOP_ANALYTICS.md](SHOP_ANALYTICS.md) | Shop analytics (the `Purchase` event) |
 | [SILVER_SHOP.md](SILVER_SHOP.md) | Silver shop |
+| [SILVER_TOPUP.md](SILVER_TOPUP.md) | Silver top-up: the smallest pack that covers an item you cannot afford |
 | [SPECTATE.md](SPECTATE.md) | Co-op spectating |
 | [SWORD_SPACING.md](SWORD_SPACING.md) | Sword spacing |
 | [TREASURE.md](TREASURE.md) | Treasure rooms |
