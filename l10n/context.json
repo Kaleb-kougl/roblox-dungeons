@@ -5243,6 +5243,37 @@
 		"max": 12,
 		"example": "Close"
 	},
+	"silver.shop.topUp": {
+		"note": "Armory item details and the character screen's locked Archer card, the Silver top-up (a button that buys a pack of Silver, the game's currency kept between runs, with Robux through Roblox's own purchase prompt, when the player is short of Silver for the item they are looking at; it never buys the item itself): the button's text; the pack's Robux price is drawn beside it. {silver} is a whole number (the pack's Silver).",
+		"max": 18,
+		"example": {
+			"silver": 150
+		}
+	},
+	"silver.shop.topUpLeft": {
+		"note": "Armory item details and the character screen's locked Archer card, the Silver top-up (a button that buys a pack of Silver, the game's currency kept between runs, with Robux through Roblox's own purchase prompt, when the player is short of Silver for the item they are looking at; it never buys the item itself): the line under the button when the pack covers the item's price with Silver to spare. {silver} is a whole number (the Silver left over after buying the item).",
+		"max": 40,
+		"example": {
+			"silver": 10
+		}
+	},
+	"silver.shop.topUpExact": {
+		"note": "Armory item details and the character screen's locked Archer card, the Silver top-up (a button that buys a pack of Silver, the game's currency kept between runs, with Robux through Roblox's own purchase prompt, when the player is short of Silver for the item they are looking at; it never buys the item itself): the line under the button when the pack covers the item's price exactly.",
+		"max": 24,
+		"example": "Covers it"
+	},
+	"silver.shop.topUpShort": {
+		"note": "Armory item details and the character screen's locked Archer card, the Silver top-up (a button that buys a pack of Silver, the game's currency kept between runs, with Robux through Roblox's own purchase prompt, when the player is short of Silver for the item they are looking at; it never buys the item itself): the line under the button when even this pack (the largest) is not enough. {silver} is a whole number (the Silver still missing after it).",
+		"max": 24,
+		"example": {
+			"silver": 2500
+		}
+	},
+	"silver.shop.topUpReady": {
+		"note": "Armory item details and the character screen's locked Archer card, the Silver top-up (a button that buys a pack of Silver, the game's currency kept between runs, with Robux through Roblox's own purchase prompt, when the player is short of Silver for the item they are looking at; it never buys the item itself): shown once the bought Silver has arrived; the player now holds the item's own buy button to buy it.",
+		"max": 32,
+		"example": "Silver added: hold to buy"
+	},
 	"cosmetic.equip": {
 		"note": "Armory screen, Cosmetics tab (looks bought with Silver, the currency kept between runs: body colours, outline, roll trail, spark colours): button that wears the selected owned item.",
 		"max": 12,

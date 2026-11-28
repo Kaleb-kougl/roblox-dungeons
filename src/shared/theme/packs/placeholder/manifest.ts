@@ -2033,6 +2033,11 @@ export const PLACEHOLDER_MANIFEST: ThemeManifest = {
 		"silver.shop.onItsWay": "Your Silver is on its way",
 		"silver.shop.footnote": "Silver bought with Robux works like Silver you find. Purchases can't be undone.",
 		"silver.shop.close": "Close",
+		"silver.shop.topUp": "Get {silver} Silver",
+		"silver.shop.topUpLeft": "Covers it, {silver} Silver left over",
+		"silver.shop.topUpExact": "Covers it",
+		"silver.shop.topUpShort": "Still {silver} to go",
+		"silver.shop.topUpReady": "Silver added: hold to buy",
 		// docs/CONTINUE.md CN8: the continue offer (a second life at a death, bought with Robux) and its Options row.
 		"continue.title": "You fell",
 		"continue.run": "Floor {floor} · {score}",

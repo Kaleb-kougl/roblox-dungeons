@@ -13,7 +13,8 @@ const quiet = () => {};
 
 describe("silver shop: strings", () => {
 	it("are REQUIRED_STRING_KEYS' last ones before the cosmetics', distinct, sorted, in every bundled pack", () => {
-		expect(SILVER_SHOP_STRING_KEYS.size()).toBe(12);
+		// 12, then 17 with the Silver top-up's five (docs/SILVER_TOPUP.md TU4)
+		expect(SILVER_SHOP_STRING_KEYS.size()).toBe(17);
 		expect([...silverShopStringKeys()]).toEqual([...SILVER_SHOP_STRING_KEYS]);
 		// docs/COSMETICS.md CS3's keys come after them.
 		expect(runOf(REQUIRED_STRING_KEYS, SILVER_SHOP_STRING_KEYS)).toEqual([...SILVER_SHOP_STRING_KEYS]);
@@ -37,6 +38,23 @@ describe("silver shop: strings", () => {
 		expect(pack.str(SILVER_SHOP_KEYS.footnote)).toBe(
 			"Silver bought with Robux works like Silver you find. Purchases can't be undone.",
 		);
+	});
+
+	it("the Silver top-up's English (docs/SILVER_TOPUP.md TU4)", () => {
+		const pack = new ThemePack(PLACEHOLDER_MANIFEST, { warn: quiet });
+		expect(pack.str(SILVER_SHOP_KEYS.topUp, { silver: 150 })).toBe("Get 150 Silver");
+		expect(pack.str(SILVER_SHOP_KEYS.topUpLeft, { silver: 10 })).toBe("Covers it, 10 Silver left over");
+		expect(pack.str(SILVER_SHOP_KEYS.topUpExact)).toBe("Covers it");
+		expect(pack.str(SILVER_SHOP_KEYS.topUpShort, { silver: 2500 })).toBe("Still 2500 to go");
+		expect(pack.str(SILVER_SHOP_KEYS.topUpReady)).toBe("Silver added: hold to buy");
+		for (const k of [
+			SILVER_SHOP_KEYS.topUp,
+			SILVER_SHOP_KEYS.topUpLeft,
+			SILVER_SHOP_KEYS.topUpExact,
+			SILVER_SHOP_KEYS.topUpShort,
+			SILVER_SHOP_KEYS.topUpReady,
+		])
+			expect(SILVER_SHOP_STRING_KEYS.includes(k)).toBe(true);
 	});
 
 	it("the Robux icon is optional: the placeholder lacks it (prices read `{robux} Robux`), vale draws its upload", () => {

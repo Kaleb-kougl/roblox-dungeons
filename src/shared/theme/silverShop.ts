@@ -1,6 +1,8 @@
 /**
  * Roblox port (docs/SILVER_SHOP.md SH4): the theme's Silver shop keys: every string the Get Silver panel and the `+`
- * beside a Silver balance need. Pure data with no runtime import, like silver.ts: contract.ts sits near Luau's
+ * beside a Silver balance need, and the Silver top-up's (docs/SILVER_TOPUP.md TU4: the `Get N Silver` button on an
+ * item the player is short for, the line under it, the grant's `hold to buy`; its price, `...`, `Unavailable`,
+ * `Adding Silver...` and `Your Silver is on its way` are the panel's keys). Pure data with no runtime import, like silver.ts: contract.ts sits near Luau's
  * 200-locals limit, so it spreads silverShopStringKeys() LAST inside REQUIRED_STRING_KEYS' function (one import, no
  * other top-level local). No sounds of its own (a grant plays sfx.silver.gain, SHOP_BUY_SOUND's neighbour) and no
  * colour role (the Silver role and the menu roles).
@@ -40,6 +42,16 @@ export const SILVER_SHOP_KEYS = {
 	footnote: "silver.shop.footnote",
 	/** `Close`. */
 	close: "silver.shop.close",
+	/** `Get {silver} Silver`: the top-up button on an item the player is short for (docs/SILVER_TOPUP.md). */
+	topUp: "silver.shop.topUp",
+	/** `Covers it, {silver} Silver left over`: under a top-up button whose pack covers the item with Silver to spare. */
+	topUpLeft: "silver.shop.topUpLeft",
+	/** `Covers it`: under a top-up button whose pack covers the item exactly. */
+	topUpExact: "silver.shop.topUpExact",
+	/** `Still {silver} to go`: under a top-up button whose pack (the largest) does not cover the item. */
+	topUpShort: "silver.shop.topUpShort",
+	/** `Silver added: hold to buy`: the top-up's Silver landed and the item's own hold buys it now. */
+	topUpReady: "silver.shop.topUpReady",
 } as const;
 
 /** Every Silver shop string a pack must define (REQUIRED_STRING_KEYS, its last ones after Silver's), sorted. */
