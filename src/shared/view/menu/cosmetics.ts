@@ -10,7 +10,8 @@
  *             cosmetic, through its game pass and Roblox's prompt), or nothing (unaffordable, off sale, not loaded)
  *   detail    the focused item: its name, `{slot} · Tier n` (a Robux-only item: `{slot} · Robux only`) and `Animated`
  *             for a Prismatic dye, the price / `to go` / Owned / Equipped (a Robux-only item: Roblox's price in Robux,
- *             or `Not for sale`), and its buy, Robux buy or equip action
+ *             or `Not for sale`), and its buy, Robux buy or equip action; a poor item's Silver top-up when the shop is on
+ *             (the Armory's own rule, armoryTopUp: docs/SILVER_TOPUP.md)
  *   preview   which character the preview draws (a dye's own character; outline / trail / spark: the picked one), the
  *             look it wears (the equipped look with the focused item TRIED ON: docs/COSMETICS.md "try-on"), the facing
  *             it turns to (every facing in turn, CHARACTER_PREVIEW_ANGLE_DEG first; reduced motion holds it)
@@ -32,9 +33,11 @@ import {
 import { ARMORY_KEYS, COSMETIC_KEYS, cosmeticNameKey, cosmeticSlotKey, type SpriteFacings } from "shared/theme";
 import {
 	ARMORY_CATALOG,
+	SILVER_PACKS,
 	WALLET,
 	isRobuxItem,
 	type ArmoryItem,
+	type SilverPack,
 	type WalletRobuxItem,
 	type WalletStatus,
 } from "shared/wallet";
@@ -43,9 +46,16 @@ import { walletShown } from "shared/view/silver";
 import { COSMETIC_VIEW } from "../cosmetics/config";
 import { dyeCharacterOf } from "../cosmetics/looks";
 import { facingIndex } from "../sprites";
-import { armoryRow, dearestOwnedTier, type ArmoryBuyAction, type ArmoryRow, type ArmoryStr } from "./armory";
+import {
+	armoryRow,
+	armoryTopUp,
+	dearestOwnedTier,
+	type ArmoryBuyAction,
+	type ArmoryRow,
+	type ArmoryStr,
+} from "./armory";
 import { CHARACTER_PREVIEW_ANGLE_DEG } from "./character";
-import type { SilverShopPrice } from "./silverShop";
+import type { SilverShopPrice, SilverTopUpOffer } from "./silverShop";
 
 /** What the focused cosmetic's button does (`robux`: Roblox's game pass prompt, docs/COSMETICS.md CSD13). */
 export type CosmeticAction = "buy" | "robux" | "equip" | "unequip" | "none";
@@ -164,8 +174,13 @@ export interface CosmeticDetail {
 	readonly price: string;
 	/** `140 to go` (undefined when affordable or owned). */
 	readonly toGo: string | undefined;
-	/** The buy hold (hold, hold then confirm), or none (owned, poor, unavailable, Robux-only). */
+	/**
+	 * The buy hold (hold, hold then confirm), a poor item's Silver top-up press (`topUp`, with `shopOn`), or none (owned,
+	 * poor with the shop off, unavailable, Robux-only).
+	 */
 	readonly buy: ArmoryBuyAction;
+	/** The Silver top-up when `buy` is `topUp` (docs/SILVER_TOPUP.md; ArmoryDetail.topUp's rule). */
+	readonly topUp?: SilverTopUpOffer;
 	/** A Robux-only item on sale here and not owned: its button opens Roblox's prompt (docs/COSMETICS.md CSD13). */
 	readonly robux: boolean;
 	/** That button's label: `Buy for {robux} Robux`, or `Buy with Robux` while the price is not known. */
@@ -179,11 +194,17 @@ export interface CosmeticDetail {
 	readonly entry: CosmeticItemEntry;
 }
 
-/** The detail of `entry` (see the file comment). `robuxPrice`: a Robux-only item's price as this client knows it. */
+/**
+ * The detail of `entry` (see the file comment). `robuxPrice`: a Robux-only item's price as this client knows it.
+ * `shopOn` (topUpShopOn) gives a poor item its Silver top-up; off (the default), the detail is exactly as before the
+ * top-up. `packs`: the packs the top-up may offer.
+ */
 export function cosmeticDetail(
 	entry: Readonly<CosmeticItemEntry>,
 	s: ArmoryStr,
 	robuxPrice?: CosmeticRobuxPrice,
+	shopOn = false,
+	packs: ReadonlyArray<SilverPack> = SILVER_PACKS,
 ): CosmeticDetail {
 	const row = entry.row;
 	const id = row.itemId;
@@ -206,6 +227,7 @@ export function cosmeticDetail(
 		? s(COSMETIC_KEYS.robuxBuy, { robux: robuxPrice.robux })
 		: s(COSMETIC_KEYS.robuxBuyNoPrice);
 	const equip = entry.action === "equip" || entry.action === "unequip" ? entry.action : undefined;
+	const topUp = entry.action === "none" ? armoryTopUp(row, shopOn, packs) : undefined;
 	return {
 		itemId: id,
 		slot: entry.slot,
@@ -214,7 +236,8 @@ export function cosmeticDetail(
 		tag: entry.animated ? s(COSMETIC_KEYS.animated) : undefined,
 		price,
 		toGo: row.state === "poor" ? s(ARMORY_KEYS.toGo, { silver: row.toGo }) : undefined,
-		buy: entry.action === "buy" ? (row.confirm ? "holdConfirm" : "hold") : "none",
+		buy: entry.action === "buy" ? (row.confirm ? "holdConfirm" : "hold") : topUp !== undefined ? "topUp" : "none",
+		topUp,
 		robux,
 		robuxLabel,
 		robuxPrice: robuxOnly && !entry.owned && row.state !== "unavailable",

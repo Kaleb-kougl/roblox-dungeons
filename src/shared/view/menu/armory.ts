@@ -12,7 +12,9 @@
  *   detail      the focused item: its name at its next level, the tier, the description, the exact effect now and at the
  *               next level per character (`Knight 2 1/2 -> 3`, SVD11: from shared/characters upgradeTraits and the
  *               sim's starting maxima, never copied numbers), the price and `to go`, and what the buy button does: hold
- *               (0.4 s, SILVER_SHOP.holdSec), hold then confirm (from shared/wallet CONFIRM_FROM_TIER), or nothing
+ *               (0.4 s, SILVER_SHOP.holdSec), hold then confirm (from shared/wallet CONFIRM_FROM_TIER), a Silver
+ *               top-up on a poor item when the shop is on (docs/SILVER_TOPUP.md: `Get N Silver`, a plain press), or
+ *               nothing
  *   badge       the main menu's dot: a next level the balance covers that the player has not seen in the Armory yet
  *   BuyHold     the press-and-hold of the buy button (mouse, touch, the pad's A): one completion per press
  *
@@ -32,12 +34,14 @@ import { ARMORY_KEYS, CHARACTER_LOCK_KEYS, COSMETIC_KEYS, armoryItemDescKey, typ
 import {
 	ARMORY_CATALOG,
 	CONFIRM_FROM_TIER,
+	SILVER_PACKS,
 	UPGRADE_ITEM,
 	isRobuxItem,
 	itemSilverPrice,
 	itemTier,
 	type ArmoryItem,
 	type ArmoryItemKind,
+	type SilverPack,
 	type WalletStatus,
 } from "shared/wallet";
 import { HUD_VIEW } from "shared/view/hud";
@@ -50,6 +54,7 @@ import {
 	walletShown,
 } from "shared/view/silver";
 import { MENU_VIEW } from "./config";
+import { topUpOffer, type SilverTopUpOffer } from "./silverShop";
 
 /** A theme string lookup (the client's `str`). */
 export type ArmoryStr = (key: string, vars?: StringVars) => string;
@@ -289,8 +294,12 @@ export function armoryEffectLines(itemId: string, level: number, maxLevel: numbe
 	return out;
 }
 
-/** What the detail's buy button does. */
-export type ArmoryBuyAction = "hold" | "holdConfirm" | "none";
+/**
+ * What the detail's buy button does: `hold` buys it after the 0.4 s hold, `holdConfirm` asks to confirm after the hold
+ * (tier CONFIRM_FROM_TIER and up), `topUp` is a poor item's `Get N Silver` press (docs/SILVER_TOPUP.md: Roblox's
+ * prompt for a pack, never a buy; the detail's `topUp` says which), `none` is nothing.
+ */
+export type ArmoryBuyAction = "hold" | "holdConfirm" | "topUp" | "none";
 
 /**
  * The focused item's detail pane as ready-to-draw text (already looked up through the injected string lookup): title,
@@ -312,11 +321,38 @@ export interface ArmoryDetail {
 	/** `140 to go` (undefined when affordable or not buyable). */
 	readonly toGo: string | undefined;
 	readonly buy: ArmoryBuyAction;
+	/**
+	 * The Silver top-up (docs/SILVER_TOPUP.md) when `buy` is `topUp`: a poor item with the shop on. Never for an
+	 * affordable, maxed, owned or Robux-only item or an unavailable wallet.
+	 */
+	readonly topUp?: SilverTopUpOffer;
 	readonly row: ArmoryRow;
 }
 
-/** The detail of `row` (see the file comment). */
-export function armoryDetail(row: Readonly<ArmoryRow>, s: ArmoryStr): ArmoryDetail {
+/**
+ * A poor row's top-up offer (`from` armoryItem, toward its next level), or undefined: the shop off, a row that is not
+ * poor, a Robux-only item. Shared by armoryDetail and the Cosmetics tab's cosmeticDetail.
+ */
+export function armoryTopUp(
+	row: Readonly<ArmoryRow>,
+	shopOn: boolean,
+	packs: ReadonlyArray<SilverPack> = SILVER_PACKS,
+): SilverTopUpOffer | undefined {
+	if (!shopOn || row.state !== "poor" || isRobuxItem(row.item)) return undefined;
+	return topUpOffer(row.toGo, { itemId: row.itemId, level: row.level + 1, from: "armoryItem" }, packs);
+}
+
+/**
+ * The detail of `row` (see the file comment). `shopOn` (topUpShopOn: the shop on and SILVER_TOPUP.enabled) gives a
+ * poor row its Silver top-up; off (the default), the detail is exactly as before the top-up. `packs`: the packs the
+ * top-up may offer (topUpOffer).
+ */
+export function armoryDetail(
+	row: Readonly<ArmoryRow>,
+	s: ArmoryStr,
+	shopOn = false,
+	packs: ReadonlyArray<SilverPack> = SILVER_PACKS,
+): ArmoryDetail {
 	const it = row.item;
 	const shownLevel = row.nextTier !== undefined ? row.level + 1 : row.maxLevel;
 	const desc =
@@ -331,6 +367,7 @@ export function armoryDetail(row: Readonly<ArmoryRow>, s: ArmoryStr): ArmoryDeta
 	else if (row.state === "offSale") price = s(COSMETIC_KEYS.robuxOffSale);
 	else price = tostring(row.price ?? 0);
 	const buyable = row.state === "affordable";
+	const topUp = armoryTopUp(row, shopOn, packs);
 	return {
 		itemId: it.id,
 		title: armoryItemLabel(it.id, shownLevel, s),
@@ -340,7 +377,8 @@ export function armoryDetail(row: Readonly<ArmoryRow>, s: ArmoryStr): ArmoryDeta
 		levels: row.maxLevel > 1 ? s(ARMORY_KEYS.levels, { level: row.level, max: row.maxLevel }) : undefined,
 		price,
 		toGo: row.state === "poor" ? s(ARMORY_KEYS.toGo, { silver: row.toGo }) : undefined,
-		buy: buyable ? (row.confirm ? "holdConfirm" : "hold") : "none",
+		buy: buyable ? (row.confirm ? "holdConfirm" : "hold") : topUp !== undefined ? "topUp" : "none",
+		topUp,
 		row,
 	};
 }

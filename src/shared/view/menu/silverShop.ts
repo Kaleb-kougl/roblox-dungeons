@@ -14,16 +14,27 @@
  *               pending `Adding Silver...` or, for a moment, `+450 Silver`. Same size and look for every card: no
  *               ribbon, no "best value", no crossed-out price (SHD5).
  *   layout      the panel's widths, columns and rows (silverShopLayout / silverShopRows), shared with fit.spec.ts.
+ *   top-up      docs/SILVER_TOPUP.md: a `Get N Silver` button on an item the player is short for (an Armory item's
+ *               detail, the character screen's locked Archer card): the offer (topUpOffer: shared/wallet topUpPack's
+ *               pack and the item it buys toward), whether the buttons show at all (topUpShopOn), the purchase
+ *               (shopTopUp: the same one-at-a-time pending purchase as a card's, with its target), the button
+ *               (topUpButton) and the moment its Silver lands for the item on screen (topUpReadyShown). The button
+ *               never buys the item (TUD3): the Silver lands, the item's own hold buys it.
  *
  * @module
  */
 import type { StringVars } from "shared/theme";
 import { SILVER_SHOP_KEYS } from "shared/theme";
 import {
+	SILVER_PACKS,
 	SILVER_SHOP_PANEL_FROMS,
+	SILVER_TOPUP,
+	topUpPack,
 	type SilverPack,
 	type SilverPackId,
 	type SilverShopPanelFrom,
+	type SilverTopUpFrom,
+	type SilverTopUpTunables,
 	type WalletPurchaseNotice,
 	type WalletStatus,
 } from "shared/wallet";
@@ -349,4 +360,74 @@ export function silverShopRows(layout: SilverShopLayout, packCount: number): num
 	rows.push(layout.footnoteLines * line(HUD_VIEW.smallText));
 	rows.push(MENU_VIEW.smallButton.y);
 	return rows;
+}
+
+/**
+ * What a top-up button buys toward (docs/SILVER_TOPUP.md): the catalogue item, the level a buy would add (its next
+ * level: 1 for an unlock or a cosmetic) and where the button is drawn (the funnel's `from`). The pending purchase keeps
+ * it, so the button on that item shows the purchase's progress and the grant's moment.
+ */
+export interface SilverTopUpTarget {
+	readonly itemId: string;
+	readonly level: number;
+	readonly from: SilverTopUpFrom;
+}
+
+/** Two targets name the same item at the same level (`from` is telemetry only and not compared). */
+export function sameTopUpTarget(
+	a: Readonly<SilverTopUpTarget> | undefined,
+	b: Readonly<SilverTopUpTarget> | undefined,
+): boolean {
+	return a !== undefined && b !== undefined && a.itemId === b.itemId && a.level === b.level;
+}
+
+/**
+ * A top-up offer as the Armory's detail and the Archer card carry it: shared/wallet topUpPack's pack for the item's
+ * shortfall (Silver) and the item it buys toward.
+ */
+export interface SilverTopUpOffer {
+	readonly packId: SilverPackId;
+	/** The pack's Silver (`Get {silver} Silver`). */
+	readonly silver: number;
+	/** The pack covers the shortfall: once it lands, the item is affordable. */
+	readonly covers: boolean;
+	/** Silver left in the wallet after the item is bought (`Covers it, {silver} Silver left over`; 0: `Covers it`). */
+	readonly leftover: number;
+	/** Silver still missing after the pack (`Still {silver} to go`; 0 when it covers). */
+	readonly stillShort: number;
+	readonly target: SilverTopUpTarget;
+}
+
+/**
+ * Top-up buttons show at all: the Silver shop's `+` would show (a loaded wallet whose server says the shop is on:
+ * silverShopEntryShown) and the kill switch is on (SILVER_TOPUP.enabled, TUD6). The screens pass it as `shopOn` to
+ * armoryDetail, cosmeticDetail and characterLockState (the character screen also needs characterTopUpShown).
+ */
+export function topUpShopOn(
+	status: Readonly<WalletStatus> | undefined,
+	tunables: Readonly<SilverTopUpTunables> = SILVER_TOPUP,
+): boolean {
+	return tunables.enabled && silverShopEntryShown(status);
+}
+
+/**
+ * The offer for an item `shortfall` Silver away (topUpPack: the smallest shown pack that covers it, else the largest
+ * with what is still short), or undefined for no shortfall or no shown pack. `packs`: the packs this universe sells
+ * (default every pack; the client may pass `shownSilverProducts(game.GameId)`'s packs).
+ */
+export function topUpOffer(
+	shortfall: number,
+	target: SilverTopUpTarget,
+	packs: ReadonlyArray<SilverPack> = SILVER_PACKS,
+): SilverTopUpOffer | undefined {
+	const t = topUpPack(shortfall, packs);
+	if (t === undefined) return undefined;
+	return {
+		packId: t.pack.id,
+		silver: t.pack.silver,
+		covers: t.covers,
+		leftover: t.leftover,
+		stillShort: t.stillShort,
+		target,
+	};
 }
