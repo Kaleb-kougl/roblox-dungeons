@@ -77,6 +77,17 @@ export const SILVER_SHOP_VIEW = {
 	topUpReadySec: 10,
 	/** A purchase landing with the panel closed: a notice toast (MENU_VIEW notices) this long. */
 	toastSec: 4,
+	/**
+	 * A pending purchase Roblox's prompt never answered (PromptProductPurchaseFinished did not come) is dropped after
+	 * this many seconds, so the cards and top-up buttons are not busy for the rest of the session (shopPendingTimeout;
+	 * *(tune)*). A grant that still arrives later lands as usual (a toast, or `+N Silver` on its card).
+	 */
+	promptTimeoutSec: 120,
+	/**
+	 * A bought purchase whose grant has not been pushed after this many seconds (well past SILVER_SHOP.pendingNoticeSec)
+	 * is dropped too, with a `Your Silver is on its way` toast: the receipt still grants it (SHD4) (*(tune)*).
+	 */
+	boughtTimeoutSec: 60,
 	/** Over the menu shell's pointer sink (MENU_VIEW.pointerSinkZIndex) in its Sibling layering. */
 	zIndex: MENU_VIEW.pointerSinkZIndex + 1,
 	/** The panel's dim over the screen that opened it. */
@@ -148,6 +159,11 @@ export interface SilverShopAdded {
 	readonly at: number;
 	/** The settled top-up's target (undefined: a Get Silver card's grant). */
 	readonly target?: SilverTopUpTarget;
+	/**
+	 * The card's `+N Silver` moment is over (after SILVER_SHOP_VIEW.addedShowSec: shopAddedStep) while a top-up's
+	 * `Silver added: hold to buy` still shows: the card shows its price again.
+	 */
+	readonly cardDone?: boolean;
 }
 
 /** The panel's flow (the store's `silverShop.flow`). Immutable: every step returns a new one. */
@@ -302,6 +318,47 @@ export function shopAddedExpired(
 }
 
 /**
+ * The flow once `added`'s moments pass (SilverShopController steps it per frame), or undefined when nothing changes: a
+ * card's grant goes after `showSec`; a top-up's grant goes after `readySec` (its `Silver added: hold to buy`), its
+ * card's `+N Silver` already after `showSec` (`cardDone`), so an open panel's card never shows it longer than any
+ * other grant.
+ */
+export function shopAddedStep(
+	f: SilverShopFlow,
+	now: number,
+	showSec = SILVER_SHOP_VIEW.addedShowSec,
+	readySec = SILVER_SHOP_VIEW.topUpReadySec,
+): SilverShopFlow | undefined {
+	const a = f.added;
+	if (a === undefined) return undefined;
+	if (shopAddedExpired(f, now, showSec, readySec)) return { ...f, added: undefined };
+	if (a.target !== undefined && a.cardDone !== true && now - a.at >= showSec)
+		return { ...f, added: { ...a, cardDone: true } };
+	return undefined;
+}
+
+/**
+ * A pending purchase that waited too long (SilverShopController steps it per frame): a `prompted` one after
+ * `promptSec` (Roblox's prompt never answered), a `bought` one after `boughtSec` (its grant never pushed; `toast`:
+ * say `Your Silver is on its way`, the receipt still grants it). The flow without it, or undefined while it may wait.
+ * A grant arriving afterwards lands as one with no pending purchase (shopPurchaseArrived).
+ */
+export function shopPendingTimeout(
+	f: SilverShopFlow,
+	now: number,
+	promptSec = SILVER_SHOP_VIEW.promptTimeoutSec,
+	boughtSec = SILVER_SHOP_VIEW.boughtTimeoutSec,
+): { readonly flow: SilverShopFlow; readonly toast: boolean } | undefined {
+	const p = f.pending;
+	if (p === undefined) return undefined;
+	if (p.phase === "prompted" && now - p.promptedAt >= promptSec)
+		return { flow: { ...f, pending: undefined }, toast: false };
+	if (p.phase === "bought" && now - (p.boughtAt ?? p.promptedAt) >= boughtSec)
+		return { flow: { ...f, pending: undefined }, toast: true };
+	return undefined;
+}
+
+/**
  * What a pack's card shows: `loading` or `unavailable` (the price is not known or failed), `ready` (the price,
  * pressable), `busy` (the price, but another pack's purchase is pending), `adding` (this pack's purchase is pending) or
  * `added` (its grant just landed, for a moment).
@@ -346,7 +403,7 @@ export function silverShopCards(
 			});
 			continue;
 		}
-		if (a !== undefined && a.packId === pack.id && now - a.at < showSec) {
+		if (a !== undefined && a.cardDone !== true && a.packId === pack.id && now - a.at < showSec) {
 			out.push({
 				...base,
 				state: "added",
@@ -627,4 +684,48 @@ export function topUpReadyShown(
 ): boolean {
 	const t = f.added?.target;
 	return buyable && t !== undefined && t.itemId === itemId && t.level === level && now - f.added!.at < readySec;
+}
+
+/**
+ * The pending top-up's item is on screen (docs/SILVER_TOPUP.md): its target is one the screens say they show now
+ * (`shown`: the Armory's focused item at its next level, the character screen's locked cards when it may show a
+ * top-up). shopPurchaseArrived's `targetShown`: then the grant shows as `Silver added: hold to buy`, else a toast.
+ */
+export function pendingTopUpShown(f: SilverShopFlow, shown: ReadonlyArray<SilverTopUpTarget>): boolean {
+	const t = f.pending?.target;
+	return t !== undefined && shown.some((s) => sameTopUpTarget(s, t));
+}
+
+/**
+ * The top-up button's press arming (docs/SILVER_TOPUP.md, TUD4): a press opens Roblox's prompt only when it began
+ * while the button was a pressable top-up. A press that began on the hold it replaced (the buy hold completes, the next
+ * level is poor, the same finger lifts) or while it was busy is ignored. Seconds from one clock (os.clock()).
+ */
+export class TopUpPressGate {
+	private readyAt: number | undefined = undefined;
+	private begunAt: number | undefined = undefined;
+
+	/** The button is a pressable top-up from `now` (it mounted, or turned pressable); a no-op while it already is. */
+	ready(now: number): void {
+		if (this.readyAt === undefined) this.readyAt = now;
+	}
+
+	/** The button is not pressable (busy, loading, unavailable, pending): a press must begin again once it is. */
+	idle(): void {
+		this.readyAt = undefined;
+		this.begunAt = undefined;
+	}
+
+	/** A press began on the button (mouse / touch on it, the pad's A while it is selected). */
+	began(now: number): void {
+		this.begunAt = now;
+	}
+
+	/** The button was activated: true (once) when its press began while it was ready; the press is used up. */
+	accept(): boolean {
+		const r = this.readyAt;
+		const b = this.begunAt;
+		this.begunAt = undefined;
+		return r !== undefined && b !== undefined && b >= r;
+	}
 }

@@ -789,35 +789,27 @@ describe("the Silver top-up in the Armory's detail (docs/SILVER_TOPUP.md TU5)", 
 		expect(armoryBuyRows("topUp", true)).toEqual(armoryBuyRows("topUp"));
 	});
 
-	it("the price, the top-up and its line show together in the detail on the smallest phone, landscape and upright", () => {
+	it("scrolled to its end, the detail shows the price, the top-up and its line together: the block fits the pane's visible height on every phone", () => {
+		// The detail is a fixed-height scrolling pane (as tall as the list beside it; upright: ARMORY_SCREEN.sheetHeight),
+		// so the top-up never changes the panel's size or its fit: what has to hold is that the buy block (the price, the
+		// top-up button, its line) fits the pane's visible height inside its padding, so it is never cut when the pane
+		// is scrolled to its end. The lines above it (title, description, effects) scroll away.
 		const topUp = block(armoryBuyRows("topUp"));
 		const inside = (h: number) => h - 2 * HUD_VIEW.pad;
-		// Desktop and a reference phone in landscape: the detail is as tall as the list (its full height).
+		// Desktop: the pane is as tall as the full list.
 		expect(topUp).toBeLessThanOrEqual(inside(ARMORY_SCREEN.listHeight));
 		// Landscape phones (the owner's 693 x 320 the smallest) at the touch scale and the HUD scale steps: the list
-		// shrinks first (the flexible part), and the detail beside it is as tall.
+		// shrinks first (the flexible part) and the pane beside it is as tall as the fitted list.
 		for (const s of PHONES) {
 			for (const percent of [70, 100, 125]) {
 				const u = touchScale(s, percent);
 				const fit = fitOn(s, estimates(u, true).get("armory")!, u, true);
-				expect([s.name, percent, fit.overflow]).toEqual([s.name, percent, false]);
-				expect([s.name, percent, topUp <= inside(fit.flex ?? ARMORY_SCREEN.listHeight)]).toEqual([
-					s.name,
-					percent,
-					true,
-				]);
+				expect([s.name, percent, fit.overflow, fit.flex !== undefined]).toEqual([s.name, percent, false, true]);
+				expect([s.name, percent, topUp <= inside(fit.flex!)]).toEqual([s.name, percent, true]);
 			}
 		}
-		// Upright: the detail sheet under the list, the same on every phone.
+		// Upright (every portrait phone): the sheet under the list.
 		expect(topUp).toBeLessThanOrEqual(inside(ARMORY_SCREEN.sheetHeight));
-		for (const s of [
-			...PORTRAITS,
-			{ name: "360x780", x: 360, y: 780, insets: { top: TOP, left: 0, right: 0, bottom: 34 } },
-		]) {
-			const u = computeHudScale(s.x, s.y, false, 100, true);
-			const fit = narrowFit(s, narrowEstimates(u).get("armory")!, u);
-			expect([s.name, fit.overflow]).toEqual([s.name, false]);
-		}
 	});
 });
 

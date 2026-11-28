@@ -38,3 +38,4 @@ export * from "./pointer";
 export * from "./silverShop";
 export * from "./strings";
 export * from "./skin";
+export * from "./topUp";
