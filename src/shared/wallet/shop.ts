@@ -11,6 +11,8 @@
  *                       touches earned, spent, own, eq or the day marks (SHD3, SHD9)
  *   receiptDecision     a book outcome -> Roblox's answer: Processed only for a committed grant or a duplicate (SHD2)
  *   parseFakeShop       the Studio fake KV_FakeShop
+ *   topUpPack           the pack a top-up offers for a shortfall (docs/SILVER_TOPUP.md TUD1): the smallest shown pack
+ *                       that covers it, compared by Silver, else the largest with what is still short
  *
  * @module
  */
@@ -63,6 +65,44 @@ export function silverPack(id: unknown, packs: ReadonlyArray<SilverPack> = SILVE
 /** The packs the shop shows, in order (retired ones left out). */
 export function shownSilverPacks(packs: ReadonlyArray<SilverPack> = SILVER_PACKS): SilverPack[] {
 	return packs.filter((p) => p.retired !== true);
+}
+
+/**
+ * The pack a top-up offers for a shortfall (topUpPack): the pack, whether its Silver covers the shortfall, the Silver
+ * left over once it lands (0 unless it covers) and the Silver still missing after it (0 when it covers).
+ */
+export interface SilverTopUpPack {
+	readonly pack: SilverPack;
+	/** The pack's Silver is at least the shortfall: once it lands, the item is affordable. */
+	readonly covers: boolean;
+	/** `pack.silver - shortfall` when it covers, else 0. */
+	readonly leftover: number;
+	/** `shortfall - pack.silver` when it does not cover (only past the largest pack), else 0. */
+	readonly stillShort: number;
+}
+
+/**
+ * The pack a `Get N Silver` top-up offers for `shortfall` Silver (docs/SILVER_TOPUP.md TUD1, "The pack rule"): the
+ * smallest shown pack (retired ones never) whose Silver is at least the shortfall, compared by Silver (never by Robux,
+ * which Roblox may vary by region; a tie keeps the first in `packs` order). When none covers it, the largest shown pack
+ * with `covers` false and `stillShort` the Silver it leaves missing (OC3: the Hoard, `Still N to go`). Undefined for a
+ * shortfall of 0 or less (or not a number) and when no pack is shown.
+ */
+export function topUpPack(
+	shortfall: number,
+	packs: ReadonlyArray<SilverPack> = SILVER_PACKS,
+): SilverTopUpPack | undefined {
+	if (!(shortfall > 0)) return undefined;
+	let smallest: SilverPack | undefined;
+	let largest: SilverPack | undefined;
+	for (const p of shownSilverPacks(packs)) {
+		if (p.silver >= shortfall && (smallest === undefined || p.silver < smallest.silver)) smallest = p;
+		if (largest === undefined || p.silver > largest.silver) largest = p;
+	}
+	if (smallest !== undefined)
+		return { pack: smallest, covers: true, leftover: smallest.silver - shortfall, stillShort: 0 };
+	if (largest === undefined) return undefined;
+	return { pack: largest, covers: false, leftover: 0, stillShort: shortfall - largest.silver };
 }
 
 /** Per universe (game.GameId): pack -> developer product id. */

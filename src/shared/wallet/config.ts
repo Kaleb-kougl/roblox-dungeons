@@ -135,6 +135,20 @@ export const SILVER_SHOP: SilverShopTunables = table.freeze({
 	reportSecondsStep: 0.1,
 });
 
+/** The Silver top-up's tunables (docs/SILVER_TOPUP.md): a `Get N Silver` button on an item the player is short for. */
+export interface SilverTopUpTunables {
+	/**
+	 * The kill switch (TUD6): false hides every top-up button (the Armory's poor items, the character screen's locked
+	 * Archer card) and changes nothing else.
+	 */
+	readonly enabled: boolean;
+}
+
+/** The Silver top-up's tunables (see SilverTopUpTunables): on. */
+export const SILVER_TOPUP: SilverTopUpTunables = table.freeze({
+	enabled: true,
+});
+
 /**
  * Studio-only Workspace attribute (String): fake the shop (parseFakeShop). `off` hides it; four whole Robux prices in
  * shown-pack order (`20,55,115,265`) turn it on with those prices and grant a press straight into the Studio memory
