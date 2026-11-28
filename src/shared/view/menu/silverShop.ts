@@ -27,11 +27,13 @@ import type { StringVars } from "shared/theme";
 import { SILVER_SHOP_KEYS } from "shared/theme";
 import {
 	SILVER_PACKS,
+	SILVER_SHOP,
 	SILVER_SHOP_PANEL_FROMS,
 	SILVER_TOPUP,
 	topUpPack,
 	type SilverPack,
 	type SilverPackId,
+	type SilverShopFrom,
 	type SilverShopPanelFrom,
 	type SilverTopUpFrom,
 	type SilverTopUpTunables,
@@ -63,6 +65,11 @@ export const SILVER_SHOP_VIEW = {
 	plus: { x: HUD_VIEW.titleText + 4, y: HUD_VIEW.titleText + 4 },
 	/** `+450 Silver` stays on its card this long after the grant lands. */
 	addedShowSec: 2.5,
+	/**
+	 * A top-up's grant landing for the item on screen: `Silver added: hold to buy` shows under the item's hold this
+	 * long (docs/SILVER_TOPUP.md; *(tune)*), unless the player buys it first or a new purchase starts.
+	 */
+	topUpReadySec: 10,
 	/** A purchase landing with the panel closed: a notice toast (MENU_VIEW notices) this long. */
 	toastSec: 4,
 	/** Over the menu shell's pointer sink (MENU_VIEW.pointerSinkZIndex) in its Sibling layering. */
@@ -119,13 +126,23 @@ export interface SilverShopPending {
 	readonly promptedAt: number;
 	/** When PromptProductPurchaseFinished said purchased (phase "bought"). */
 	readonly boughtAt: number | undefined;
+	/**
+	 * A top-up's purchase (shopTopUp, docs/SILVER_TOPUP.md): the item its button buys toward, whose button shows the
+	 * pending state. Undefined for a Get Silver card's purchase.
+	 */
+	readonly target?: SilverTopUpTarget;
 }
 
-/** A grant shown on its card for a moment (SILVER_SHOP_VIEW.addedShowSec). */
+/**
+ * A grant shown for a moment: on its card (SILVER_SHOP_VIEW.addedShowSec), or, for a top-up whose item was on screen,
+ * as `Silver added: hold to buy` under the item's hold (SILVER_SHOP_VIEW.topUpReadySec, topUpReadyShown).
+ */
 export interface SilverShopAdded {
 	readonly packId: SilverPackId;
 	readonly silver: number;
 	readonly at: number;
+	/** The settled top-up's target (undefined: a Get Silver card's grant). */
+	readonly target?: SilverTopUpTarget;
 }
 
 /** The panel's flow (the store's `silverShop.flow`). Immutable: every step returns a new one. */
@@ -168,6 +185,35 @@ export function shopPrompt(
 	};
 }
 
+/**
+ * A top-up button pressed (docs/SILVER_TOPUP.md TUD4: a plain press opens Roblox's prompt): the same pending purchase
+ * as a card's, with the item it buys toward. The panel need not be open (the button is on the Armory's detail or the
+ * Archer card); undefined (refused) while another purchase is pending. Nothing is ever bought with it (TUD3): its grant
+ * only adds Silver.
+ */
+export function shopTopUp(
+	f: SilverShopFlow,
+	packId: SilverPackId,
+	productId: number | undefined,
+	target: SilverTopUpTarget,
+	now: number,
+): SilverShopFlow | undefined {
+	if (f.pending !== undefined) return undefined;
+	return {
+		...f,
+		added: undefined,
+		pending: { packId, productId, phase: "prompted", promptedAt: now, boughtAt: undefined, target },
+	};
+}
+
+/**
+ * The funnel's `from` for a report about `f`'s pending purchase (pass the flow BEFORE the step): a top-up's button
+ * (its target's `from`: armoryItem / characterCard), else the balance that opened the panel, else `mainMenu`.
+ */
+export function shopReportFrom(f: SilverShopFlow): SilverShopFrom {
+	return f.pending?.target?.from ?? f.from ?? "mainMenu";
+}
+
 /** What a step reports (the `silverShopReport` funnel; shared/wallet SilverShopClientStep). */
 export interface SilverShopStepReport {
 	readonly step: "bought" | "cancelled" | "settled";
@@ -202,11 +248,16 @@ function answers(p: SilverShopPending, n: Readonly<WalletPurchaseNotice>): boole
  * A `wallet` push carried `purchase`. A matching pending purchase settles (before or after its prompt closed); any
  * grant shows on its card while the panel is open, else as a toast (a grant from an earlier session, or the panel
  * closed while it was on its way).
+ *
+ * A settling top-up (docs/SILVER_TOPUP.md) whose item is still on screen (`targetShown`: the client says the Armory or
+ * the character screen is showing; default false, today's behaviour) shows no toast: its `added` keeps the target, so
+ * the item's detail shows `Silver added: hold to buy` (topUpReadyShown). With the screen closed, a toast as today.
  */
 export function shopPurchaseArrived(
 	f: SilverShopFlow,
 	n: Readonly<WalletPurchaseNotice>,
 	now: number,
+	targetShown = false,
 ): { readonly flow: SilverShopFlow; readonly report?: SilverShopStepReport; readonly toast: boolean } {
 	const p = f.pending;
 	const settles = p !== undefined && answers(p, n);
@@ -214,9 +265,10 @@ export function shopPurchaseArrived(
 	const report: SilverShopStepReport | undefined = settles
 		? { step: "settled", pack: p!.packId, seconds: math.max(0, now - p!.promptedAt) }
 		: undefined;
-	if (f.open) {
+	const target = settles ? p!.target : undefined;
+	if (f.open || (target !== undefined && targetShown)) {
 		return {
-			flow: { ...f, pending, added: { packId: n.packId, silver: n.silver, at: now } },
+			flow: { ...f, pending, added: { packId: n.packId, silver: n.silver, at: now, target } },
 			report,
 			toast: false,
 		};
@@ -230,9 +282,18 @@ export function shopNoticeShown(f: SilverShopFlow, now: number, noticeSec: numbe
 	return p !== undefined && p.phase === "bought" && p.boughtAt !== undefined && now - p.boughtAt >= noticeSec;
 }
 
-/** The `added` moment has passed (the card shows its price again). */
-export function shopAddedExpired(f: SilverShopFlow, now: number, showSec = SILVER_SHOP_VIEW.addedShowSec): boolean {
-	return f.added !== undefined && now - f.added.at >= showSec;
+/**
+ * The `added` moment has passed (the card shows its price again): after `showSec`, or `readySec` for a top-up's grant
+ * (its `Silver added: hold to buy`).
+ */
+export function shopAddedExpired(
+	f: SilverShopFlow,
+	now: number,
+	showSec = SILVER_SHOP_VIEW.addedShowSec,
+	readySec = SILVER_SHOP_VIEW.topUpReadySec,
+): boolean {
+	const a = f.added;
+	return a !== undefined && now - a.at >= (a.target !== undefined ? readySec : showSec);
 }
 
 /**
@@ -430,4 +491,118 @@ export function topUpOffer(
 		stillShort: t.stillShort,
 		target,
 	};
+}
+
+/**
+ * What a top-up button shows (docs/SILVER_TOPUP.md): `ready` (the pack and its price, pressable), `loading` / `unavailable`
+ * (the price is being read or could not be: `...` / `Unavailable`, never a bigger pack instead, OC5), `busy` (another
+ * purchase or an Armory buy is in progress), `adding` (its own purchase is pending: `Adding Silver...`) and `onItsWay`
+ * (that purchase has waited SILVER_SHOP.pendingNoticeSec for its grant).
+ */
+export type SilverTopUpButtonState = "ready" | "loading" | "unavailable" | "busy" | "adding" | "onItsWay";
+
+/** One top-up button as drawn: its text, the price beside it, the line under it and whether it presses. */
+export interface SilverTopUpButton {
+	readonly state: SilverTopUpButtonState;
+	/** The button's text: `Get {silver} Silver`, or `Adding Silver...` while its purchase is pending. */
+	readonly labelKey: string;
+	readonly labelVars?: StringVars;
+	/**
+	 * The price beside the text: `{robux}` beside Roblox's Robux icon (`robuxIcon`) or `{robux} Robux` (ready, busy),
+	 * `...` (loading), `Unavailable`; undefined while its purchase is pending.
+	 */
+	readonly priceKey: string | undefined;
+	readonly priceVars?: StringVars;
+	/** The price is drawn beside Roblox's Robux icon (ready and busy, where the pack has it). */
+	readonly robuxIcon: boolean;
+	/**
+	 * The line under the button: `Covers it, {silver} Silver left over` / `Covers it` / `Still {silver} to go`, or
+	 * `Your Silver is on its way` (onItsWay).
+	 */
+	readonly noteKey: string;
+	readonly noteVars?: StringVars;
+	/** A press opens Roblox's prompt for the pack (ready only). */
+	readonly pressable: boolean;
+}
+
+/** The line under a top-up button for `offer`. */
+function topUpNote(offer: Readonly<SilverTopUpOffer>): { readonly key: string; readonly vars?: StringVars } {
+	if (!offer.covers) return { key: SILVER_SHOP_KEYS.topUpShort, vars: { silver: offer.stillShort } };
+	if (offer.leftover > 0) return { key: SILVER_SHOP_KEYS.topUpLeft, vars: { silver: offer.leftover } };
+	return { key: SILVER_SHOP_KEYS.topUpExact };
+}
+
+/**
+ * The top-up button of `offer` (ArmoryDetail.topUp, CosmeticDetail.topUp, the locked card's topUp): its state and
+ * text from the pack's price as this client knows it (`prices`, the store's `silverShop.prices`), the purchase flow
+ * and `buying` (an Armory buy is in flight: the button waits). `hasRobuxIcon`: the theme has ROBUX_ICON_ID (as for
+ * silverShopCards). The button presses only when `ready`; a press is shopTopUp with `offer.target`.
+ */
+export function topUpButton(
+	offer: Readonly<SilverTopUpOffer>,
+	prices: ReadonlyMap<SilverPackId, SilverShopPrice>,
+	f: SilverShopFlow,
+	now: number,
+	hasRobuxIcon: boolean,
+	buying = false,
+	noticeSec = SILVER_SHOP.pendingNoticeSec,
+): SilverTopUpButton {
+	const note = topUpNote(offer);
+	const label = { labelKey: SILVER_SHOP_KEYS.topUp, labelVars: { silver: offer.silver } };
+	const p = f.pending;
+	if (p !== undefined && sameTopUpTarget(p.target, offer.target)) {
+		const late = shopNoticeShown(f, now, noticeSec);
+		return {
+			state: late ? "onItsWay" : "adding",
+			labelKey: SILVER_SHOP_KEYS.adding,
+			priceKey: undefined,
+			robuxIcon: false,
+			noteKey: late ? SILVER_SHOP_KEYS.onItsWay : note.key,
+			noteVars: late ? undefined : note.vars,
+			pressable: false,
+		};
+	}
+	const base = { ...label, noteKey: note.key, noteVars: note.vars };
+	const price = prices.get(offer.packId) ?? PRICE_LOADING;
+	if (price.kind === "failed") {
+		return {
+			...base,
+			state: "unavailable",
+			priceKey: SILVER_SHOP_KEYS.unavailable,
+			robuxIcon: false,
+			pressable: false,
+		};
+	}
+	if (price.kind === "loading") {
+		return { ...base, state: "loading", priceKey: SILVER_SHOP_KEYS.loading, robuxIcon: false, pressable: false };
+	}
+	const busy = p !== undefined || buying;
+	return {
+		...base,
+		state: busy ? "busy" : "ready",
+		priceKey: hasRobuxIcon ? SILVER_SHOP_KEYS.priceIcon : SILVER_SHOP_KEYS.price,
+		priceVars: { robux: price.robux },
+		robuxIcon: hasRobuxIcon,
+		pressable: !busy,
+	};
+}
+
+/**
+ * `Silver added: hold to buy` shows under item `itemId`'s hold, toward its `level` (the level a buy adds: an Armory
+ * row's `level + 1`, 1 for the Archer card) (docs/SILVER_TOPUP.md): a top-up for this item at this level settled while
+ * it was on screen (shopPurchaseArrived with `targetShown`), within SILVER_SHOP_VIEW.topUpReadySec, and the item is
+ * buyable now (`buyable`: the detail's buy is `hold` / `holdConfirm`, the card's lock `canBuy`). A grant that still
+ * leaves the item short (past the largest pack) shows the next offer instead; once bought, the level moves on and the
+ * line goes.
+ */
+export function topUpReadyShown(
+	f: SilverShopFlow,
+	itemId: string,
+	level: number,
+	buyable: boolean,
+	now: number,
+	readySec = SILVER_SHOP_VIEW.topUpReadySec,
+): boolean {
+	const t = f.added?.target;
+	return buyable && t !== undefined && t.itemId === itemId && t.level === level && now - f.added!.at < readySec;
 }
