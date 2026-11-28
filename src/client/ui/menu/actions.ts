@@ -1,7 +1,7 @@
 import React, { useContext } from "@rbxts/react";
 import type { CharacterId } from "shared/characters";
 import type { LobbyVisibility, LobbyWorld } from "shared/lobby";
-import type { SilverPackId, SilverShopFrom } from "shared/wallet";
+import type { SilverPackId, SilverShopPanelFrom } from "shared/wallet";
 
 /**
  * What the menu shell and the lobby screens can do (tasks L3 / L5). HudController builds it from MenuController and
@@ -62,7 +62,7 @@ export interface MenuActions {
 	 * The `+` beside a Silver balance (docs/SILVER_SHOP.md SH6): the Get Silver panel over that screen. Only the Armory's
 	 * header and the main menu call it (owner OC3; scripts/check-silver-shop-entry.test.js holds the callers to them).
 	 */
-	readonly openSilverShop: (from: SilverShopFrom) => void;
+	readonly openSilverShop: (from: SilverShopPanelFrom) => void;
 	readonly closeSilverShop: () => void;
 	/** A Get Silver card: Roblox's purchase prompt for the pack (SilverShopController.buy: one at a time). */
 	readonly buySilver: (packId: SilverPackId) => void;

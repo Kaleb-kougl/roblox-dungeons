@@ -28,7 +28,7 @@ import {
 	SILVER_SHOP,
 	shownSilverProducts,
 	type SilverPackId,
-	type SilverShopFrom,
+	type SilverShopPanelFrom,
 	type SilverShopReport,
 	type WalletPurchaseNotice,
 	type WalletStatus,
@@ -79,7 +79,7 @@ export class SilverShopController implements OnStart {
 	}
 
 	/** The `+` beside a Silver balance: the panel opens over that screen. */
-	open(from: SilverShopFrom): void {
+	open(from: SilverShopPanelFrom): void {
 		const st = clientStore.getState();
 		if (!silverShopEntryShown(st.wallet.status)) return;
 		if (st.silverShop.flow.open) return;

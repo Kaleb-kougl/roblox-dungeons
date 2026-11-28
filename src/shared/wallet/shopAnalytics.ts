@@ -8,7 +8,9 @@
  *
  * Event `SilverShop` (WALLET_ANALYTICS_EVENT.silverShop):
  *   field01  the step: opened / prompted / bought / cancelled / settled / pricesFailed (client), granted (server)
- *   field02  where the panel was opened from: armory / mainMenu (absent on `granted`)
+ *   field02  where the purchase started: the panel's balance armory / mainMenu, or a top-up button armoryItem (an
+ *            Armory item's detail) / characterCard (the character screen's locked Archer card; docs/SILVER_TOPUP.md);
+ *            absent on `granted`
  *   field03  the pack (prompted / bought / cancelled / settled / granted)
  *   value    `settled`: seconds from the prompt to the grant's push (0.1 s); `granted`: the Silver; otherwise 1
  *
@@ -19,14 +21,30 @@ import { SILVER_SHOP } from "./config";
 import { SILVER_PACK_IDS, isSilverPackId, type SilverPackId, type SilverPurchaseGrant } from "./shop";
 import { WALLET_ANALYTICS_EVENT } from "./analytics";
 
-/** Where Get Silver was opened from (docs/SILVER_SHOP.md OC3). */
-export type SilverShopFrom = "armory" | "mainMenu";
+/** Where the Get Silver panel was opened from (docs/SILVER_SHOP.md OC3): the two Silver balances' `+`. */
+export type SilverShopPanelFrom = "armory" | "mainMenu";
+
+/**
+ * Where a top-up started (docs/SILVER_TOPUP.md "Telemetry"): an Armory item's detail (any of its three tabs) or the
+ * character screen's locked Archer card.
+ */
+export type SilverTopUpFrom = "armoryItem" | "characterCard";
+
+/** Where a Silver purchase started: the panel's balance, or a top-up button. */
+export type SilverShopFrom = SilverShopPanelFrom | SilverTopUpFrom;
+
+/** The panel's entry points, in order (the menus' two balances; SILVER_SHOP_ENTRY_POINTS in shared/view/menu). */
+export const SILVER_SHOP_PANEL_FROMS: ReadonlyArray<SilverShopPanelFrom> = ["armory", "mainMenu"];
+
+/** The top-up buttons' sources, in order. */
+export const SILVER_TOPUP_FROMS: ReadonlyArray<SilverTopUpFrom> = ["armoryItem", "characterCard"];
 
 /**
  * Every `from` value a client report may carry: the list the server checks a report's source against
- * (`readSilverShopReport`), the shop panel's entry points in the menus, and the `SilverShop` event's field02 values.
+ * (`readSilverShopReport`) and the `SilverShop` event's field02 values. The panel's entry points first, then the
+ * top-up buttons'.
  */
-export const SILVER_SHOP_FROMS: ReadonlyArray<SilverShopFrom> = ["armory", "mainMenu"];
+export const SILVER_SHOP_FROMS: ReadonlyArray<SilverShopFrom> = [...SILVER_SHOP_PANEL_FROMS, ...SILVER_TOPUP_FROMS];
 
 /** The steps the client reports. */
 export type SilverShopClientStep = "opened" | "prompted" | "bought" | "cancelled" | "settled" | "pricesFailed";

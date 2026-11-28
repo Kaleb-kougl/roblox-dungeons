@@ -20,10 +20,10 @@
 import type { StringVars } from "shared/theme";
 import { SILVER_SHOP_KEYS } from "shared/theme";
 import {
-	SILVER_SHOP_FROMS,
+	SILVER_SHOP_PANEL_FROMS,
 	type SilverPack,
 	type SilverPackId,
-	type SilverShopFrom,
+	type SilverShopPanelFrom,
 	type WalletPurchaseNotice,
 	type WalletStatus,
 } from "shared/wallet";
@@ -61,7 +61,7 @@ export const SILVER_SHOP_VIEW = {
 } as const;
 
 /** Where the panel can open from (owner OC3): exactly the two Silver balances. */
-export const SILVER_SHOP_ENTRY_POINTS: ReadonlyArray<SilverShopFrom> = SILVER_SHOP_FROMS;
+export const SILVER_SHOP_ENTRY_POINTS: ReadonlyArray<SilverShopPanelFrom> = SILVER_SHOP_PANEL_FROMS;
 
 /** The `+` beside a Silver balance is shown: a loaded wallet whose server says the shop is on. */
 export function silverShopEntryShown(status: Readonly<WalletStatus> | undefined): boolean {
@@ -121,7 +121,7 @@ export interface SilverShopAdded {
 export interface SilverShopFlow {
 	readonly open: boolean;
 	/** The balance that opened it (focus memory and telemetry). */
-	readonly from: SilverShopFrom | undefined;
+	readonly from: SilverShopPanelFrom | undefined;
 	readonly pending: SilverShopPending | undefined;
 	readonly added: SilverShopAdded | undefined;
 }
@@ -133,7 +133,7 @@ export interface SilverShopFlow {
 export const SILVER_SHOP_IDLE: SilverShopFlow = { open: false, from: undefined, pending: undefined, added: undefined };
 
 /** The flow with the panel opened from the balance `from`. A pending purchase and a grant being shown are kept. */
-export function shopOpen(f: SilverShopFlow, from: SilverShopFrom): SilverShopFlow {
+export function shopOpen(f: SilverShopFlow, from: SilverShopPanelFrom): SilverShopFlow {
 	return { ...f, open: true, from };
 }
 

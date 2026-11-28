@@ -20,11 +20,16 @@ import { TUTORIAL_DEVICES, TUTORIAL_STEPS } from "shared/tutorial";
 import {
 	ARMORY_CATALOG,
 	SILVER_PACK_IDS,
+	SILVER_SHOP_CLIENT_STEPS,
+	SILVER_SHOP_FROMS,
+	SILVER_SHOP_STEPS,
 	WALLET_ANALYTICS_EVENT,
 	armoryPurchaseEvent,
 	itemPrice,
 	itemPurchaseEvent,
 	packPurchaseEvent,
+	silverShopReportEvent,
+	type SilverShopReport,
 } from "shared/wallet";
 import {
 	ANALYTICS_CATALOG,
@@ -292,6 +297,26 @@ describe("run-over recap events stay inside the catalog", () => {
 		for (const item of ARMORY_CATALOG) expectInCatalog([itemPurchaseEvent(item.id)!]);
 		for (const packId of SILVER_PACK_IDS)
 			expectInCatalog([packPurchaseEvent({ purchaseId: "p", packId, productId: 1, silver: 1, balance: 1 })]);
+	});
+});
+
+describe("Silver shop events stay inside the catalog", () => {
+	it("SilverShop: every client step from every source, the top-up buttons' included (docs/SILVER_TOPUP.md TU6)", () => {
+		for (const from of SILVER_SHOP_FROMS) {
+			for (const step of SILVER_SHOP_CLIENT_STEPS) {
+				for (const pack of SILVER_PACK_IDS) {
+					const r: SilverShopReport = { step, from, pack };
+					if (step === "settled") r.seconds = 1;
+					expectInCatalog([silverShopReportEvent(r)]);
+				}
+			}
+		}
+		// steps x (sources + absent) x (packs + absent): 7 x 5 x 5 with the two top-up sources (7 x 3 x 5 before them)
+		const e = analyticsCatalogEntry("custom", WALLET_ANALYTICS_EVENT.silverShop)!;
+		expect(analyticsEntryCombinations(e)).toBe(
+			SILVER_SHOP_STEPS.size() * (SILVER_SHOP_FROMS.size() + 1) * (SILVER_PACK_IDS.size() + 1),
+		);
+		expect(analyticsEntryCombinations(e)).toBe(175);
 	});
 });
 

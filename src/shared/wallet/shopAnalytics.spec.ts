@@ -3,11 +3,15 @@
 import { describe, expect, it } from "@rbxts/jest-globals";
 import {
 	SILVER_SHOP,
+	SILVER_SHOP_FROMS,
+	SILVER_SHOP_PANEL_FROMS,
+	SILVER_TOPUP_FROMS,
 	WALLET_ANALYTICS_EVENT,
 	economySkus,
 	readSilverShopReport,
 	silverPackEconomyEvent,
 	silverPackSku,
+	silverShopFieldValues,
 	silverShopGrantedEvent,
 	silverShopReportEvent,
 	type SilverPurchaseGrant,
@@ -77,6 +81,30 @@ describe("Silver shop telemetry (SH7)", () => {
 		]) {
 			expect(readSilverShopReport(bad)).toBe(undefined);
 		}
+	});
+
+	it("the top-up buttons' sources (docs/SILVER_TOPUP.md TU6): accepted on every pack step, unknown ones refused", () => {
+		expect([...SILVER_SHOP_FROMS]).toEqual(["armory", "mainMenu", "armoryItem", "characterCard"]);
+		expect([...SILVER_SHOP_FROMS]).toEqual([...SILVER_SHOP_PANEL_FROMS, ...SILVER_TOPUP_FROMS]);
+		for (const from of SILVER_TOPUP_FROMS) {
+			for (const step of ["prompted", "bought", "cancelled"] as const)
+				expect(readSilverShopReport({ step, from, pack: "purse" })).toEqual({ step, from, pack: "purse" });
+			expect(readSilverShopReport({ step: "settled", from, pack: "hoard", seconds: 3 })).toEqual({
+				step: "settled",
+				from,
+				pack: "hoard",
+				seconds: 3,
+			});
+			expect(silverShopReportEvent({ step: "prompted", from, pack: "pouch" }).fields).toEqual({
+				field01: "prompted",
+				field02: from,
+				field03: "pouch",
+			});
+		}
+		for (const bad of ["armoryCard", "characterScreen", "lobby", "runOver", "outro", "", 3]) {
+			expect(readSilverShopReport({ step: "prompted", from: bad, pack: "pouch" })).toBe(undefined);
+		}
+		expect([...silverShopFieldValues().froms]).toEqual([...SILVER_SHOP_FROMS]);
 	});
 
 	it("a report's event: field01 the step, field02 the source, field03 the pack; value seconds or 1", () => {
