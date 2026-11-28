@@ -20,7 +20,9 @@ Three rules shape everything:
 - **Selling Silver never lowers what play pays** (SHD3). No earn-rate cut, no ladder rise, no slow lane for players who
   do not pay.
 - **Calm selling** for a young audience (SHD5). Two entry points, both a Silver balance; nothing in the run, at run
-  over, on lock cards or at a death; no timers, fake sales or "best value" banners.
+  over, on lock cards or at a death; no timers, fake sales or "best value" banners. Amended since by docs/CONTINUE.md
+  CND8 (the continue offer at a solo death) and docs/SILVER_TOPUP.md TUD5 (a pressed top-up button on a poor Armory
+  item and the locked Archer card); Get Silver itself still opens from the two balances only.
 
 ## Owner calls
 
@@ -94,7 +96,10 @@ Three rules shape everything:
   panel is closed). Cancelled: nothing. Prices not loaded: `Unavailable`.
 - Wallet unknown or shop off in this universe: no `+`. A receipt still lands (SHD4).
 - Never: in a run, at run over, in the draft, on a death, on the Archer's locked card, on the character screen, in a
-  lobby, in the tutorial. No badge, toast or reminder points at the shop.
+  lobby, in the tutorial. No badge, toast or reminder points at the shop. (Amended by docs/SILVER_TOPUP.md TUD5,
+  2026-11-27: a `Get N Silver` top-up button on the Armory's poor items and on the character screen's locked Archer
+  card, on every opening but the tutorial outro, so a lobby's Ready and Again at run over too; and by docs/CONTINUE.md
+  CND8: the continue offer at a solo death. Neither opens this panel.)
 
 ## As built (2026-11-14)
 
@@ -121,7 +126,8 @@ conflicts.
 - **Status**: `WalletStatus.purchase` (`walletPurchaseNotice`), `shopAvailable`, `fakePrices` (`SilverFakePrice`).
 - **Telemetry**: `EconomyTransactionType` `IAP`, `silverPackSku` (`silverPack.<id>`, in `economySkus`),
   `silverPackEconomyEvent`; custom event `SilverShop` (39 of 100 names; 3,586 of 8,000 field combinations) with client
-  steps opened / prompted / bought / cancelled / settled / pricesFailed (`from` armory / mainMenu) and the server's
+  steps opened / prompted / bought / cancelled / settled / pricesFailed (`from` armory / mainMenu; docs/SILVER_TOPUP.md
+  adds `armoryItem` / `characterCard`) and the server's
   `granted`; `readSilverShopReport`. The economy event carries no Robux field (the economy spec has no custom fields;
   Roblox's monetization dashboard records the Robux).
 - **Remotes** (`shared/network.ts`): client -> server `silverShopReport(report)` and `silverShopFakeBuy(packId)`
@@ -170,7 +176,9 @@ conflicts.
   px (the fit estimate counts it); the phone line and the Armory header keep their height.
 - **Entry-point guard**: `scripts/check-silver-shop-entry.test.js` (in `test:checks`) fails if anything but
   `SilverBalance` opens the panel, any screen but the main menu and the Armory draws the `+`, or anything but
-  `MenuLayer` mounts the panel. The panel is in every phone / portrait fit check.
+  `MenuLayer` mounts the panel. The panel is in every phone / portrait fit check. (docs/SILVER_TOPUP.md adds the
+  top-up's rules beside these: only `ArmoryScreen.tsx`, `ArmoryCosmetics.tsx` and `CharacterScreen.tsx` call
+  `actions.silverTopUp(`, only `HudController` calls `silverShop.topUp(`; the panel's rules stay as they are.)
 
 ### Robux icon (SH10)
 
@@ -247,7 +255,8 @@ sim / dungeon (unchanged).
 5. Buy, then leave before the push: rejoin, the Silver is there once.
 6. Pad only: reach the main menu's `+`, A on a card, Roblox's prompt takes the pad, B returns to the `+`. Touch upright
    and landscape on the smallest phone. A long translated pack name in Roblox's prompt.
-7. A run, a death, the Archer's locked card, the character screen, the draft: no shop anywhere.
+7. A run, a death, the Archer's locked card, the character screen, the draft: no shop anywhere. (The Get Silver panel
+   and its `+`; the Archer card's top-up button is docs/SILVER_TOPUP.md's, checked in its own Studio check.)
 8. Published place, a real Pouch: the audit entry, the Monetization dashboard's sale, the IAP Source apart from Gameplay.
 9. Look first at: the codec rollout, a receipt racing a run grant on the same player, the pad over Roblox's prompt, the
    main menu's balance row on the smallest phone.
@@ -264,6 +273,12 @@ sim / dungeon (unchanged).
 - **SHD5 is amended by docs/CONTINUE.md CND8** (2026-11-22): the continue offer at a solo death is a Robux sale
   inside a run, the only one; Get Silver itself still opens from the two balances only. The receipt handler below
   now routes the continue's product too (shared/wallet `receiptRoute`, CND11).
+- **SHD5 is amended by docs/SILVER_TOPUP.md TUD5** (2026-11-27): a `Get N Silver` top-up button on the Armory's poor
+  items (all three tabs) and on the character screen's locked Archer card, the latter on every opening but the
+  tutorial outro (so a lobby's Ready and Again at run over too). It opens Roblox's prompt for the smallest shown pack
+  that covers the shortfall (else the Hoard, with `Still N to go`), the Robux price on the button; a plain press,
+  Roblox's prompt the only confirm. It never buys the item: the Silver lands and the item's own hold is ready (TUD3).
+  A shortfall prompt only when pressed, never a pop-up; Get Silver itself still opens from the two balances only.
 - **SHD5. Calm selling:** two entry points, a quiet `+` beside the Armory's and the main menu's balance (owner,
   2026-11-14); equal cards; no timers, sales, ribbons, badges, animation or shortfall prompts; Roblox's prompt is the
   only confirm.

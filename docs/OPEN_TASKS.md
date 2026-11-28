@@ -238,8 +238,8 @@ task in its own doc, then run the script again (docs/CODEBASE_SCALE.md DX11).
 
 ### SILVER_SHOP.md
 
-- [ ] SH0. [owner] Confirm in Studio. `Enum.ReceiptType.DeveloperProduct`, `Enum.ReceiptDecision` / `Enum.ProductPurchaseDecision` as used; that BindReceip… (`docs/SILVER_SHOP.md` line 216)
-- [ ] SH9. [owner] Products and checks. Products created 2026-11-14 (Managed Pricing on): Small 3731496240 / Medium 3731496417 / Large 3731496583 / Extra L… (`docs/SILVER_SHOP.md` line 231)
+- [ ] SH0. [owner] Confirm in Studio. `Enum.ReceiptType.DeveloperProduct`, `Enum.ReceiptDecision` / `Enum.ProductPurchaseDecision` as used; that BindReceip… (`docs/SILVER_SHOP.md` line 224)
+- [ ] SH9. [owner] Products and checks. Products created 2026-11-14 (Managed Pricing on): Small 3731496240 / Medium 3731496417 / Large 3731496583 / Extra L… (`docs/SILVER_SHOP.md` line 239)
 
 ### SILVER_TOPUP.md
 
@@ -503,7 +503,7 @@ task in its own doc, then run the script again (docs/CODEBASE_SCALE.md DX11).
 
 - [ ] WS3. Stepped-wall smoothing (Design 4). Notches are computed per dungeon. Specs: (`docs/WALL_SLIDE.md` line 286)
 
-## Marked pending in the decision log (68 entries)
+## Marked pending in the decision log (69 entries)
 
 Sentences of `docs/DECISIONS.md` that say something is pending. When one is done, edit its entry there.
 
@@ -654,3 +654,5 @@ Sentences of `docs/DECISIONS.md` that say something is pending. When one is done
   - Studio check pending.
 - **Sword spacing (port retune, 2026-11-19, docs/SWORD_SPACING.md)**
   - Studio check and playtest (SP7) pending.
+- **Silver top-up (2026-11-27, docs/SILVER_TOPUP.md)**
+  - Studio check (TU8) and one real top-up on the published place pending.

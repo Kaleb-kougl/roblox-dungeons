@@ -1735,3 +1735,24 @@ Superseded in older entries (kept as written):
   setting `continueOffer`, 14 strings `continue.*`, `KV_FakeContinue`, `KV_ContinueDebug`, remotes `continueRun` /
   `continueResult` / `continueReport` / `continueFakeBuy`. Open: the product's icon and one real purchase
   (CN11), the Studio pass of the whole client half (CN12): none of it has run in Studio.
+
+- **Silver top-up (2026-11-27, docs/SILVER_TOPUP.md).** Client, theme strings and telemetry only (no sim, dungeon,
+  lockstep, hash group, replay, fixture, score or leaderboard change; `DAILY.ruleset` unchanged; no server, wallet doc,
+  receipt, product, price, ladder or catalogue change). A poor item in the Armory (all three tabs) and the character
+  screen's locked Archer card get a `Get N Silver` button that opens Roblox's prompt for the smallest shown Silver pack
+  covering the shortfall, compared by Silver, else the Hoard with `Still N to go` (`topUpPack`, shared/wallet
+  `shop.ts`; TUD1); the pack is bought through the ordinary receipt path (SHD2 / SHD4). Owner calls (OC1-OC6): a
+  purchase never buys the item, it arms it (the Silver lands, `Silver added: hold to buy`, the item's own hold and tier
+  6+ confirm, TUD3); the Armory's three tabs and the Archer card, the latter on every character screen opening but the
+  tutorial outro (Play solo, the Daily, a lobby's Ready, Again at run over, dev; `characterTopUpShown`, TUD5); the
+  Hoard when no pack covers it; the Robux price on the button (TUD2); `...` / `Unavailable` while the covering pack's
+  price loads or failed, never a bigger pack; a plain press, Roblox's prompt the only confirm (TUD4). **Amends
+  docs/SILVER_SHOP.md SHD5** (no shortfall prompts, no sale on lock cards, the character screen, lobbies or run over)
+  for this button; Get Silver itself still opens from the two balances only. Shared: `ArmoryDetail.topUp`
+  (`armoryDetail`'s `shopOn`), `characterLockState`'s `topUp`, the flow's `shopTopUp` / `SilverShopPending.target` /
+  `topUpButton` (shared/view/menu `silverShop.ts`). Client: `SilverShopController.topUp` / `ensurePrices`
+  (one price read a session, shared with the panel), menu action `silverTopUp`; the entry guard
+  (`scripts/check-silver-shop-entry.test.js`) gains the top-up's callers. Theme: 5 strings `silver.shop.topUp*` (in
+  `SILVER_SHOP_STRING_KEYS`), no new sound or ui id. Telemetry: the `SilverShop` funnel's `from` gains `armoryItem` /
+  `characterCard` (`SILVER_SHOP_FROMS`, so `readSilverShopReport` takes them with no server change). Kill switch
+  `SILVER_TOPUP.enabled` (TUD6). Studio check (TU8) and one real top-up on the published place pending.
