@@ -27,12 +27,20 @@ import {
 	BuyHold,
 	characterLockState,
 	characterPickAllowed,
+	characterTopUpHeight,
+	characterTopUpRoom,
+	characterTopUpShown,
 	offeredCharacters,
+	topUpButton,
+	topUpReadyShown,
 	upgradesLine,
 	type CharacterLockState,
+	type SilverTopUpButton,
+	type SilverTopUpTarget,
 } from "shared/view/menu";
 import { useMenuActions } from "./actions";
 import { CharacterPreview } from "./CharacterPreview";
+import { topUpLines, topUpReadyLine, useSelectionHandoff, useSilverTopUp } from "./SilverTopUp";
 
 const HIDDEN = 1;
 const V = CHARACTER_VIEW;
@@ -65,10 +73,27 @@ function CardButton(props: {
 	/** docs/COSMETICS.md CS6: the character's equipped dye (drawn once its sheet has downloaded). */
 	dyeItem: string | undefined;
 	onBuy: (itemId: string) => void;
+	/**
+	 * docs/SILVER_TOPUP.md: the screen keeps the top-up's room under the lock row in every card (`room`), where this
+	 * card draws its top-up button (`topUp`) or `Silver added: hold to buy` (`ready`).
+	 */
+	room: boolean;
+	topUp: SilverTopUpButton | undefined;
+	ready: boolean;
+	onTopUp: () => void;
 }) {
 	const l = props.layout;
 	const inner = l.cardW - 2 * V.cardPad;
 	const c = props.card;
+	// docs/SILVER_TOPUP.md: when the Silver lands the top-up goes and the `Unlock` hold comes (another Instance): the
+	// pad's selection moves with it.
+	const unlockRef = useRef<TextButton>();
+	const topUpRef = useRef<TextButton>();
+	const lockSlot =
+		props.topUp !== undefined ? "topUp" : props.lock.kind === "locked" && props.lock.canBuy ? "unlock" : "none";
+	useSelectionHandoff(lockSlot, [unlockRef, topUpRef], () =>
+		lockSlot === "topUp" ? topUpRef.current : lockSlot === "unlock" ? unlockRef.current : undefined,
+	);
 	const dim = props.focused ? 0 : V.dimText;
 	return (
 		<textbutton
@@ -134,10 +159,28 @@ function CardButton(props: {
 					text={str(key)}
 				/>
 			))}
-			<LockRow key="Lock" order={3 + c.lineKeys.size()} width={inner} lock={props.lock} onBuy={props.onBuy} />
+			<LockRow
+				key="Lock"
+				order={3 + c.lineKeys.size()}
+				width={inner}
+				lock={props.lock}
+				onBuy={props.onBuy}
+				unlockRef={unlockRef}
+			/>
+			{props.room ? (
+				<TopUpRoom
+					key="TopUp"
+					order={4 + c.lineKeys.size()}
+					width={inner}
+					buttonRef={topUpRef}
+					topUp={props.topUp}
+					ready={props.ready}
+					onTopUp={props.onTopUp}
+				/>
+			) : undefined}
 			<Text
 				key="Upgrades"
-				order={4 + c.lineKeys.size()}
+				order={5 + c.lineKeys.size()}
 				width={inner}
 				size={HUD_VIEW.smallText}
 				color={SILVER_ROLE}
@@ -162,9 +205,16 @@ function CardButton(props: {
  * locked one the `Unlock 300` hold button when the balance covers it (0.4 s, mouse / touch / the pad's A: BuyHold,
  * then the wallet's push answers with sfx.shop.buy), else `Unlock 300` and `Need 140 more`.
  */
-function LockRow(props: { order: number; width: number; lock: CharacterLockState; onBuy: (itemId: string) => void }) {
+function LockRow(props: {
+	order: number;
+	width: number;
+	lock: CharacterLockState;
+	onBuy: (itemId: string) => void;
+	/** The `Unlock` hold button (the card's selection handoff reads it). */
+	unlockRef: React.MutableRefObject<TextButton | undefined>;
+}) {
 	const lock = props.lock;
-	const ref = useRef<TextButton>();
+	const ref = props.unlockRef;
 	const hold = useRef(new BuyHold());
 	const [fill, setFill] = useBinding(0);
 	const itemId = lock.kind === "locked" && lock.canBuy ? lock.itemId : undefined;
@@ -261,6 +311,53 @@ function LockRow(props: { order: number; width: number; lock: CharacterLockState
 }
 
 /**
+ * docs/SILVER_TOPUP.md: the top-up's room under a card's lock row (characterTopUpHeight, the same in every card so they
+ * stay one size): the locked card's `Get N Silver` button (a plain press: Roblox's prompt; never the unlock) and its
+ * line, or `Silver added: hold to buy` once the Silver landed (the lock row's `Unlock 300` hold buys it), or nothing.
+ */
+function TopUpRoom(props: {
+	order: number;
+	width: number;
+	buttonRef: React.MutableRefObject<TextButton | undefined>;
+	topUp: SilverTopUpButton | undefined;
+	ready: boolean;
+	onTopUp: () => void;
+}) {
+	let body: React.Element[] = [];
+	if (props.topUp !== undefined) {
+		body = topUpLines({
+			view: props.topUp,
+			order: 1,
+			buttonRef: props.buttonRef,
+			size: new Vector2(props.width, V.topUpButton),
+			textSize: HUD_VIEW.smallText,
+			noteWidth: props.width,
+			noteAlign: Enum.TextXAlignment.Center,
+			noteFit: true,
+			onPress: props.onTopUp,
+		});
+	} else if (props.ready) {
+		body = [topUpReadyLine({ order: 1, width: props.width, align: Enum.TextXAlignment.Center, fit: true })];
+	}
+	return (
+		<frame
+			key="TopUpRoom"
+			LayoutOrder={props.order}
+			Size={UDim2.fromOffset(props.width, characterTopUpHeight())}
+			BackgroundTransparency={HIDDEN}
+		>
+			<uilistlayout
+				FillDirection={Enum.FillDirection.Vertical}
+				HorizontalAlignment={Enum.HorizontalAlignment.Center}
+				SortOrder={Enum.SortOrder.LayoutOrder}
+				Padding={new UDim(0, HUD_VIEW.gap)}
+			/>
+			{body}
+		</frame>
+	);
+}
+
+/**
  * The character screen (docs/ARCHER.md AR7 / AR8, "The character screen"; shared/view/menu character.ts): opened before
  * every run started from the menu (MenuController: Play solo, the Daily card, the tutorial outro's Start my first run,
  * the dev panel's Go), by a lobby member's Ready and by the run-over panel's Character. The title, two cards side by
@@ -269,6 +366,11 @@ function LockRow(props: { order: number; width: number; lock: CharacterLockState
  * Keyboard: arrows / A-D move the focus and Enter / Space confirm (MenuController); mouse / touch: tap a card, then
  * Start; pad: a `screen` focus scope starting on the focused card, the D-pad moves between the cards (each one it lands
  * on is focused), A on a card confirms it, B goes back. Fitted on touch and a console (MenuFit). No timer.
+ *
+ * The Silver top-up (docs/SILVER_TOPUP.md): on every opening but the tutorial outro's (characterTopUpShown), with the
+ * shop on here, the locked Archer card short of its price shows `Get N Silver` and the pack's Robux price under
+ * `Need N more` (actions.silverTopUp: Roblox's prompt). Once the Silver lands the card's `Unlock 300` hold is ready,
+ * with `Silver added: hold to buy`. The cards keep the top-up's room for the rest of the visit once it showed.
  */
 export function CharacterScreen() {
 	const actions = useMenuActions();
@@ -289,8 +391,40 @@ export function CharacterScreen() {
 	const defaultRef = useRef<TextButton>();
 	// The pad starts on the card focused when the screen opened (the last pick).
 	const [opened] = useState(() => screen?.focus);
-	if (screen === undefined) return undefined;
+	// docs/SILVER_TOPUP.md: the locks with the top-up (never from the tutorial outro), and its room in the cards, kept
+	// for the rest of the visit once it showed (the cards never shrink under the player's finger).
+	const top = useSilverTopUp();
+	const shopOn = screen !== undefined && top.shopOn && characterTopUpShown(screen.origin);
 	const offered = offeredCharacters(wallet);
+	const now = os.clock();
+	const locks = new Map<string, CharacterLockState>();
+	for (const id of offered) locks.set(id, characterLockState(id, wallet, shopOn, top.packs));
+	const readyOf = (lock: CharacterLockState) =>
+		lock.kind === "locked" && topUpReadyShown(top.shop.flow, lock.itemId, 1, lock.canBuy, now);
+	const lockList: CharacterLockState[] = [];
+	for (const [, lock] of locks) lockList.push(lock);
+	const wantsRoom = characterTopUpRoom(lockList, lockList.some(readyOf));
+	const [roomKept, setRoomKept] = useState(false);
+	useEffect(() => {
+		if (wantsRoom) setRoomKept(true);
+	}, [wantsRoom]);
+	const room = wantsRoom || roomKept;
+	// docs/SILVER_TOPUP.md: the locked cards are the top-up targets on screen when this opening may show a top-up.
+	const shownTargets: SilverTopUpTarget[] = [];
+	if (screen !== undefined && characterTopUpShown(screen.origin))
+		for (const lock of lockList)
+			if (lock.kind === "locked") shownTargets.push({ itemId: lock.itemId, level: 1, from: "characterCard" });
+	const shownKey = shownTargets.map((t) => t.itemId).join(",");
+	useEffect(() => {
+		actions.topUpShown("characterCard", shownTargets);
+	}, [shownKey]);
+	useEffect(() => () => actions.topUpShown("characterCard", []), []);
+	const buying = walletState.buying !== undefined;
+	const topUpOf = (lock: CharacterLockState | undefined) =>
+		lock !== undefined && lock.kind === "locked" && lock.topUp !== undefined
+			? topUpButton(lock.topUp, top.shop.prices, top.shop.flow, now, top.robuxIcon, buying)
+			: undefined;
+	if (screen === undefined) return undefined;
 	const cards = characterCards().filter((c) => offered.includes(c.id));
 	const upgrades = upgradesLine(wallet, str, UPGRADES_SEPARATOR);
 	const focusLocked = !characterPickAllowed(screen.focus, wallet);
@@ -310,7 +444,7 @@ export function CharacterScreen() {
 		>
 			<MenuFit
 				render={(fit) => {
-					const l = characterLayout(characterArrangement(fit.compact, fit.narrow));
+					const l = characterLayout(characterArrangement(fit.compact, fit.narrow), room);
 					const column = l.arrangement === "column";
 					return (
 						<Panel
@@ -372,12 +506,23 @@ export function CharacterScreen() {
 											actions.focusCharacter(c.id);
 										}}
 										onConfirm={() => actions.confirmCharacter(c.id)}
-										lock={characterLockState(c.id, wallet)}
+										lock={locks.get(c.id) ?? characterLockState(c.id, wallet)}
 										upgrades={upgrades}
 										lit={litId !== undefined && litId === characterUnlockId(c.id)}
 										dyeItem={dyeForVisual(cosmeticLookOf(equipped, c.id), c.visualId)}
 										onBuy={(itemId) => {
 											if (actions.armoryBuy(itemId)) actions.playUi(SFX.uiConfirm);
+										}}
+										room={room}
+										topUp={topUpOf(locks.get(c.id))}
+										ready={readyOf(locks.get(c.id) ?? { kind: "open" })}
+										onTopUp={() => {
+											const lock = locks.get(c.id);
+											const offer = lock?.kind === "locked" ? lock.topUp : undefined;
+											const view = topUpOf(lock);
+											if (offer === undefined || view === undefined || !view.pressable) return;
+											actions.playUi(SFX.uiConfirm);
+											actions.silverTopUp(offer);
 										}}
 									/>
 								))}

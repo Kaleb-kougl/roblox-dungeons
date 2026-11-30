@@ -39,7 +39,9 @@ import {
 	MENU_VIEW,
 	ARMORY_SCREEN,
 	SILVER_SHOP_VIEW,
+	armoryBuyRows,
 	armoryContentHeight,
+	armoryTopUpWidth,
 	fitMenu,
 	lobbyRoomParts,
 	menuArea,
@@ -750,6 +752,64 @@ describe("menu fit on desktop: no change (docs/UI_ART.md Phones)", () => {
 			// A scored run's end is a hair over 720 p's room with the margins: 1-2 % smaller on a 720 p touch screen.
 			expect(fitOn(s, all.get("runOver")!, u, true).factor).toBeGreaterThan(0.98);
 		}
+	});
+});
+
+/** A detail block's height: its rows with the detail's list gap between them. */
+function block(rows: ReadonlyArray<number>): number {
+	let h = 0;
+	for (const r of rows) h += r;
+	return h + HUD_VIEW.gap * (rows.size() - 1);
+}
+
+/** The Armory's detail pane widths: desktop, compact (a landscape phone), narrow (upright; the list's width). */
+const ARMORY_DETAIL_WIDTHS = [
+	ARMORY_SCREEN.width - 2 * ARMORY_SCREEN.pad - ARMORY_SCREEN.listWidth - ARMORY_SCREEN.detailGap,
+	ARMORY_SCREEN.compactWidth - 2 * ARMORY_SCREEN.pad - ARMORY_SCREEN.compactListWidth - ARMORY_SCREEN.detailGap,
+	ARMORY_SCREEN.narrowWidth - 2 * ARMORY_SCREEN.pad,
+];
+
+describe("the Silver top-up in the Armory's detail (docs/SILVER_TOPUP.md TU5)", () => {
+	it("the top-up button keeps its full width in every detail pane, wider than the hold's", () => {
+		for (const w of ARMORY_DETAIL_WIDTHS) {
+			expect([w, armoryTopUpWidth(w)]).toEqual([w, ARMORY_SCREEN.topUpButton.x]);
+		}
+		expect(ARMORY_SCREEN.topUpButton.x).toBeGreaterThan(ARMORY_SCREEN.buyButton.x);
+		// A pane narrower than the button: the button fills it.
+		expect(armoryTopUpWidth(200)).toBe(200 - 2 * HUD_VIEW.pad);
+	});
+
+	it("the buy block: the price, the button and the line under a top-up or a ready hold", () => {
+		const price = LINE(HUD_VIEW.textSize);
+		const note = LINE(HUD_VIEW.smallText);
+		expect(armoryBuyRows("none")).toEqual([price]);
+		expect(armoryBuyRows("hold")).toEqual([price, ARMORY_SCREEN.buyButton.y]);
+		expect(armoryBuyRows("holdConfirm", true)).toEqual([price, ARMORY_SCREEN.buyButton.y, note]);
+		expect(armoryBuyRows("topUp")).toEqual([price, ARMORY_SCREEN.topUpButton.y, note]);
+		expect(armoryBuyRows("topUp", true)).toEqual(armoryBuyRows("topUp"));
+	});
+
+	it("scrolled to its end, the detail shows the price, the top-up and its line together: the block fits the pane's visible height on every phone", () => {
+		// The detail is a fixed-height scrolling pane (as tall as the list beside it; upright: ARMORY_SCREEN.sheetHeight),
+		// so the top-up never changes the panel's size or its fit: what has to hold is that the buy block (the price, the
+		// top-up button, its line) fits the pane's visible height inside its padding, so it is never cut when the pane
+		// is scrolled to its end. The lines above it (title, description, effects) scroll away.
+		const topUp = block(armoryBuyRows("topUp"));
+		const inside = (h: number) => h - 2 * HUD_VIEW.pad;
+		// Desktop: the pane is as tall as the full list.
+		expect(topUp).toBeLessThanOrEqual(inside(ARMORY_SCREEN.listHeight));
+		// Landscape phones (the owner's 693 x 320 the smallest) at the touch scale and the HUD scale steps: the list
+		// shrinks first (the flexible part) and the pane beside it is as tall as the fitted list.
+		for (const s of PHONES) {
+			for (const percent of [70, 100, 125]) {
+				const u = touchScale(s, percent);
+				const fit = fitOn(s, estimates(u, true).get("armory")!, u, true);
+				expect([s.name, percent, fit.overflow, fit.flex !== undefined]).toEqual([s.name, percent, false, true]);
+				expect([s.name, percent, topUp <= inside(fit.flex!)]).toEqual([s.name, percent, true]);
+			}
+		}
+		// Upright (every portrait phone): the sheet under the list.
+		expect(topUp).toBeLessThanOrEqual(inside(ARMORY_SCREEN.sheetHeight));
 	});
 });
 

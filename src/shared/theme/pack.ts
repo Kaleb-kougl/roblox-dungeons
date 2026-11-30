@@ -61,7 +61,6 @@ import type {
 	SpriteSetAsset,
 	SpriteSheetImage,
 } from "./types";
-import { sortedKeys } from "./util";
 import { validateManifest } from "./validate";
 
 /** One frame of a sheet as Roblox wants it: ImageRectOffset / ImageRectSize, pixels, top-left origin. */
@@ -954,12 +953,6 @@ export interface LoadOptions {
 	/** Where warnings and validation problems go (default: Roblox `warn`). */
 	warn?: (message: string) => void;
 }
-
-/** IDs of the bundled packs, sorted. */
-export function listThemePacks(packs: Readonly<Record<string, unknown>> = THEME_PACKS): Array<string> {
-	return sortedKeys(packs);
-}
-
 /**
  * Validate and load a pack. Validation problems are reported once (and kept on pack.problems) but
  * don't stop the load: bad entries fall back one by one. An unknown pack id falls back to the

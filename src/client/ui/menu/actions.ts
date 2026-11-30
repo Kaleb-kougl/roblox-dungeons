@@ -1,7 +1,8 @@
 import React, { useContext } from "@rbxts/react";
 import type { CharacterId } from "shared/characters";
 import type { LobbyVisibility, LobbyWorld } from "shared/lobby";
-import type { SilverPackId, SilverShopFrom } from "shared/wallet";
+import type { SilverTopUpOffer, SilverTopUpTarget } from "shared/view/menu";
+import type { SilverPackId, SilverShopPanelFrom, SilverTopUpFrom } from "shared/wallet";
 
 /**
  * What the menu shell and the lobby screens can do (tasks L3 / L5). HudController builds it from MenuController and
@@ -62,10 +63,22 @@ export interface MenuActions {
 	 * The `+` beside a Silver balance (docs/SILVER_SHOP.md SH6): the Get Silver panel over that screen. Only the Armory's
 	 * header and the main menu call it (owner OC3; scripts/check-silver-shop-entry.test.js holds the callers to them).
 	 */
-	readonly openSilverShop: (from: SilverShopFrom) => void;
+	readonly openSilverShop: (from: SilverShopPanelFrom) => void;
 	readonly closeSilverShop: () => void;
 	/** A Get Silver card: Roblox's purchase prompt for the pack (SilverShopController.buy: one at a time). */
 	readonly buySilver: (packId: SilverPackId) => void;
+	/**
+	 * A top-up button (docs/SILVER_TOPUP.md: an Armory item's detail, the character screen's locked Archer card): Roblox's
+	 * purchase prompt for the offer's pack, a plain press (SilverShopController.topUp: one purchase at a time; the
+	 * item is never bought, its own hold is). Only those screens call it (scripts/check-silver-shop-entry.test.js).
+	 */
+	readonly silverTopUp: (offer: SilverTopUpOffer) => void;
+	/**
+	 * docs/SILVER_TOPUP.md: the top-up targets a screen shows now (the Armory's focused item at its next level, the
+	 * character screen's locked cards; empty when it closes). A press counts only for a shown target, and a grant for one
+	 * shows under its item instead of a toast.
+	 */
+	readonly topUpShown: (from: SilverTopUpFrom, targets: ReadonlyArray<SilverTopUpTarget>) => void;
 	/** Roblox's invite prompt without a lobby (docs/INVITES.md ID7). */
 	readonly inviteFriends: () => void;
 	/** One screen back (the Back buttons). */
@@ -130,6 +143,8 @@ const NOOP: MenuActions = {
 	openSilverShop: nothing,
 	closeSilverShop: nothing,
 	buySilver: nothing,
+	silverTopUp: nothing,
+	topUpShown: nothing,
 	inviteFriends: nothing,
 	back: nothing,
 	screenBack: nothing,

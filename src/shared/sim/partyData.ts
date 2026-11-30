@@ -38,6 +38,15 @@ export const PARTY_LEFT_BUTTON = 16384;
  */
 export const FORFEIT_BUTTON = PARTY_LEFT_BUTTON;
 
+/**
+ * Port input bit (solo runs, docs/CONTINUE.md CND3): "continue". A solo tick whose frame carries it while the player is
+ * dead and the run has a continue left brings the player back (continues/continues.ts continueSoloRun); otherwise it
+ * does nothing. Outside Button / ALL_BUTTONS / SIM_BUTTONS, like FORFEIT_BUTTON: only the binary recording codec and
+ * the solo step accept it, the lockstep relay refuses it from clients, and stepParty ignores it. The server's replay
+ * counts the continues a run used against the ones it handed out, so setting the bit unpaid rejects the run.
+ */
+export const CONTINUE_BUTTON = 131072;
+
 /** True for an integer party size in [1, MAX_PARTY_SIZE]. */
 export function isValidPartySize(n: unknown): n is number {
 	return typeIs(n, "number") && n >= SOLO_PARTY_SIZE && n <= MAX_PARTY_SIZE && n % 1 === 0;

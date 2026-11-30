@@ -439,16 +439,6 @@ export function requiredAnimationList(slot: SlotContract): Array<RequiredAnimati
 	}
 	return out;
 }
-
-/** Animation names a spritesheet in this slot must define: `run.left` for directional slots, else `run`. */
-export function requiredAnimations(slot: SlotContract): Record<string, number> {
-	const out: Record<string, number> = {};
-	for (const a of requiredAnimationList(slot)) {
-		out[a.name] = a.frames;
-	}
-	return out;
-}
-
 // ---------------------------------------------------------------------------------------------
 // Sprite contract v2: the `sprites` kind (SpriteSetAsset, docs/ART.md task S2)
 
@@ -468,21 +458,6 @@ export function requiredBaseAnimations(slot: SlotContract, id?: string): Array<s
 	}
 	return out;
 }
-
-/**
- * Named optional animations a `sprites` asset in this slot may define (`optionalAnimations`, in contract order): class
- * attack.1..3, enemy attack.2 / death.2 / move.back, boss attack.2 / attack.3 / attack.4 / intro / taunt; empty for the other slots. A copy. Never required
- * (requiredBaseAnimations is the required list); any other extra name stays allowed (the validator checks every
- * animation a set defines, required or not).
- */
-export function optionalBaseAnimations(slot: SlotContract): Array<string> {
-	const out = new Array<string>();
-	for (const anim of slot.optionalAnimations ?? []) {
-		out.push(anim);
-	}
-	return out;
-}
-
 /** Roblox stores uploaded images at most this many pixels on a side (sheets, cells and free-size tile images). */
 export const MAX_IMAGE_SIDE = 1024;
 /** Highest presentation frame rate an animation may ask for (spritesheet and sprites kinds). */

@@ -14,20 +14,9 @@ import {
 	sourceHash,
 	type LocaleTable,
 } from "shared/l10n";
-import {
-	LOCALE_TABLES,
-	PLACEHOLDER_MANIFEST,
-	ThemeCore,
-	ThemePack,
-	THEME_PACKS,
-	breaksAllCaps,
-	hasLowercase,
-	isAllCaps,
-	isLowercaseCodepoint,
-	loadThemePack,
-	validateLocaleTable,
-} from "shared/theme";
+import { LOCALE_TABLES, PLACEHOLDER_MANIFEST, ThemeCore, ThemePack, THEME_PACKS, loadThemePack } from "shared/theme";
 import { deepClone, sortedKeys, type Obj } from "./util";
+import { breaksAllCaps, hasLowercase, isAllCaps, isLowercaseCodepoint, validateLocaleTable } from "./testing";
 
 const quiet = (): void => {};
 const EN = PLACEHOLDER_MANIFEST.strings as unknown as Readonly<Record<string, string>>;

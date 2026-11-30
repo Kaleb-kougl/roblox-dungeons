@@ -25,11 +25,12 @@ import { THEME_PACKS } from "./packs";
 import { VALE_ASSET_IDS } from "./packs/vale/assetIds";
 import { VALE_BOOST_AURA_SHEET } from "./packs/vale/boostAuraLayout";
 import { VALE_BOOST_AURA_IDS } from "./packs/vale/boostAuras";
-import { VALE_FX_IDS, valeFxSourceOf } from "./packs/vale/fx";
+import { VALE_FX_IDS } from "./packs/vale/fx";
 import { PLACEHOLDER_MANIFEST } from "./packs/placeholder";
 import { COLOR_ROLES } from "./types";
 import { deepClone, sortedKeys, type Obj } from "./util";
 import { fxColorReport, isGameplayKey, validateManifest } from "./validate";
+import { valeFxSourceOf } from "./testing";
 
 const clone = (): Obj => deepClone(PLACEHOLDER_MANIFEST) as unknown as Obj;
 const assetsOf = (m: Obj) => m.assets as Obj;

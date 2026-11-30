@@ -80,6 +80,14 @@ export interface WorldBuildOptions {
 	 * the run-start reply (StartRunReply.upgrades / PartyRunStart.upgrades), so both build the identical config.
 	 */
 	readonly upgrades?: ReadonlyArray<UpgradeLevels>;
+	/**
+	 * docs/CONTINUE.md CN2 / CND4: the run is a RANKED session (the server validates it as it is played and can hand out
+	 * continues). The server passes true for every session it starts; the client passes true exactly when the server
+	 * answered its start with a run id (an unranked fallback run passes none), so both build the identical config.
+	 * Only `endless` reads it, and only its solo run gets continues (SimConfig.continues); the Daily, dev, the tutorial
+	 * and the M1 worlds ignore it.
+	 */
+	readonly continues?: boolean;
 }
 
 /**
@@ -156,9 +164,15 @@ function registerBuiltinWorlds(): void {
 	// Endless mode (always scored; the boss door has no meaning there). One line per new world.
 	// docs/ARCHER.md AR4: endless / daily / dev build every player's character (the Knight for a missing pick).
 	registerRunWorld(ENDLESS_WORLD_KIND, (seed, o) =>
-		buildEndlessRunConfig(seed, o.partySize, { characters: o.characters ?? [], upgrades: o.upgrades }),
+		buildEndlessRunConfig(seed, o.partySize, {
+			characters: o.characters ?? [],
+			upgrades: o.upgrades,
+			// docs/CONTINUE.md CND4: a ranked endless run (its solo form only; never the Daily, dev or a party).
+			continues: o.continues,
+		}),
 	);
-	// The Daily (docs/DAILY.md): the endless descent, identical setup for the same seed. The server picks its seed of
+	// The Daily (docs/DAILY.md): the endless descent, identical setup for the same seed (docs/CONTINUE.md CND4: it
+	// never passes `continues`, so a Daily run has none). The server picks its seed of
 	// the day (RunSessionDeps.dailySeed, a server-only secret); a server world (not SERVER_REFUSED_WORLDS).
 	// Its roster ignores the unlock floors (rosterUnlockFloors, docs/DAILY.md DSD17).
 	registerRunWorld(DAILY_WORLD_KIND, (seed, o) =>

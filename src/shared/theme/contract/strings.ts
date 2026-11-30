@@ -13,6 +13,7 @@ import { CODEX_STRING_KEYS } from "../codex";
 import { silverStringKeys } from "../silver";
 import { silverShopStringKeys } from "../silverShop";
 import { cosmeticStringKeys } from "../cosmetics";
+import { continueStringKeys } from "../continue";
 import {
 	BOOST_STRING_KEYS,
 	BOSS_IDS,
@@ -389,4 +390,7 @@ export const REQUIRED_STRING_KEYS: ReadonlyArray<string> = ((): string[] => [
 	// docs/COSMETICS.md CS3: cosmetics.ts COSMETIC_STRING_KEYS (built inside its own function): the Cosmetics tab's
 	// buttons and tag, the slot headers, every cosmetic item's name
 	...cosmeticStringKeys(),
+	// docs/CONTINUE.md CN8: continue.ts CONTINUE_STRING_KEYS (built inside its own function): the continue offer and its
+	// Options row
+	...continueStringKeys(),
 ])();

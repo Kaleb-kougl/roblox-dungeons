@@ -27,6 +27,11 @@
  * ordinary death path (summary died = true, segments / final as for any death). The bit is in the recording, so the
  * server's replay reproduces the death without trusting the client.
  *
+ * A continue (docs/CONTINUE.md CN3): requestContinue() on a run that ended in a death makes the next frame() step one
+ * tick whose input is CONTINUE_BUTTON alone; the sim brings the player back (shared/sim continueSoloRun), the death's
+ * latch is cleared and outcome() is "playing" again until the final death. The bit is in the recording, so the server's
+ * replay reproduces it; the server decides whether it was paid for.
+ *
  * Restart = a new LiveRun from the same setup (fresh state, fresh recording).
  *
  * @module
@@ -35,7 +40,10 @@ import {
 	ALL_EVENT_FIELDS,
 	Button,
 	EMPTY_INPUT,
+	CONTINUE_BUTTON,
 	FORFEIT_BUTTON,
+	continuesLeftOf,
+	continuesUsedOf,
 	FixedStepLoop,
 	Recorder,
 	SOLO_PLAYER,
@@ -251,6 +259,8 @@ export interface ReplayCheck {
 
 /** takeSegments() with nothing cut (every frame of most runs): no allocation. */
 const NO_SEGMENTS: ReadonlyArray<RunSegment> = table.freeze([]);
+/** The continue tick's input (docs/CONTINUE.md CN3): no movement, no aim, CONTINUE_BUTTON alone. */
+const CONTINUE_FRAME: Readonly<InputFrame> = table.freeze({ ...EMPTY_INPUT, buttons: CONTINUE_BUTTON });
 
 /** Fresh per-frame event totals (every field at its default). */
 export function newFrameEvents(): FrameEvents {
@@ -425,6 +435,10 @@ export class LiveRun implements RunView {
 	private forfeitPending = false;
 	/** Scratch for the forfeit tick's frame (the caller's input is never written). */
 	private readonly forfeitFrame: InputFrame = { ...EMPTY_INPUT };
+	/** requestContinue() was called: the next frame() steps the continue tick (docs/CONTINUE.md CN3). */
+	private continuePending = false;
+	/** A continue tick ran in the last frame() (the player came back): the client's revive presentation reads it. */
+	continuedThisFrame = false;
 
 	/** Throws whatever createSimState throws (e.g. an encounter naming an unregistered archetype). */
 	constructor(setup: LiveRunSetup) {
@@ -465,9 +479,15 @@ export class LiveRun implements RunView {
 		this.secrets.reset();
 		this.silver.reset();
 		this.ticksThisFrame = 0;
+		this.continuedThisFrame = false;
 		if (this.forfeitPending) {
 			this.forfeitPending = false;
 			this.stepForfeit(input);
+			return this.ticksThisFrame;
+		}
+		if (this.continuePending) {
+			this.continuePending = false;
+			this.stepContinue();
 			return this.ticksThisFrame;
 		}
 		if (this.paused || pauseEdge) {
@@ -525,6 +545,40 @@ export class LiveRun implements RunView {
 		this.observeTick();
 	}
 
+	/**
+	 * A continue (docs/CONTINUE.md CN3): the next frame() steps one tick whose input is CONTINUE_BUTTON alone, in which
+	 * the dead player comes back (shared/sim continueSoloRun) and outcome() is "playing" again. Returns false (and does
+	 * nothing) unless the run ended in a death and its sim still has a continue left. Whether the continue was paid
+	 * for is the caller's business: the server's replay rejects a run that used one it did not hand out.
+	 */
+	requestContinue(): boolean {
+		if (this.outcome() !== "dead" || this.state.player.dead === 0 || continuesLeftOf(this.state) === 0)
+			return false;
+		this.continuePending = true;
+		return true;
+	}
+
+	/** requestContinue() was accepted and the continue tick has not been stepped yet. */
+	isContinuePending(): boolean {
+		return this.continuePending;
+	}
+
+	/** Continues the run has used (0 on a run without them). */
+	continuesUsed(): number {
+		return continuesUsedOf(this.state);
+	}
+
+	/**
+	 * The continue tick: a neutral frame with CONTINUE_BUTTON, recorded and stepped like any tick (outside the loop's
+	 * timing). The loop restarts from an empty accumulator on the next frame, as after a pause.
+	 */
+	private stepContinue(): void {
+		this.recorder.record(CONTINUE_FRAME);
+		step(this.state, CONTINUE_FRAME, this.setup.config);
+		this.wasPaused = true;
+		this.observeTick();
+	}
+
 	private observeTick(): void {
 		const state = this.state;
 		const e = state.events;
@@ -557,6 +611,11 @@ export class LiveRun implements RunView {
 		this.secrets.collect(state);
 		this.silver.collect(state);
 		if (this.victoryTick === undefined && e.bossDefeated !== 0) this.victoryTick = state.tick;
+		// docs/CONTINUE.md CN3: a continue undoes the death's latch, so the run plays on to its final death.
+		if (state.continues !== undefined && state.continues.events.continued !== 0) {
+			this.deathTick = undefined;
+			this.continuedThisFrame = true;
+		}
 		if (this.deathTick === undefined && (e.playerDied !== 0 || state.player.dead !== 0)) {
 			this.deathTick = state.tick;
 		}

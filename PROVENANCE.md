@@ -13,7 +13,7 @@ Source paths are relative to that project's root.
 | `src/shared/theme/color.ts` | `src/theme/color.ts` | `42897e2` |
 | `src/shared/theme/strings.ts` | `src/theme/strings.ts` | `42897e2` |
 | `src/shared/theme/validate.ts` | `src/theme/validate.ts` | `42897e2` |
-| `src/shared/theme/core.ts` + `pack.ts` (ThemePack, frame math, loadThemePack, active pack) | `src/theme/pack.ts` | `42897e2` |
+| `src/shared/theme/core.ts` + `pack.ts` (ThemePack, frame math, loadThemePack, active pack) + `testing/frames.ts` (the UV frame math, spec-only) | `src/theme/pack.ts` | `42897e2` |
 | `src/shared/theme/packs/placeholder/manifest.ts` | `src/theme/packs/placeholder/manifest.json` | `42897e2` |
 | `src/shared/theme/*.spec.ts` (color, strings, validate, pack) | `src/theme/{color,strings,validate,pack}.test.ts` | `42897e2` |
 | `scripts/check-asset-ids.js` | `src/theme/no-art-paths.test.ts` | `42897e2` |

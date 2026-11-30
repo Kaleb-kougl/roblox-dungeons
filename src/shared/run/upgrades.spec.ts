@@ -128,6 +128,7 @@ describe("client and server build the same config for every level set (SV6)", ()
 						atBossDoor: false,
 						characters: [s.characters![0]],
 						upgrades: [s.upgrades![0]],
+						continues: true, // a ranked client builds what the session built (docs/CONTINUE.md CND4)
 					});
 					expect(client.config.traits).toEqual(s.setup.config.traits);
 					expect(client.upgrades).toEqual(s.upgrades);
@@ -189,7 +190,11 @@ describe("client and server build the same config for every level set (SV6)", ()
 		const s = started(registry(), { requestId: 1, worldKind: "endless" }, noLookup);
 		expect([s.upgrades, s.upgradesUnknown]).toEqual([[NO_UPGRADES], []]);
 		expect(s.setup.config.traits).toBe(characterTraits("knight"));
-		const before = buildWorldSetup("endless", s.seed, { atBossDoor: false, characters: ["knight"] });
+		const before = buildWorldSetup("endless", s.seed, {
+			atBossDoor: false,
+			characters: ["knight"],
+			continues: true, // a ranked client builds what the session built (docs/CONTINUE.md CND4)
+		});
 		expect(firstHash(s.seed, before)).toBe(firstHash(s.seed, s.setup));
 	});
 });
@@ -307,6 +312,7 @@ describe("a client that lies about its levels fails its first segment (SV6)", ()
 			atBossDoor: false,
 			characters: [character],
 			upgrades: [levels],
+			continues: true, // a ranked client builds what the session built (docs/CONTINUE.md CND4)
 		});
 		const run = new LiveRun({
 			seed: session.seed,

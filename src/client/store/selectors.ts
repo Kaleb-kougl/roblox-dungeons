@@ -1,5 +1,6 @@
 import { createSelector } from "@rbxts/reflex";
 import { menuPointerSinkShown } from "shared/view/menu";
+import { selectContinueOfferShown } from "./continueOffer";
 import { selectGameActive, selectSnapshot } from "./game";
 import { selectAnyPanelOpen } from "./leaderboard";
 import { selectLoadingReleased } from "./loading";
@@ -9,8 +10,8 @@ import { selectTutorialOutroOpen } from "./tutorial";
 
 /**
  * A real menu is on screen: a menu screen (main menu, lobbies), the pause overlay (paused, run on), the co-op party
- * overlay, the run-over panel (its Again / Main menu buttons), juice settings, leaderboards or the tutorial's outro
- * card. Not the join loading screen or the stage cover (selectMenuOpen adds those). HudController blocks the pad
+ * overlay, the run-over panel (its Again / Main menu buttons), the continue offer at a death (docs/CONTINUE.md), juice
+ * settings, leaderboards or the tutorial's outro card. Not the join loading screen or the stage cover (selectMenuOpen adds those). HudController blocks the pad
  * buttons held when this turns off (InputController.blockHeldPadInputs, docs/GAMEPAD_MENUS.md GM4), so an A held
  * through Resume never fires skill 1, while a trigger held through a stairwell card keeps firing.
  */
@@ -22,12 +23,13 @@ export const selectMenuShown = createSelector(
 		selectCoopOverlay,
 		selectGameActive,
 		selectTutorialOutroOpen,
+		selectContinueOfferShown,
 	] as const,
-	(snapshot, panelOpen, screen, coopOverlay, active, outroOpen) =>
+	(snapshot, panelOpen, screen, coopOverlay, active, outroOpen, continueOffer) =>
 		panelOpen ||
 		screen !== "none" ||
 		coopOverlay ||
-		(active && (outroOpen || snapshot.outcome !== "playing" || snapshot.paused)),
+		(active && (outroOpen || continueOffer || snapshot.outcome !== "playing" || snapshot.paused)),
 );
 
 /**

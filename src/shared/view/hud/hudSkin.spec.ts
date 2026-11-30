@@ -1,7 +1,7 @@
 // The in-run HUD's and the touch controls' skin decisions (docs/UI_ART.md UA10-UA13): pip art per kind and state, the
 // pill bar's whole-pixel fit and fill clip, the framed minimap's footprint, the touch rings.
 import { describe, expect, it } from "@rbxts/jest-globals";
-import { PIP_ICON_IDS, PIP_ICON_PREFIX, uiIconIds, uiSkinIds } from "shared/theme";
+import { PIP_ICON_IDS, PIP_ICON_PREFIX, uiSkinIds } from "shared/theme";
 import { VALE_IMAGE_LAYOUTS, VALE_UI_ICONS } from "shared/theme/packs/vale";
 import {
 	HUD_SKIN,
@@ -34,6 +34,7 @@ import {
 	type TouchBox,
 	type TouchButtonId,
 } from "shared/view/hud";
+import { uiIconIds } from "shared/theme/testing";
 
 /** The UIScales skin.spec.ts checks: minScale, 70 % at 720 p, 720 p, 1.25, 1080 p, maxScale, maxScale at 125 %. */
 const SCALES = [0.6, 0.7, 1, 1.25, 1.5, 1.75, 2.1875];

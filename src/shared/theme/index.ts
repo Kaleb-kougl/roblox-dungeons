@@ -25,18 +25,6 @@ export {
 	type Rgb,
 } from "./color";
 export { interpolate, placeholderMismatch, placeholders, templateProblem, type StringVars } from "./strings";
-export {
-	CASED_SCRIPTS,
-	LOWERCASE_RANGES,
-	breaksAllCaps,
-	hasLowercase,
-	isAllCaps,
-	isLowercaseCodepoint,
-	isValidUtf8,
-	localeTextProblems,
-	validateLocaleTable,
-	type LocaleTableProblem,
-} from "./localeCheck";
 export { LOCALE_TABLES } from "./locales";
 export {
 	ASSET_ID_PATTERN,
@@ -96,11 +84,9 @@ export {
 	CHARACTER_OVERRIDE_KEYS,
 	CHARACTER_SCREEN_STRINGS,
 	CHARACTER_SUMMARY_LINES,
-	THEME_CHARACTER_IDS,
 	characterIconId,
 	characterLineKey,
 	characterOverrideKey,
-	characterStringKeys,
 } from "./characters";
 export { BREAKABLE_OUTLINE_ROLE } from "./breakableOutline";
 export {
@@ -212,10 +198,11 @@ export { secretArtProblems, type SecretArtProblem } from "./secretArt";
 // Roblox port (docs/SILVER.md SV7): Silver's strings, sounds, colour role and optional art ids, and its colour report
 export * from "./silver";
 export * from "./silverShop";
+// docs/CONTINUE.md CN8: the continue offer's strings
+export * from "./continue";
 export { SILVER_COLOR_RULES, silverReport, type SilverColorEntry, type SilverColorRules } from "./silverColors";
-// docs/COSMETICS.md CS3 / CS10: cosmetic colours, the Prismatic stops and strings; the readability report.
+// docs/COSMETICS.md CS3 / CS10: cosmetic colours, the Prismatic stops and strings (the readability report: testing/).
 export * from "./cosmetics";
-export * from "./cosmeticReport";
 // Roblox port (docs/PROJECTILE_ART.md PA3): the bullet sprite rules.
 export { bulletArtProblems, bulletArtReport, type BulletArtEntry, type BulletArtProblem } from "./bulletArt";
 export { GOO_ART_RULES, gooArtProblems, gooArtReport, type GooArtEntry, type GooArtProblem } from "./gooArt";
@@ -245,11 +232,9 @@ export {
 	ThemeCore,
 	frameIndex,
 	frameRect,
-	frameUV,
 	spriteSheetCell,
 	spriteSheetDye,
 	spriteSheetOutline,
-	uvToPixelRect,
 	type AmbientParticleArt,
 	type BiomeTheme,
 	type BoostTheme,
@@ -261,7 +246,6 @@ export {
 	type TreasurePieceTheme,
 	type PactAltarTheme,
 	type DecorArt,
-	type FrameUV,
 	type FxArt,
 	type FxRankArt,
 	type ImageRef,
@@ -281,7 +265,6 @@ export {
 	ThemePack,
 	getActiveThemePack,
 	hexToColor3,
-	listThemePacks,
 	loadThemePack,
 	setActiveThemePack,
 	type AmbientParticles,

@@ -1,12 +1,39 @@
 import { createProducer } from "@rbxts/reflex";
-import { SILVER_SHOP_IDLE, type SilverShopFlow, type SilverShopPrice } from "shared/view/menu";
-import type { SilverPackId } from "shared/wallet";
+import {
+	SILVER_SHOP_IDLE,
+	sameTopUpTarget,
+	type SilverShopFlow,
+	type SilverShopPrice,
+	type SilverTopUpTarget,
+} from "shared/view/menu";
+import type { SilverPackId, SilverTopUpFrom } from "shared/wallet";
+
+/**
+ * The top-up targets each screen shows now (docs/SILVER_TOPUP.md): the Armory's focused item at its next level
+ * (`armoryItem`), the character screen's locked cards when its opening may show a top-up (`characterCard`). Empty while
+ * the screen is not up.
+ */
+export type SilverTopUpShown = { readonly [K in SilverTopUpFrom]: ReadonlyArray<SilverTopUpTarget> };
+
+/** Every screen's shown targets in one list (SilverShopController: a grant for one of them shows under its item). */
+export function shownTopUpTargets(shown: SilverTopUpShown): SilverTopUpTarget[] {
+	const out: SilverTopUpTarget[] = [];
+	for (const t of shown.armoryItem) out.push(t);
+	for (const t of shown.characterCard) out.push(t);
+	return out;
+}
+
+function sameTargets(a: ReadonlyArray<SilverTopUpTarget>, b: ReadonlyArray<SilverTopUpTarget>): boolean {
+	if (a.size() !== b.size()) return false;
+	for (let i = 0; i < a.size(); i++) if (!sameTopUpTarget(a[i], b[i])) return false;
+	return true;
+}
 
 /**
  * Client-local Reflex slice for the Silver shop (docs/SILVER_SHOP.md SH5): the Get Silver panel's flow (open, where
  * from, the pending purchase, the grant shown on its card; shared/view/menu SilverShopFlow), the Robux prices Roblox
  * gave this player (read once per session on the first open) and whether `Your Silver is on its way` shows.
- * SilverShopController is its only writer; GetSilverPanel and the `+` beside each Silver balance read it. Whether the
+ * SilverShopController writes it (the screens with a top-up button also say which targets they show); GetSilverPanel and the `+` beside each Silver balance read it. Whether the
  * `+` shows is the wallet push's (shared/view/menu silverShopEntryShown), not this slice's. Dispatched rarely (an open,
  * a press, a prompt closing, a grant, a price read), never per frame.
  */
@@ -16,12 +43,15 @@ export interface SilverShopState {
 	readonly prices: ReadonlyMap<SilverPackId, SilverShopPrice>;
 	/** The bought purchase has waited SILVER_SHOP.pendingNoticeSec for its grant. */
 	readonly notice: boolean;
+	/** The top-up targets on screen now, per screen (the screens write it as they draw). */
+	readonly shown: SilverTopUpShown;
 }
 
 const initialState: SilverShopState = {
 	flow: SILVER_SHOP_IDLE,
 	prices: new Map(),
 	notice: false,
+	shown: { armoryItem: [], characterCard: [] },
 };
 
 /**
@@ -44,6 +74,8 @@ export const silverShopSlice = createProducer(initialState, {
 	}),
 	setSilverShopNotice: (state, notice: boolean): SilverShopState =>
 		state.notice === notice ? state : { ...state, notice },
+	setSilverTopUpShown: (state, from: SilverTopUpFrom, targets: ReadonlyArray<SilverTopUpTarget>): SilverShopState =>
+		sameTargets(state.shown[from], targets) ? state : { ...state, shown: { ...state.shown, [from]: targets } },
 });
 
 /**

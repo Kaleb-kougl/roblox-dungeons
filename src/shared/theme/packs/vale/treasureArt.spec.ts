@@ -9,11 +9,12 @@ import { PLACEHOLDER_MANIFEST } from "../placeholder";
 import { TREASURE_CAGE_ID, TREASURE_CHEST_ID, TREASURE_COLUMN_FX_ID } from "../../treasure";
 import type { SpriteSetAsset } from "../../types";
 import { validateManifest } from "../../validate";
-import { VALE_FX, valeFxSourceOf } from "./fx";
+import { VALE_FX } from "./fx";
 import { VALE_WORLD_LAYOUTS } from "./layout";
 import { VALE_ASSET_IDS } from "./assetIds";
 import { VALE_MANIFEST, buildValeManifest } from "./manifest";
 import { VALE_TREASURE_CAGE_LAYOUT, VALE_TREASURE_FX_LAYOUTS, VALE_TREASURE_FX_SHEET } from "./treasureLayout";
+import { valeFxSourceOf } from "../../testing";
 
 const quiet = () => undefined;
 const CAGE_FILE = VALE_TREASURE_CAGE_LAYOUT.sheets[0].file;

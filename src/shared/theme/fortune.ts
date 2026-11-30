@@ -35,12 +35,6 @@ export const PACT_ALTAR_ID = "pact.altar";
  * local) and found here by its prefix, so code and specs can name it like PELLET.
  */
 export const PACT: SlotContract = slotFor(PACT_ALTAR_ID) as SlotContract;
-
-/** Is `id` the pact slot's one asset ID? */
-export function isPactId(id: string): boolean {
-	return id === PACT_ALTAR_ID;
-}
-
 /** A Horde room's edge colour: its room edges flash it when the Horde room is entered (docs/FORTUNE.md, Horde). */
 export const ROOM_EDGE_HORDE_ROLE: ColorRole = "roomEdge.horde";
 
@@ -97,12 +91,6 @@ export const PACT_DIM_STRING_KEYS: ReadonlyArray<string> = [
 	"pact.dim.noRoom",
 	"pact.dim.unable",
 ];
-
-/** A dimmed altar's line for a shared/sim PACT_DIM_NAMES name (`pact.dim.<name>`; `none` has no line). */
-export function pactDimStringKey(name: string): string {
-	return `pact.dim.${name}`;
-}
-
 /**
  * Every Fortune string a pack must define (in REQUIRED_STRING_KEYS, written out there): the Greed and Horde altar cards
  * (title, Take: `{curse}`, Gain), the accept line (`{key}`), the dim lines (PACT_DIM_STRING_KEYS), the Greed deal's

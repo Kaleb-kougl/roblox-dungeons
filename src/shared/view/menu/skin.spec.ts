@@ -1,6 +1,5 @@
 // Which frame art each menu / overlay screen draws and which icons sit beside which labels (docs/UI_ART.md UA7 / UA8).
 import { describe, expect, it } from "@rbxts/jest-globals";
-import { uiIconIds } from "shared/theme";
 import { UI_ART } from "shared/view/hud";
 import {
 	MENU_STRINGS,
@@ -14,6 +13,7 @@ import {
 	type PauseItem,
 	type UiScreen,
 } from "shared/view/menu";
+import { uiIconIds } from "shared/theme/testing";
 
 const MENU_SCREENS: ReadonlyArray<UiScreen> = [
 	"mainMenu",

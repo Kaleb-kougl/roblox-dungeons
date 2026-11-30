@@ -12,9 +12,10 @@ import { PLACEHOLDER_MANIFEST } from "../placeholder";
 import type { SpriteSetAsset } from "../../types";
 import { validateManifest } from "../../validate";
 import { VALE_ASSET_IDS } from "./assetIds";
-import { VALE_FX, VALE_FX_PENDING, valeFxSourceOf } from "./fx";
+import { VALE_FX, VALE_FX_PENDING } from "./fx";
 import { VALE_FORTUNE_FX_LAYOUTS, VALE_FORTUNE_FX_SHEET, VALE_PACT_ALTAR_LAYOUT } from "./fortuneLayout";
 import { VALE_MANIFEST, buildValeManifest } from "./manifest";
+import { valeFxSourceOf } from "../../testing";
 
 const quiet = () => undefined;
 const ALTAR_FILE = VALE_PACT_ALTAR_LAYOUT.sheets[0].file;

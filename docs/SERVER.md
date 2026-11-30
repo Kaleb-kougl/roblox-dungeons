@@ -1248,3 +1248,24 @@ while the buyer is here), and a best-effort audit entry in `KV_Purchases_v1` (`p
 never decides the answer, never written from Studio). Remote `silverShopReport` (funnel, rate limited); Studio-only
 `silverShopFakeBuy` with `KV_FakeShop`. **Rollout:** the SH1 codec must be live on every server before any product id
 is configured (SHD7). Budget: +1 UpdateAsync and +1 SetAsync per purchase.
+
+## Continue (2026-11-22)
+
+docs/CONTINUE.md. A continue is bought with Robux (one developer product) and saved in the wallet doc before a run
+uses it. Pure rules: `shared/wallet` continues.ts (the product table, the three wallet ops), receipts.ts (`receiptRoute`:
+one receipt handler for the Silver packs and the continue), `shared/run` serviceRules.ts (`continueRequestProblem`,
+`unusedContinueKeys`), segments.ts (`grantContinue`, `continue_unpaid`, `firstDeathScore`).
+
+| Direction | Event | What the server does |
+| --- | --- | --- |
+| client -> server | `continueRun({ requestId, runId })` | limiter first (`CONTINUE_WALLET.rate`), the player's open solo session of that id in a world with continues, under its maximum; one `continueUse` wallet transaction; `validator.grantContinue()`; answers `continueResult` |
+| server -> client | `continueResult({ requestId, runId, ok, code?, saved? })` | the client steps the continue tick only on `ok` |
+| client -> server | `continueReport(report)` | the offer's funnel step, re-read (`readContinueOfferReport`), logged as `ContinueOffer` |
+| client -> server | `continueFakeBuy()` | Studio only, `KV_FakeContinue` with a price: a fake receipt through the same save path |
+
+SilverShopService's receipt handler saves a continue for the continue's product (`WalletService.purchaseContinue`,
+`Processed` only after the write committed or for a duplicate). `RunSessionService.conclude` gives back every
+continue the run was handed and its replay never saw used, and posts a continued run's score at its first death to the
+all-time boards; records and Silver read the whole run. `CONTINUE_PRODUCTS` holds the product id of Roblox
+Dungeons' universe; another universe sells no continue and its receipt filter is the Silver packs'. Log lines: `CONTINUE`,
+`CONTINUE_REFUSED`, `CONTINUE_RETURNED`, `CONTINUE_RETURN_FAILED`.

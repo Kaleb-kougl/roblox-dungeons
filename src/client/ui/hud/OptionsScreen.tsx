@@ -40,7 +40,7 @@ import {
 	type CursorSize,
 	type JuiceOverrides,
 } from "shared/settings";
-import { cursorArt } from "shared/theme";
+import { CONTINUE_KEYS, cursorArt } from "shared/theme";
 import { SFX } from "shared/view/audio";
 import {
 	HUD_VIEW,
@@ -205,9 +205,18 @@ function JuiceTab(props: { order: number; actions: HudActions; selectable: boole
 				options={onOff}
 				onPick={(v) => pick({ reducedMotion: v })}
 			/>
+			<SettingRow
+				order={8}
+				name="continueOffer"
+				selectable={sel}
+				label={str(CONTINUE_KEYS.option)}
+				value={s.continueOffer}
+				options={onOff}
+				onPick={(v) => pick({ continueOffer: v })}
+			/>
 			<Text
 				fill={true}
-				order={8}
+				order={9}
 				size={HUD_VIEW.smallText}
 				color="uiTextDim"
 				text={str(SETTINGS_STRINGS.system, { value: system ? on : off })}

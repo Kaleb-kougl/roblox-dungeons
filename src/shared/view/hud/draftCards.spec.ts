@@ -206,10 +206,10 @@ describe("draft cards by kind (BU9)", () => {
 			PROGRESSION_STRINGS.toastEvolved,
 		])
 			expect([k, p.hasString(k), listed.includes(k)]).toEqual([k, true, true]);
-		// The placeholder's lines read as the plan's: "12 bolts", "was: ... 8 bolts", "EVOLVE · Volatile".
-		expect(p.str("boon.volatile.desc.2")).toBe("12 bolts");
+		// The placeholder's lines read as the plan's: "12 projectiles", "was: ... 8 projectiles", "EVOLVE · Volatile".
+		expect(p.str("boon.volatile.desc.2")).toBe("12 projectiles");
 		expect(p.str(PROGRESSION_STRINGS.draftWas, { desc: p.str("boon.volatile.desc") })).toBe(
-			"was: Enemies you kill burst into a ring of 8 bolts",
+			"was: Enemies you kill burst into a ring of 8 projectiles",
 		);
 		expect(p.str(PROGRESSION_STRINGS.draftEvolve, { boon: p.str("boon.volatile.name") })).toBe("EVOLVE · Volatile");
 		expect(p.str(PROGRESSION_STRINGS.draftLevel, { level: "II" })).toBe("Level II");

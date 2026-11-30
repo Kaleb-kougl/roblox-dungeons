@@ -88,9 +88,7 @@ import {
 	BOSS,
 	PLACEHOLDER_MANIFEST,
 	THEME_PACKS,
-	listThemePacks,
 	loadThemePack,
-	optionalBaseAnimations,
 	requiredBaseAnimations,
 	type SpriteAnimationDef,
 	type SpriteFacings,
@@ -155,6 +153,7 @@ import {
 	type SpriteAnimChoice,
 	type SpriteAnimSource,
 } from "shared/view";
+import { listThemePacks, optionalBaseAnimations } from "shared/theme/testing";
 
 /** Angles come out of libm trig (platform-dependent in the last ulp): compared to 9 decimals. */
 const DEG_DIGITS = 9;

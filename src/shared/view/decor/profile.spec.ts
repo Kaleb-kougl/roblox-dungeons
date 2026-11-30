@@ -11,7 +11,6 @@ import {
 	MIN_PLAYER_OUTLINE_CONTRAST,
 	THEME_PACKS,
 	contrastRatio,
-	listThemePacks,
 	parseHex,
 	relativeLuminance,
 	voidReport,
@@ -33,6 +32,7 @@ import {
 	flatKindWeight,
 	planDecor,
 } from ".";
+import { listThemePacks } from "shared/theme/testing";
 
 const dungeons = new Map<string, Dungeon>();
 function dungeonFor(params: ForgeParams): Dungeon {

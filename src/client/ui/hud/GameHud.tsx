@@ -13,6 +13,7 @@ import { InfoPanel } from "./InfoPanel";
 import { ItemTooltipLayer } from "./ItemTooltip";
 import { LeaderboardPanel } from "./LeaderboardPanel";
 import { PauseButton } from "./PauseButton";
+import { ContinuePanel } from "./ContinuePanel";
 import { PauseOverlay } from "./PauseOverlay";
 import { RunOverPanel } from "./RunOverPanel";
 import { DimLayerContext } from "./ScreenDim";
@@ -139,6 +140,7 @@ export function GameHud() {
 				<uiscale Scale={scale} />
 				<DimLayerContext.Provider value={dimLayer}>
 					{active ? <PauseOverlay key="Pause" /> : undefined}
+					{active ? <ContinuePanel key="Continue" /> : undefined}
 					{active ? <TutorialOutro key="TutorialOutro" /> : undefined}
 					<OptionsScreen key="Options" />
 					<LeaderboardPanel key="Leaderboards" localUserId={Players.LocalPlayer.UserId} />

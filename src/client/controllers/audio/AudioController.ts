@@ -32,6 +32,7 @@ import {
 	biomeMusic,
 	musicFor,
 	musicPlace,
+	runOverJingle,
 	soundGroupVolume,
 	type MusicView,
 	type Playable,
@@ -251,6 +252,8 @@ export class AudioController implements OnStart {
 			const viewIndex = this.sim.getViewPlayerIndex();
 			// The room clear celebration plays the jingle itself while it is on (docs/ROOM_CLEAR.md RC4).
 			this.mapper.celebratesRoomClears = this.fx.settings().roomClear;
+			// docs/CONTINUE.md CN8: a death the continue offer holds keeps its run-over jingle for later.
+			this.mapper.holdsRunOverJingle = this.sim.isDeathHeld();
 			// One quiet gate for the combo's, the enemy variants' and the build effects' sounds: the stage cover, run over.
 			const quiet = comboQuiet(this.sim.isInputCovered(), this.sim.isRunOver());
 			// The vault's edges on the look's timing (the crack's frame, the bars' sink, the lid's pop), sim seconds.
@@ -356,6 +359,15 @@ export class AudioController implements OnStart {
 				if (this.mapper.uiCue(os.clock(), SFX.uiMove)) this.play(SFX.uiMove, 1);
 			}),
 		);
+	}
+
+	/**
+	 * The run-over jingle of a death the continue offer held and then let go (docs/CONTINUE.md CN8): the mapper skipped
+	 * it on the wipe's frame (holdsRunOverJingle), so ContinueController plays it when the run-over panel appears. A
+	 * record run's is the record fanfare, as on any wipe.
+	 */
+	playRunOverJingle(): void {
+		this.play(runOverJingle(this.newBestCues().recordRun), 1);
 	}
 
 	/**

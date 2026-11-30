@@ -15,7 +15,6 @@ import {
 	SLOTS,
 	SOUND_PITCH_LIMITS,
 	SOUND_PRESENTATION_KEYS,
-	ambienceId,
 	isAmbienceId,
 	slotFor,
 } from "./contract";
@@ -23,7 +22,7 @@ import { ThemeCore } from "./core";
 import { ThemePack } from "./pack";
 import { THEME_PACKS } from "./packs";
 import { PLACEHOLDER_MANIFEST } from "./packs/placeholder";
-import { runOf } from "./testing";
+import { runOf, ambienceId } from "./testing";
 import { deepClone, sortedKeys, type Obj } from "./util";
 import { isGameplayKey, validateManifest } from "./validate";
 

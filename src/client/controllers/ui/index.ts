@@ -16,6 +16,7 @@
  */
 export * from "./SettingsController";
 export * from "./SilverShopController";
+export * from "./ContinueController";
 export * from "./CosmeticPassController";
 export * from "./RebindController";
 export * from "./LeaderboardController";

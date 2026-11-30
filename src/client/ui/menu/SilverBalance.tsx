@@ -7,7 +7,7 @@ import { SILVER_SHOP_KEYS } from "shared/theme";
 import { SFX } from "shared/view/audio";
 import { HUD_VIEW } from "shared/view/hud";
 import { SILVER_SHOP_VIEW, silverShopEntryShown } from "shared/view/menu";
-import type { SilverShopFrom } from "shared/wallet";
+import type { SilverShopPanelFrom } from "shared/wallet";
 import { useMenuActions } from "./actions";
 
 const HIDDEN = 1;
@@ -19,7 +19,7 @@ const PLUS = new Vector2(SILVER_SHOP_VIEW.plus.x, SILVER_SHOP_VIEW.plus.y);
  * animated or badged (SHD5), shown only while shared/view/menu silverShopEntryShown (a loaded wallet, the shop on).
  * It opens the Get Silver panel over this screen; B there returns the pad to it (the screen's focus memory).
  */
-export function SilverBalance(props: { order: number; from: SilverShopFrom; text: string; size?: number }) {
+export function SilverBalance(props: { order: number; from: SilverShopPanelFrom; text: string; size?: number }) {
 	const actions = useMenuActions();
 	const wallet = useSelector(selectWallet);
 	const plus = silverShopEntryShown(wallet);

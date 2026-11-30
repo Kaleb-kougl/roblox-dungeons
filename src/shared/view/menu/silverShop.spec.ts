@@ -4,7 +4,7 @@ import { describe, expect, it } from "@rbxts/jest-globals";
 import { SILVER_SHOP_KEYS } from "shared/theme";
 import {
 	SILVER_SHOP,
-	SILVER_SHOP_FROMS,
+	SILVER_SHOP_PANEL_FROMS,
 	shownSilverPacks,
 	type SilverPackId,
 	type WalletPurchaseNotice,
@@ -50,7 +50,8 @@ const allPrices = (): Map<SilverPackId, SilverShopPrice> => {
 describe("silver shop: entry points", () => {
 	it("are exactly the Armory's and the main menu's Silver balance (owner OC3)", () => {
 		expect([...SILVER_SHOP_ENTRY_POINTS]).toEqual(["armory", "mainMenu"]);
-		expect([...SILVER_SHOP_ENTRY_POINTS]).toEqual([...SILVER_SHOP_FROMS]);
+		// docs/SILVER_TOPUP.md TU6: the report's sources grew the top-up buttons; the panel's entry points did not.
+		expect([...SILVER_SHOP_ENTRY_POINTS]).toEqual([...SILVER_SHOP_PANEL_FROMS]);
 	});
 
 	it("the `+` shows only for a loaded wallet whose server says the shop is on", () => {

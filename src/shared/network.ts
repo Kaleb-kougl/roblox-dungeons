@@ -25,6 +25,7 @@ import type {
 	LobbyWorld,
 } from "shared/lobby";
 import type {
+	ContinueRefusalCode,
 	RunFinal,
 	RunRecapReport,
 	RunRejectCode,
@@ -38,7 +39,7 @@ import type {
 	StartRunRequest,
 } from "shared/run";
 import type { SettingsOverrides } from "shared/settings";
-import type { SilverGrantBreakdown, SilverShopReport, WalletStatus } from "shared/wallet";
+import type { ContinueOfferReport, SilverGrantBreakdown, SilverShopReport, WalletStatus } from "shared/wallet";
 
 /**
  * Typed remotes between client and server (task 9). The only shared contract between `client/` and `server/`.
@@ -60,11 +61,32 @@ import type { SilverGrantBreakdown, SilverShopReport, WalletStatus } from "share
  * shared/daily `DAILY_REQUEST_RATE`, shared/run `RUN_RECAP_RATE`, shared/codex `CODEX.claimRate` for each of
  * `requestCodex` / `codexClaim` / `codexViewed`, shared/wallet `WALLET.requestRate` for each of `requestWallet` /
  * `walletBuy` / `walletEquip`, shared/wallet `SILVER_SHOP.reportRate` for each of `silverShopReport` / `silverShopFakeBuy`, shared/wallet
- * `COSMETIC_PASS.fakeRate` for `cosmeticPassFakeBuy`).
+ * `COSMETIC_PASS.fakeRate` for `cosmeticPassFakeBuy`, shared/wallet `CONTINUE_WALLET.rate` for each of `continueRun` /
+ * `continueFakeBuy` and `SILVER_SHOP.reportRate` for `continueReport`).
  *
  * Bind side-specific handlers with `GlobalEvents.createServer` (src/server/network.ts) and `GlobalEvents.createClient`
  * (the client's network module, task 8), never here.
  */
+
+/** `continueRun`'s payload (docs/CONTINUE.md CN6). */
+export interface ContinueRunRequest {
+	/** Echoed in the reply. */
+	requestId: number;
+	/** The run to continue: the caller's open solo session. */
+	runId: string;
+}
+
+/** `continueResult`: the answer to one `continueRun`. */
+export interface ContinueRunReply {
+	requestId: number;
+	runId: string;
+	/** True: the server took one saved continue for this run; the client may step the continue tick. */
+	ok: boolean;
+	/** Why not (shared/run ContinueRefusalCode). */
+	code?: ContinueRefusalCode;
+	/** Saved continues left after it (ok only). */
+	saved?: number;
+}
 
 /** Why the server did not even validate a submission. */
 export type RunVerdictGate = "rate_limited" | "busy";
@@ -508,6 +530,27 @@ export interface ClientToServerEvents {
 	 */
 	silverShopFakeBuy(packId: string): void;
 	/**
+	 * docs/CONTINUE.md CN6: the player's solo run `runId` ended in a death and they want to continue it. The server takes
+	 * one SAVED continue from the wallet (bought with Robux through the continue's developer product; shared/wallet
+	 * continues.ts) and lets its replay of that run see one more continue; only then may the client step the continue
+	 * tick. Refused without an open solo session of that id in a world with continues, past the run's maximum, or with
+	 * none saved. Answered with `continueResult`. Rate limited (CONTINUE_WALLET.rate).
+	 */
+	continueRun(request: ContinueRunRequest): void;
+	/**
+	 * The continue offer's funnel telemetry (docs/CONTINUE.md CN9): one client step. Re-read with shared/wallet
+	 * readContinueOfferReport, rate limited (SILVER_SHOP.reportRate), logged as `ContinueOffer` and used for nothing else.
+	 * No reply.
+	 */
+	continueReport(report: ContinueOfferReport): void;
+	/**
+	 * Studio only (docs/CONTINUE.md CN6): a fake purchase of one continue while the Workspace attribute KV_FakeContinue
+	 * gives a fake price, saved through the same receipt transform with a fake purchase id and answered like a real one
+	 * (`wallet` with the new `continues`). Ignored on live servers and with the fake off. Rate limited
+	 * (CONTINUE_WALLET.rate).
+	 */
+	continueFakeBuy(): void;
+	/**
 	 * Studio only (docs/COSMETICS.md CSD13): a fake game pass purchase of Robux-only cosmetic `itemId` while the
 	 * Workspace attribute KV_FakePasses gives a fake price, granted through the same pass grant and answered like a real
 	 * one (`wallet` with `passPurchase`). Ignored on live servers and with the fake off. Rate limited
@@ -530,6 +573,8 @@ export interface ServerToClientEvents {
 	segmentVerdict(verdict: SegmentVerdict): void;
 	/** The verdict on a whole segmented run (also sent when it is rejected or expires before `finishRun`). */
 	runFinished(verdict: RunFinishVerdict): void;
+	/** The answer to `continueRun` (docs/CONTINUE.md CN6). */
+	continueResult(reply: ContinueRunReply): void;
 	/**
 	 * The answer to `getLeaderboard` (its `scope` / `friends` echo the request). A friends view with `pending` lookups is
 	 * pushed again as they resolve.

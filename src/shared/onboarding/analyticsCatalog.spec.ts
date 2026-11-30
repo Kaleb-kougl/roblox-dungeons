@@ -20,11 +20,16 @@ import { TUTORIAL_DEVICES, TUTORIAL_STEPS } from "shared/tutorial";
 import {
 	ARMORY_CATALOG,
 	SILVER_PACK_IDS,
+	SILVER_SHOP_CLIENT_STEPS,
+	SILVER_SHOP_FROMS,
+	SILVER_SHOP_STEPS,
 	WALLET_ANALYTICS_EVENT,
 	armoryPurchaseEvent,
 	itemPrice,
 	itemPurchaseEvent,
 	packPurchaseEvent,
+	silverShopReportEvent,
+	type SilverShopReport,
 } from "shared/wallet";
 import {
 	ANALYTICS_CATALOG,
@@ -123,8 +128,9 @@ describe("analytics catalog limits", () => {
 		for (const [, n] of pairs(WALLET_ANALYTICS_EVENT)) expect(names.has(n)).toBe(true);
 		// 36 before the run-over recap's RunRecap (docs/RUN_RECAP.md RR9); its views row (docs/RUN_CONTRIBUTION.md CT8) is
 		// a row kind on that event, not a new name. 38 with Silver's ArmoryPurchase (docs/SILVER.md SV10), 39 with the
-		// Silver shop's SilverShop (docs/SILVER_SHOP.md SH7), 40 with Purchase (docs/SHOP_ANALYTICS.md).
-		expect(custom.size()).toBe(40);
+		// Silver shop's SilverShop (docs/SILVER_SHOP.md SH7), 40 with Purchase (docs/SHOP_ANALYTICS.md), 41 with the
+		// continue offer's ContinueOffer (docs/CONTINUE.md CN9).
+		expect(custom.size()).toBe(41);
 		expect(custom.size() <= ROBLOX_MAX_CUSTOM_EVENT_NAMES).toBe(true);
 	});
 
@@ -291,6 +297,26 @@ describe("run-over recap events stay inside the catalog", () => {
 		for (const item of ARMORY_CATALOG) expectInCatalog([itemPurchaseEvent(item.id)!]);
 		for (const packId of SILVER_PACK_IDS)
 			expectInCatalog([packPurchaseEvent({ purchaseId: "p", packId, productId: 1, silver: 1, balance: 1 })]);
+	});
+});
+
+describe("Silver shop events stay inside the catalog", () => {
+	it("SilverShop: every client step from every source, the top-up buttons' included (docs/SILVER_TOPUP.md TU6)", () => {
+		for (const from of SILVER_SHOP_FROMS) {
+			for (const step of SILVER_SHOP_CLIENT_STEPS) {
+				for (const pack of SILVER_PACK_IDS) {
+					const r: SilverShopReport = { step, from, pack };
+					if (step === "settled") r.seconds = 1;
+					expectInCatalog([silverShopReportEvent(r)]);
+				}
+			}
+		}
+		// steps x (sources + absent) x (packs + absent): 7 x 5 x 5 with the two top-up sources (7 x 3 x 5 before them)
+		const e = analyticsCatalogEntry("custom", WALLET_ANALYTICS_EVENT.silverShop)!;
+		expect(analyticsEntryCombinations(e)).toBe(
+			SILVER_SHOP_STEPS.size() * (SILVER_SHOP_FROMS.size() + 1) * (SILVER_PACK_IDS.size() + 1),
+		);
+		expect(analyticsEntryCombinations(e)).toBe(175);
 	});
 });
 

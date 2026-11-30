@@ -24,9 +24,11 @@ import {
 	type CosmeticRobuxPrice,
 	type CosmeticItemEntry,
 	type CosmeticListEntry,
+	type SilverTopUpButton,
 	cosmeticPreviewAction,
 } from "shared/view/menu";
 import { CharacterPreview } from "./CharacterPreview";
+import { topUpLines, topUpReadyLine } from "./SilverTopUp";
 
 const HIDDEN = 1;
 const STROKE = 1;
@@ -302,7 +304,9 @@ function LivePreview(props: {
  * `{slot} · Tier n`, `Animated`, `Try on` while it is not owned, the price / `to go` / Equipped / Owned, and the button:
  * the Armory's buy hold (and its confirm from CONFIRM_FROM_TIER), Equip or Take off. A Robux-only item (docs/COSMETICS.md
  * CSD13): `{slot} · Robux only`, its price in Robux (no Silver coin), and one press of `Buy for {robux} Robux` opens
- * Roblox's prompt (Roblox's own prompt is the confirm); `Buying...` while a Robux purchase is in flight.
+ * Roblox's prompt (Roblox's own prompt is the confirm); `Buying...` while a Robux purchase is in flight. A poor item with
+ * the shop on (docs/SILVER_TOPUP.md): the Silver top-up's `Get N Silver` press in the hold's place and the line under
+ * it; once its Silver lands, the hold again with `Silver added: hold to buy`.
  */
 export function cosmeticDetailLines(props: {
 	detail: CosmeticDetail;
@@ -316,6 +320,13 @@ export function cosmeticDetailLines(props: {
 	/** A Robux purchase is in flight (prompt up, or its grant awaited). */
 	robuxPending: boolean;
 	onRobux: () => void;
+	/** docs/SILVER_TOPUP.md: a poor item's top-up button (its buy is `topUp`), in the buy button's place, this wide. */
+	topUp: SilverTopUpButton | undefined;
+	topUpRef: React.MutableRefObject<TextButton | undefined>;
+	topUpWidth: number;
+	onTopUp: () => void;
+	/** docs/SILVER_TOPUP.md: `Silver added: hold to buy` under the hold. */
+	ready: boolean;
 	confirm: boolean;
 	result: string | undefined;
 	onConfirm: (yes: boolean) => void;
@@ -421,6 +432,16 @@ export function cosmeticDetailLines(props: {
 				}}
 			/>,
 		);
+	} else if (d.buy === "topUp" && props.topUp !== undefined) {
+		// docs/SILVER_TOPUP.md: in the buy button's place (its own Instance), a plain press.
+		for (const e of topUpLines({
+			view: props.topUp,
+			order: 6,
+			size: new Vector2(props.topUpWidth, S.topUpButton.y),
+			buttonRef: props.topUpRef,
+			onPress: props.onTopUp,
+		}))
+			lines.push(e);
 	} else if (d.buy !== "none" || props.buying) {
 		lines.push(
 			<MenuButton
@@ -435,6 +456,7 @@ export function cosmeticDetailLines(props: {
 				onActivated={() => undefined}
 			/>,
 		);
+		if (props.ready && !props.buying) lines.push(topUpReadyLine({ order: 7 }));
 	}
 	if (props.result !== undefined) {
 		lines.push(

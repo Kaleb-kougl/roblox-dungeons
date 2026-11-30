@@ -28,13 +28,12 @@ import {
 	SPRITE_RESAMPLE_MODES,
 	TILE,
 	UI,
-	optionalBaseAnimations,
 	requiredAnimationList,
-	requiredAnimations,
 	requiredBaseAnimations,
 	slotFor,
 } from "./contract";
 import { sortedKeys } from "./util";
+import { optionalBaseAnimations, requiredAnimations } from "./testing";
 
 describe("sprite contract", () => {
 	it("keeps the web build's cells, pivots, frame counts and facings", () => {

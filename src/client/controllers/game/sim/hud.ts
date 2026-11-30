@@ -40,11 +40,15 @@ export function runInfo(pack: ThemePack, ctx: RunContext, notice: string, debug:
 	};
 }
 
-/** The solo HUD snapshot (`goldenRumour`: the rumour clock's chip, shared/view/golden GoldenRumourClock.chip). */
-export function soloSnapshot(run: LiveRun, goldenRumour: GoldenRumourPhaseId) {
+/**
+ * The solo HUD snapshot (`goldenRumour`: the rumour clock's chip, shared/view/golden GoldenRumourClock.chip).
+ * `deathHeld` (docs/CONTINUE.md CN4): the continue offer holds the run's death, so the HUD still reads `playing` (no
+ * run-over panel under the offer).
+ */
+export function soloSnapshot(run: LiveRun, goldenRumour: GoldenRumourPhaseId, deathHeld = false) {
 	return takeSnapshot(run.state, {
 		paused: run.isPaused(),
-		outcome: run.outcome(),
+		outcome: deathHeld ? "playing" : run.outcome(),
 		recordedTicks: run.ticks(),
 		kills: run.kills,
 		hitsTaken: run.hitsTaken,

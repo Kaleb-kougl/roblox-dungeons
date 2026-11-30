@@ -49,11 +49,15 @@ export const GRANT_SKU = table.freeze({
 	dailyBonus: "dailyBonus",
 });
 
-/** The Armory's and the Silver shop's custom events, and `Purchase`, the one event of everything bought. */
+/**
+ * The Armory's and the Silver shop's custom events, `Purchase` (the one event of everything bought) and the continue
+ * offer's.
+ */
 export const WALLET_ANALYTICS_EVENT = table.freeze({
 	armoryPurchase: "ArmoryPurchase",
 	silverShop: "SilverShop",
 	purchase: "Purchase",
+	continueOffer: "ContinueOffer",
 });
 
 /** A Silver pack's economy SKU. */

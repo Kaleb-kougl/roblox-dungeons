@@ -30,12 +30,6 @@ export type PelletKind = (typeof PELLET_KINDS)[number];
 export function pelletId(kind: PelletKind): `pellet.${PelletKind}` {
 	return `pellet.${kind}`;
 }
-
-/** Is `id` a pellet's asset ID (`pellet.<kind>` for a PELLET_KINDS entry)? */
-export function isPelletId(id: string): id is `pellet.${PelletKind}` {
-	return id === "pellet.normal" || id === "pellet.power";
-}
-
 /**
  * Every pellet asset ID (PELLET_KINDS order), all REQUIRED (a pellet is a gameplay object): world art (`image` with
  * `pixelsPerTile`, or `sprites` with `idle`) or the placeholder, a small Block cube in its colour role.

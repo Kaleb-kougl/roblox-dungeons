@@ -49,6 +49,7 @@ import { clonePactsState, createPactsState, pactsOnFloor, type PactsState } from
 import { cloneGoldenState, createGoldenState, goldenOnFloor, type GoldenState } from "./golden/golden";
 import { cloneSecretsState, createSecretsState, secretsOnFloor, type SecretsState } from "./secrets/secrets";
 import { cloneSilverState, createSilverState, silverOnFloorPieces, type SilverState } from "./silver/silver";
+import { cloneContinuesState, createContinuesState, type ContinuesState } from "./continues/continues";
 
 /**
  * One player's body and vitals: plain numbers only, every field in PLAYER_HASH_FIELDS (hashed). `SimState.player` is
@@ -438,6 +439,12 @@ export interface SimState {
 	 * other group (after "secrets"). See silver/silver.ts.
 	 */
 	silver?: SilverState;
+	/**
+	 * Continues (docs/CONTINUE.md CN1), only when SimConfig.continues is set: how many the run used and the tick of the
+	 * last one. No rng. Hashed as the "continues" subsystem, appended after every other group (after "silver"). See
+	 * continues/continues.ts.
+	 */
+	continues?: ContinuesState;
 }
 
 /**
@@ -611,6 +618,9 @@ export function createSimState(
 		state.silver = createSilverState(silver);
 		silverOnFloorPieces(state, firstFloor !== undefined ? firstFloor.breakableSilver : silver.floor);
 	}
+	// Continues (docs/CONTINUE.md CN1): created last. No rng, no score source.
+	const continues = config.continues;
+	if (continues !== undefined) state.continues = createContinuesState(continues);
 	return state;
 }
 
@@ -647,6 +657,7 @@ export function cloneSimState(s: Readonly<SimState>): SimState {
 		golden: s.golden !== undefined ? cloneGoldenState(s.golden) : undefined,
 		secrets: s.secrets !== undefined ? cloneSecretsState(s.secrets) : undefined,
 		silver: s.silver !== undefined ? cloneSilverState(s.silver) : undefined,
+		continues: s.continues !== undefined ? cloneContinuesState(s.continues) : undefined,
 	};
 	if (s.party !== undefined) clone.party = cloneParty(s.party, clone);
 	return clone;

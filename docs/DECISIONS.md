@@ -1714,3 +1714,45 @@ Superseded in older entries (kept as written):
   which logged nothing before. `ArmoryPurchase`, `SilverShop` and the economy events are unchanged.
   `CosmeticPassService` takes `TelemetryService`. No existing log line changed. Open: the `continue` kind with
   docs/CONTINUE.md (PU6), the owner's Studio check (PU8), the pass prompt's funnel and views / try-ons (OC1, OC2).
+- **Continue (2026-11-22, docs/CONTINUE.md).** Gameplay, opt-in: `SimConfig.continues` (`ENDLESS_CONTINUES_CONFIG`:
+  one a run, 120 ticks of invulnerability) on a **ranked solo run of the `endless` world only**
+  (`WorldBuildOptions.continues`, read by that world's builder alone; `buildEndlessRunConfig(seed)` itself is
+  unchanged); an unranked run, the Daily, dev, the tutorial, M1 and every party have none, so their hashes, every fixture and
+  `DAILY.ruleset` are unchanged. New state `SimState.continues` hashed in the **`continues` group, appended last**
+  (after `silver`); no rng, no score source. New input bit `CONTINUE_BUTTON` 131072, outside `SIM_BUTTONS` and
+  inside `RECORDED_BUTTONS` (`forfeit.spec` updated): a solo tick carrying it while the player is dead and a
+  continue is left brings them back where they fell (`continueSoloRun`); a forfeit on the same tick wins; `stepParty`
+  ignores it. A ranked solo endless run's hash therefore gains a group: a client built before this is rejected by a new
+  server, as with every sim change. Validation: `SegmentedValidator.grantContinue`, reject code `continue_unpaid`
+  (also on `validateRun`), `SegmentedRunResult.firstDeathScore`. Money: Robux only (owner), one developer product
+  at 15 Robux (owner); a receipt saves a continue in the wallet doc (`continues`, `contUses`; `v` stays 1) in the
+  same write as its `PurchaseId`, `continueRun` takes one for the run, an unused one goes back. One receipt handler
+  for every product (`receiptRoute`); `CONTINUE_PRODUCTS` holds the owner's product (`3734794311`), so the live
+  filter is the Silver packs' plus it. The all-time boards post a continued run's first-death score; records and Silver
+  read the whole run. **Amends docs/SILVER_SHOP.md SHD5** (a sale inside a run, at a death) for this one offer.
+  Client: SimController's `ContinueGate` holds a solo death's submission while the offer runs (`isRunOver()` false,
+  the HUD snapshot `playing`, the wipe's jingle held). New: custom event `ContinueOffer` (41 of 100 names, after Shop analytics' `Purchase`), juice
+  setting `continueOffer`, 14 strings `continue.*`, `KV_FakeContinue`, `KV_ContinueDebug`, remotes `continueRun` /
+  `continueResult` / `continueReport` / `continueFakeBuy`. Open: the product's icon and one real purchase
+  (CN11), the Studio pass of the whole client half (CN12): none of it has run in Studio.
+
+- **Silver top-up (2026-11-27, docs/SILVER_TOPUP.md).** Client, theme strings and telemetry only (no sim, dungeon,
+  lockstep, hash group, replay, fixture, score or leaderboard change; `DAILY.ruleset` unchanged; no server, wallet doc,
+  receipt, product, price, ladder or catalogue change). A poor item in the Armory (all three tabs) and the character
+  screen's locked Archer card get a `Get N Silver` button that opens Roblox's prompt for the smallest shown Silver pack
+  covering the shortfall, compared by Silver, else the Hoard with `Still N to go` (`topUpPack`, shared/wallet
+  `shop.ts`; TUD1); the pack is bought through the ordinary receipt path (SHD2 / SHD4). Owner calls (OC1-OC6): a
+  purchase never buys the item, it arms it (the Silver lands, `Silver added: hold to buy`, the item's own hold and tier
+  6+ confirm, TUD3); the Armory's three tabs and the Archer card, the latter on every character screen opening but the
+  tutorial outro (Play solo, the Daily, a lobby's Ready, Again at run over, dev; `characterTopUpShown`, TUD5); the
+  Hoard when no pack covers it; the Robux price on the button (TUD2); `...` / `Unavailable` while the covering pack's
+  price loads or failed, never a bigger pack; a plain press, Roblox's prompt the only confirm (TUD4). **Amends
+  docs/SILVER_SHOP.md SHD5** (no shortfall prompts, no sale on lock cards, the character screen, lobbies or run over)
+  for this button; Get Silver itself still opens from the two balances only. Shared: `ArmoryDetail.topUp`
+  (`armoryDetail`'s `shopOn`), `characterLockState`'s `topUp`, the flow's `shopTopUp` / `SilverShopPending.target` /
+  `topUpButton` (shared/view/menu `silverShop.ts`). Client: `SilverShopController.topUp` / `ensurePrices`
+  (one price read a session, shared with the panel), menu action `silverTopUp`; the entry guard
+  (`scripts/check-silver-shop-entry.test.js`) gains the top-up's callers. Theme: 5 strings `silver.shop.topUp*` (in
+  `SILVER_SHOP_STRING_KEYS`), no new sound or ui id. Telemetry: the `SilverShop` funnel's `from` gains `armoryItem` /
+  `characterCard` (`SILVER_SHOP_FROMS`, so `readSilverShopReport` takes them with no server change). Kill switch
+  `SILVER_TOPUP.enabled` (TUD6). Studio check (TU8) and one real top-up on the published place pending.

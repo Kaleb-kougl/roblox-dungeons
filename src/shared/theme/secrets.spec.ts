@@ -5,7 +5,7 @@
 // (its compiled Luau sits near the 200-locals limit), so these specs are what keeps secrets.ts and contract.ts in step.
 import { describe, expect, it } from "@rbxts/jest-globals";
 import { SFX, SFX_FALLBACK, SFX_PRIORITY, ALL_SFX, PORT_SFX, JINGLE_SFX, DUCKING_SFX } from "shared/view/audio";
-import { CHARACTER_OVERRIDE_KEYS, THEME_CHARACTER_IDS, characterOverrideKey } from "./characters";
+import { CHARACTER_OVERRIDE_KEYS, characterOverrideKey } from "./characters";
 import { colorDifference } from "./color";
 import {
 	ENEMY_BULLET_ROLES,
@@ -47,9 +47,8 @@ import {
 	SECRET_SHOUT_KEY,
 	SECRET_STRING_KEYS,
 	SECRET_TOAST_KEY,
-	isSecretArtId,
 } from "./secrets";
-import { runOf } from "./testing";
+import { runOf, isSecretArtId, THEME_CHARACTER_IDS } from "./testing";
 import { COLOR_ROLES } from "./types";
 import { deepClone, sortedKeys, type Obj } from "./util";
 import { validateManifest } from "./validate";

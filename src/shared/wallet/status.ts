@@ -14,6 +14,7 @@ import { ARMORY_CATALOG } from "./catalog";
 import { ownedLevel, walletBalance, type WalletDoc } from "./doc";
 import type { WalletRobuxItem } from "./passes";
 import type { SilverPackId, SilverPurchaseGrant } from "./shop";
+import { savedContinues } from "./continues";
 import { nextGoals, type SilverGrantBreakdown, type WalletGoal, type WalletRefusal } from "./transforms";
 
 /** One owned item on the wire: its catalogue id and the level owned (1 or more). An entry of WalletStatus `own`. */
@@ -93,6 +94,20 @@ export interface WalletStatus {
 	robuxItems?: WalletRobuxItem[];
 	/** A Robux-only cosmetic just granted to this player from its game pass (a purchase, or found owned at the join). */
 	passPurchase?: WalletPassNotice;
+	/**
+	 * Runs this wallet has been paid for, as far as its run ring remembers (at most WALLET.runRing). The continue offer
+	 * waits for a new account's first runs by it (docs/CONTINUE.md OC12). Absent: none.
+	 */
+	runsPaid?: number;
+	/** Saved continues (docs/CONTINUE.md CND2, CND5): bought with Robux and not used yet. Absent: none. */
+	continues?: number;
+	/**
+	 * The continue's developer product in this universe (shared/wallet continueStatusFields): the client prompts it.
+	 * Set on loaded statuses only; absent: no continue is sold here.
+	 */
+	continueProduct?: number;
+	/** Studio's fake continue price (KV_FakeContinue): shown instead of Roblox's, bought through `continueFakeBuy`. */
+	continueFakePrice?: number;
 }
 
 /** A Robux-only cosmetic granted from its game pass. `bought`: purchased now (false: found owned at the join). */
@@ -121,6 +136,9 @@ export function walletStatusOf(
 	for (const [itemId] of doc.own) own.push({ itemId, level: ownedLevel(doc, itemId, catalog) });
 	own.sort((a, b) => a.itemId < b.itemId);
 	if (own.size() > 0) status.own = own;
+	const continues = savedContinues(doc);
+	if (continues > 0) status.continues = continues;
+	if (doc.runs.size() > 0) status.runsPaid = doc.runs.size();
 	if (doc.eq !== undefined) {
 		const equipped: WalletEquippedEntry[] = [];
 		for (const [slot, itemId] of doc.eq) equipped.push({ slot, itemId });

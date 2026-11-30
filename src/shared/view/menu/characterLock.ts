@@ -6,6 +6,9 @@
  *
  *   card state   open (the Knight, or owned) / locked: its unlock's price, the balance, buyable now or `Need N more` /
  *                unavailable (the wallet not loaded this session: only the Knight is offered, `Characters unavailable`)
+ *   top-up       a locked card `Need N more` with the shop on also offers a Silver top-up (docs/SILVER_TOPUP.md:
+ *                `Get N Silver`, a plain press; never a buy), on every opening of the screen but the tutorial outro
+ *                (characterTopUpShown, OC2b)
  *   welcome      the returning-player card shows once (DisplaySettings.silverNoticeSeen), only with a loaded wallet that
  *                has never earned (no run of this account paid yet) and personal records that predate it (the server
  *                writes records only from accepted endless runs, and every such run since the update also pays, so
@@ -15,8 +18,10 @@
  */
 import { CHARACTER_IDS, DEFAULT_CHARACTER, type CharacterId } from "shared/characters";
 import type { RecordsStatus } from "shared/records";
-import { characterUnlock, itemPrice, type WalletStatus } from "shared/wallet";
+import { SILVER_PACKS, characterUnlock, itemPrice, type SilverPack, type WalletStatus } from "shared/wallet";
 import { statusBalance, statusOwns, walletShown } from "shared/view/silver";
+import type { CharacterScreenOrigin } from "./character";
+import { topUpOffer, type SilverTopUpOffer } from "./silverShop";
 
 /**
  * A character card's lock on the character screen: `open` (the Knight, or an owned character), `locked` with the
@@ -34,18 +39,56 @@ export type CharacterLockState =
 			readonly canBuy: boolean;
 			/** Silver still needed (0 when canBuy). */
 			readonly need: number;
+			/**
+			 * The Silver top-up under `Need N more` (docs/SILVER_TOPUP.md; `from` characterCard, level 1): only with
+			 * `need` above 0 and the shop on.
+			 */
+			readonly topUp?: SilverTopUpOffer;
 	  }
 	| { readonly kind: "unavailable" };
 
-/** Character `id`'s card on the character screen for `status`. */
-export function characterLockState(id: CharacterId, status: Readonly<WalletStatus> | undefined): CharacterLockState {
+/**
+ * Character `id`'s card on the character screen for `status`. `shopOn` (topUpShopOn, and characterTopUpShown for the
+ * screen's origin) gives a locked card that is short its Silver top-up; off (the default), the card is exactly as
+ * before the top-up. `packs`: the packs the top-up may offer (topUpOffer).
+ */
+export function characterLockState(
+	id: CharacterId,
+	status: Readonly<WalletStatus> | undefined,
+	shopOn = false,
+	packs: ReadonlyArray<SilverPack> = SILVER_PACKS,
+): CharacterLockState {
 	if (id === DEFAULT_CHARACTER || statusOwns(status, id)) return { kind: "open" };
 	if (walletShown(status) !== "loaded") return { kind: "unavailable" };
 	const unlock = characterUnlock(id);
 	const price = unlock !== undefined ? itemPrice(unlock.id, 1) : undefined;
 	if (unlock === undefined || price === undefined) return { kind: "unavailable" };
 	const need = math.max(0, price - statusBalance(status));
-	return { kind: "locked", itemId: unlock.id, price, canBuy: need === 0, need };
+	const topUp =
+		shopOn && need > 0
+			? topUpOffer(need, { itemId: unlock.id, level: 1, from: "characterCard" }, packs)
+			: undefined;
+	return { kind: "locked", itemId: unlock.id, price, canBuy: need === 0, need, topUp };
+}
+
+/**
+ * The character screen opened from `origin` may show the Archer card's Silver top-up: every opening but the tutorial
+ * outro's `Start my first run` (docs/SILVER_TOPUP.md OC2b, TUD5): Play solo, the Daily, a lobby's Ready, Again at run
+ * over, the dev panel.
+ */
+export function characterTopUpShown(origin: CharacterScreenOrigin): boolean {
+	return origin !== "outro";
+}
+
+/**
+ * The character screen keeps the top-up's room in every card (shared/view/menu characterTopUpHeight;
+ * docs/SILVER_TOPUP.md): a card offers a top-up (`locks`, built with the screen's `shopOn`), or `ready`: a top-up's
+ * Silver just landed for a card and its `Silver added: hold to buy` shows. CharacterScreen keeps the room for the rest
+ * of the visit once it was on, so the cards never shrink under the player's finger; with the shop off or from the
+ * tutorial outro the cards are exactly as before.
+ */
+export function characterTopUpRoom(locks: ReadonlyArray<CharacterLockState>, ready: boolean): boolean {
+	return ready || locks.some((l) => l.kind === "locked" && l.topUp !== undefined);
 }
 
 /** The characters the screen offers: every one with a loaded wallet; else the Knight alone (`Characters unavailable`). */

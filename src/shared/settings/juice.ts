@@ -46,6 +46,11 @@ export interface JuiceSettings {
 	particles: ParticlesLevel;
 	/** Less motion everywhere: no shake, no freeze, fewer particles, numbers fade in place. Default: the system. */
 	reducedMotion: boolean;
+	/**
+	 * Port (docs/CONTINUE.md OC11): the continue offer at a death (a second life bought with Robux). Off: a death goes
+	 * straight to the run-over screen. Stored with the juice group; it changes no feel.
+	 */
+	continueOffer: boolean;
 }
 
 /** What a player changed (stored per player; absent keys follow the defaults). */
@@ -63,11 +68,12 @@ export const JUICE_SETTING_KEYS: ReadonlyArray<keyof JuiceSettings> = [
 	"roomClear",
 	"particles",
 	"reducedMotion",
+	"continueOffer",
 ];
 
 /**
  * The settings of a player who changed nothing: health bars after a hit, damage numbers, freeze frame, screen shake and
- * the room clear celebration on, normal particles. `prefersReducedMotion` is the player's Roblox "Reduce Motion"
+ * the room clear celebration on, normal particles, the continue offer on. `prefersReducedMotion` is the player's Roblox "Reduce Motion"
  * setting, readable on the client only; the server and specs leave it false.
  */
 export function defaultJuiceSettings(prefersReducedMotion = false): JuiceSettings {
@@ -79,6 +85,7 @@ export function defaultJuiceSettings(prefersReducedMotion = false): JuiceSetting
 		roomClear: true,
 		particles: "normal",
 		reducedMotion: prefersReducedMotion,
+		continueOffer: true,
 	};
 }
 
@@ -92,6 +99,7 @@ function readField(raw: Readonly<Record<string, unknown>>, out: JuiceOverrides):
 	if (typeIs(raw.screenShake, "boolean")) out.screenShake = raw.screenShake;
 	if (typeIs(raw.roomClear, "boolean")) out.roomClear = raw.roomClear;
 	if (typeIs(raw.reducedMotion, "boolean")) out.reducedMotion = raw.reducedMotion;
+	if (typeIs(raw.continueOffer, "boolean")) out.continueOffer = raw.continueOffer;
 }
 
 /** Keeps only known keys with valid values from `raw` (anything else is dropped). Never throws. */

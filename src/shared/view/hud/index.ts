@@ -70,6 +70,7 @@ export * from "./hudSkin";
 export * from "./newBestConfig";
 export * from "./newBestStrings";
 export * from "./newBest";
+export * from "./continueOffer";
 export * from "./rosterLine";
 export * from "./dailyStrings";
 export * from "./dailyText";

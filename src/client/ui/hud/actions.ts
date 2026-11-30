@@ -44,6 +44,12 @@ export interface HudActions {
 	/** Leave run (L6): show / hide the confirm, then leave (solo: forfeit; party: lockstepLeave) for the menu. */
 	readonly setLeaveConfirm: (open: boolean) => void;
 	readonly leaveRun: () => void;
+	/**
+	 * The continue offer at a death (docs/CONTINUE.md CN8): Continue (Roblox's purchase prompt, or a saved continue used
+	 * at once; ContinueController.buy) and Give up (the run is over, as on any death).
+	 */
+	readonly continueBuy: () => void;
+	readonly continueGiveUp: () => void;
 	/** Run-over "Main menu" / "Back to lobby": leave the finished run for the menu. */
 	readonly exitRun: () => void;
 	/**
@@ -104,6 +110,8 @@ const NOOP: HudActions = {
 	setLeaveConfirm: () => undefined,
 	leaveRun: () => undefined,
 	exitRun: () => undefined,
+	continueBuy: () => undefined,
+	continueGiveUp: () => undefined,
 	again: () => undefined,
 	runOverCharacter: () => undefined,
 	toggleRecapDetails: () => undefined,

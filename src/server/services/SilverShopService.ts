@@ -5,16 +5,22 @@ import { serverLogger } from "server/log";
 import { Events } from "server/network";
 import { SlidingWindowLimiter } from "shared/run";
 import {
+	CONTINUE_WALLET,
 	SILVER_SHOP,
 	SILVER_SHOP_FAKE_NONCE_CHARS,
+	continueAuditRecord,
+	continueGrantedEvent,
+	continueOfferReportEvent,
+	fakeContinueReceipt,
 	fakeSilverReceipt,
 	packPurchaseEvent,
+	readContinueOfferReport,
 	readSilverShopReport,
+	receiptProductIdsFor,
+	receiptRoute,
 	silverAuditKey,
 	silverAuditRecord,
 	silverPackEconomyEvent,
-	silverProductIdsFor,
-	silverReceiptPlan,
 	silverShopGrantedEvent,
 	silverShopReportEvent,
 	type SilverPack,
@@ -49,6 +55,14 @@ const log = serverLogger("SilverShop");
  * BindToClose only raises the closing flag: WalletService's own BindToClose waits for receipts already running (the
  * book's `pending` counts them).
  *
+ * The continue (docs/CONTINUE.md CN6, CND11): the same handler takes the continue's developer product (shared/wallet
+ * CONTINUE_PRODUCTS; `receiptRoute` tells a continue's receipt from a pack's). Its receipt saves ONE continue in the
+ * wallet doc (WalletService.purchaseContinue: the PurchaseId in the same write, Processed only after it committed or
+ * for a duplicate), whether or not the buyer or their run is still here; then the buyer's `wallet` push (their saved
+ * continues), the `granted` event and the audit entry. Using a saved continue in a run is RunSessionService's
+ * `continueRun`. Remotes `continueReport` (the offer's funnel steps, logged as `ContinueOffer`) and, in Studio only,
+ * `continueFakeBuy` while KV_FakeContinue gives a fake price.
+ *
  * Remotes: `silverShopReport` (the client's funnel steps; rate limited at SILVER_SHOP.reportRate, re-read with
  * readSilverShopReport, logged as `SilverShop`, used for nothing else) and, in Studio only, `silverShopFakeBuy(packId)`
  * while KV_FakeShop gives fake prices: a fake receipt (shared/wallet fakeSilverReceipt) through the same purchase path.
@@ -65,6 +79,14 @@ export class SilverShopService implements OnStart {
 		SILVER_SHOP.reportRate.count,
 		SILVER_SHOP.reportRate.windowSeconds,
 	);
+	private readonly continueReportLimiter = new SlidingWindowLimiter<Player>(
+		SILVER_SHOP.reportRate.count,
+		SILVER_SHOP.reportRate.windowSeconds,
+	);
+	private readonly continueFakeLimiter = new SlidingWindowLimiter<Player>(
+		CONTINUE_WALLET.rate.count,
+		CONTINUE_WALLET.rate.windowSeconds,
+	);
 	/** BindToClose has begun: no new receipt transaction starts. */
 	private closing = false;
 	/** Studio's fake purchase ids: this server session's nonce and a counter. */
@@ -80,17 +102,24 @@ export class SilverShopService implements OnStart {
 		this.bindReceipts();
 		this.janitor.Add(Events.silverShopReport.connect((player, raw) => this.report(player, raw)));
 		this.janitor.Add(Events.silverShopFakeBuy.connect((player, packId) => this.fakeBuy(player, packId)));
+		this.janitor.Add(Events.continueReport.connect((player, raw) => this.continueReport(player, raw)));
+		this.janitor.Add(Events.continueFakeBuy.connect((player) => this.continueFakeBuy(player)));
 		this.janitor.Add(
 			Players.PlayerRemoving.Connect((player) => {
 				this.reportLimiter.forget(player);
 				this.fakeLimiter.forget(player);
+				this.continueReportLimiter.forget(player);
+				this.continueFakeLimiter.forget(player);
 			}),
 		);
 	}
 
-	/** The receipt handler for this universe's Silver products (none: no handler, the shop is off). */
+	/**
+	 * The receipt handler for this universe's developer products: the Silver packs and the continue (none: no handler,
+	 * nothing is sold).
+	 */
 	private bindReceipts(): void {
-		const ids = silverProductIdsFor(game.GameId);
+		const ids = receiptProductIdsFor(game.GameId);
 		if (ids.size() === 0) {
 			log.info("NO_PRODUCTS", `no Silver products for game ${game.GameId}: no receipt handler`);
 			return;
@@ -123,7 +152,8 @@ export class SilverShopService implements OnStart {
 
 	/** One receipt (see the class comment). Yields. */
 	private onReceipt(info: unknown): SilverReceiptDecision {
-		const plan = silverReceiptPlan(info, game.GameId, this.closing);
+		const plan = receiptRoute(info, game.GameId, this.closing);
+		if (plan.kind === "continue") return this.saveContinue(plan.receipt, false);
 		if (plan.kind === "defer") {
 			const who = plan.receipt !== undefined ? `${plan.receipt.playerId} ${plan.receipt.purchaseId}` : "?";
 			if (plan.reason === "closing") log.info("DEFERRED", `${who}: server closing`);
@@ -160,6 +190,67 @@ export class SilverShopService implements OnStart {
 			);
 		}
 		return r.decision;
+	}
+
+	/**
+	 * A continue's receipt through the wallet (docs/CONTINUE.md CND2), then the push, telemetry and audit of a save.
+	 * Yields.
+	 */
+	private saveContinue(receipt: SilverReceipt, fake: boolean): SilverReceiptDecision {
+		const r = this.wallet.purchaseContinue(receipt);
+		const saved = r.saved;
+		if (saved !== undefined) {
+			log.info("CONTINUE", `${receipt.playerId} ${receipt.purchaseId}: +1 continue (saved ${saved})`);
+			this.wallet.pushContinues(receipt.playerId);
+			const player = Players.GetPlayerByUserId(receipt.playerId);
+			if (player !== undefined) this.telemetry.logEvents(player, [continueGrantedEvent()]);
+			if (!fake) task.spawn(() => this.writeContinueAudit(receipt, saved));
+		} else if (r.reason === "duplicate") {
+			log.info("DUPLICATE", `${receipt.playerId} ${receipt.purchaseId}: already granted`);
+		} else {
+			log.warn(
+				"NOT_GRANTED",
+				`${receipt.playerId} ${receipt.purchaseId}: ${r.reason ?? "?"}${
+					r.error !== undefined ? ` (${r.error})` : ""
+				}`,
+			);
+		}
+		return r.decision;
+	}
+
+	/** The support log of a saved continue: as writeAudit (never on Studio; a failure is only logged). */
+	private writeContinueAudit(receipt: SilverReceipt, saved: number): void {
+		if (RunService.IsStudio()) return;
+		const [ok, err] = pcall(() =>
+			this.audit.set(silverAuditKey(receipt.purchaseId), continueAuditRecord(receipt, saved, os.time()), [
+				receipt.playerId,
+			]),
+		);
+		if (!ok) log.warn("AUDIT_FAILED", `${receipt.playerId} ${receipt.purchaseId}: ${tostring(err)}`);
+	}
+
+	/** `continueReport`: rate limit, re-read, log `ContinueOffer`. */
+	private continueReport(player: Player, raw: unknown): void {
+		if (player.Parent === undefined || !this.continueReportLimiter.tryAcquire(player, os.clock())) return;
+		const report = readContinueOfferReport(raw);
+		if (report === undefined) {
+			log.warn("BAD_REPORT", `${player.UserId}: continueReport dropped`);
+			return;
+		}
+		this.telemetry.logEvents(player, [continueOfferReportEvent(report)]);
+	}
+
+	/** `continueFakeBuy` (Studio only, KV_FakeContinue with a price): a fake receipt through the real save path. */
+	private continueFakeBuy(player: Player): void {
+		if (!RunService.IsStudio()) return;
+		if (player.Parent === undefined || !this.continueFakeLimiter.tryAcquire(player, os.clock())) return;
+		this.fakeSerial++;
+		const receipt = fakeContinueReceipt(player.UserId, this.wallet.fakeContinue(), this.fakeNonce, this.fakeSerial);
+		if (receipt === undefined) {
+			log.warn("FAKE_REFUSED", `${player.UserId}: fake continue (KV_FakeContinue off)`);
+			return;
+		}
+		this.saveContinue(receipt, true);
 	}
 
 	/** The support log: one SetAsync, tagged with the buyer's UserId; never on Studio; a failure is only logged. */

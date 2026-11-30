@@ -49,14 +49,7 @@ import {
 	type SimConfig,
 	type SimState,
 } from "shared/sim";
-import {
-	CHARACTER,
-	ENEMY,
-	listThemePacks,
-	loadThemePack,
-	optionalBaseAnimations,
-	type SpriteAnimationDef,
-} from "shared/theme";
+import { CHARACTER, ENEMY, loadThemePack, type SpriteAnimationDef } from "shared/theme";
 import { SIGHTING_IDS } from "shared/onboarding";
 import { actorFxMarkings, strikeRowPoint, type ActorFxHintsView, type SegmentSink } from "./markings";
 import {
@@ -93,6 +86,7 @@ import {
 	warbannerSpriteInput,
 } from "./newEnemySprites";
 import { enemyBulletPool, variantLook, viewFxHints, type GooLook } from "./variants";
+import { listThemePacks, optionalBaseAnimations } from "shared/theme/testing";
 
 /** A live ActorState at rest (fields overridden per case). */
 function actor(over: Partial<ActorState>): ActorState {

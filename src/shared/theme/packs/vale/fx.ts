@@ -80,16 +80,6 @@ export function valeFxSources(bullets: ValeBulletSource = VALE_BULLET_SOURCE): R
 
 /** The generated sources (valeFxSources()). */
 export const VALE_FX_SOURCES: ReadonlyArray<ValeFxSource> = valeFxSources();
-
-/** The source holding effect `id`'s layout, or undefined (no art). */
-export function valeFxSourceOf(
-	id: string,
-	sources: ReadonlyArray<ValeFxSource> = VALE_FX_SOURCES,
-): ValeFxSource | undefined {
-	for (const s of sources) if (s.layouts[id] !== undefined) return s;
-	return undefined;
-}
-
 /** VALE_FX's IDs in FX_IDS order (FX_IDS without VALE_FX_PENDING and the boost auras, BOOST_FX_IDS' others). */
 export const VALE_FX_IDS: ReadonlyArray<ValeFxId> = FX_IDS.filter(
 	(id) => !VALE_FX_PENDING.includes(id) && !(BOOST_FX_IDS as ReadonlyArray<FxId>).includes(id),

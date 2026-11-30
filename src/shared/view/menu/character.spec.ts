@@ -15,6 +15,7 @@ import {
 	uniformPadding,
 } from "shared/view/hud";
 import {
+	ARMORY_SCREEN,
 	CHARACTER_SCREEN_KEYS,
 	CHARACTER_SCREEN_ORIGINS,
 	CHARACTER_VIEW,
@@ -37,6 +38,7 @@ import {
 	characterInitialFocus,
 	characterKeyAction,
 	characterLayout,
+	characterTopUpHeight,
 	characterPreviewFacing,
 	characterPreviewFrame,
 	characterPreviewSize,
@@ -396,26 +398,31 @@ const TVS: ReadonlyArray<Screen> = [
 ];
 
 /** The panel as drawn at HUD scale `u`: its content and the menu frame's padding (snapped slice insets). */
-function panelSize(arrangement: CharacterArrangement, u: number, hintLine: boolean): { w: number; h: number } {
+function panelSize(
+	arrangement: CharacterArrangement,
+	u: number,
+	hintLine: boolean,
+	topUp = false,
+): { w: number; h: number } {
 	const p = skinPadding(
 		uniformPadding(CHARACTER_VIEW.panelPad),
 		UI_ART.contentInsets["ui.panel.menu"],
 		snappedSliceScale(u, UI_ART.refPerArt),
 	);
-	const l = characterLayout(arrangement);
+	const l = characterLayout(arrangement, topUp);
 	return {
 		w: l.panelW - 2 * CHARACTER_VIEW.panelPad + p.left + p.right,
-		h: characterContentHeight(arrangement, hintLine) + p.top + p.bottom,
+		h: characterContentHeight(arrangement, hintLine, topUp) + p.top + p.bottom,
 	};
 }
 
 /** Fits the panel on `s` (touch: compact / narrow from the area; ten-foot: the TV-safe area, the full row). */
-function fitOn(s: Screen, u: number, touch: boolean, tenFoot: boolean, hintLine: boolean) {
+function fitOn(s: Screen, u: number, touch: boolean, tenFoot: boolean, hintLine: boolean, topUp = false) {
 	const raw = menuArea(s.x, s.y, s.insets, u);
 	const safe = menuSafeShare(tenFoot);
 	const area = { w: raw.w * (1 - 2 * safe.x), h: raw.h * (1 - 2 * safe.y) };
 	const arrangement = characterArrangement(menuCompact(area.h, touch), menuNarrow(area.w, area.h, touch));
-	const size = panelSize(arrangement, u, hintLine);
+	const size = panelSize(arrangement, u, hintLine, topUp);
 	const narrow = menuNarrow(area.w, area.h, touch);
 	const fit = fitMenu({
 		w: size.w,
@@ -489,6 +496,72 @@ describe("the character screen fits (AR7)", () => {
 			expect([s.name, r.arrangement, r.fit.factor]).toEqual([s.name, "row", 1]);
 			expect(r.size.w).toBeLessThanOrEqual(r.area.w - 2 * MENU_FIT.margin);
 			expect(r.size.h).toBeLessThanOrEqual(r.area.h - 2 * MENU_FIT.margin);
+		}
+	});
+});
+
+describe("the character screen with the Silver top-up's room (docs/SILVER_TOPUP.md TU5)", () => {
+	it("the room under the lock row: the button and its note's line, in every card, only with `topUp`", () => {
+		const v = CHARACTER_VIEW;
+		expect(characterTopUpHeight()).toBe(
+			v.topUpButton + HUD_VIEW.gap + v.topUpNoteRows * (HUD_VIEW.smallText + v.lineExtra),
+		);
+		for (const a of ["row", "compact", "column"] as const) {
+			const without = characterLayout(a);
+			const room = characterLayout(a, true);
+			// The room, less what the smaller preview gives back.
+			const preview = v.previewPx[a] - v.topUpPreviewPx[a];
+			expect([a, room.cardH - without.cardH]).toEqual([a, HUD_VIEW.gap + characterTopUpHeight() - preview]);
+			expect([a, room.previewPx]).toEqual([a, v.topUpPreviewPx[a]]);
+			expect([a, room.panelW]).toEqual([a, without.panelW]);
+			// Without the room the screen is exactly as before (the tutorial outro, the shop off).
+			expect([a, characterContentHeight(a, true)]).toEqual([a, characterContentHeight(a, true, false)]);
+		}
+	});
+
+	it("the button fills the card's inner width, at least the Armory's hold button", () => {
+		for (const a of ["row", "compact", "column"] as const) {
+			const inner = characterLayout(a, true).cardW - 2 * CHARACTER_VIEW.cardPad;
+			expect([a, inner >= ARMORY_SCREEN.buyButton.x]).toEqual([a, true]);
+		}
+	});
+
+	it("every landscape phone (693 x 320 included) at 70-125 %: compact, no overflow, above the floor", () => {
+		for (const s of PHONES) {
+			for (const percent of [70, 100, 125]) {
+				const u = computeHudScale(s.x, s.y, false, percent, true);
+				const r = fitOn(s, u, true, false, false, true);
+				expect([s.name, percent, r.arrangement, r.fit.overflow]).toEqual([s.name, percent, "compact", false]);
+				expect(u * r.fit.factor).toBeGreaterThanOrEqual(math.min(u, MENU_FIT.minScale) - 1e-9);
+			}
+		}
+	});
+
+	it("every portrait phone: the column, no overflow, at no less than the full floor", () => {
+		for (const s of [
+			...PORTRAITS,
+			{ name: "360x780", x: 360, y: 780, insets: { top: TOP, left: 0, right: 0, bottom: 34 } },
+		]) {
+			for (const percent of [70, 100, 125]) {
+				const u = computeHudScale(s.x, s.y, false, percent, true);
+				const r = fitOn(s, u, true, false, false, true);
+				expect([s.name, percent, r.arrangement, r.fit.overflow]).toEqual([s.name, percent, "column", false]);
+				expect(u * r.fit.factor).toBeGreaterThanOrEqual(math.min(u, MENU_FIT.minScale) - 1e-9);
+			}
+		}
+	});
+
+	it("desktops and consoles: the full row, at full size", () => {
+		for (const s of DESKTOPS) {
+			const u = computeHudScale(s.x, s.y, false);
+			const r = fitOn(s, u, false, false, true, true);
+			expect([s.name, r.arrangement, r.fit.factor]).toEqual([s.name, "row", 1]);
+			expect(r.size.h).toBeLessThanOrEqual(r.area.h - 2 * MENU_FIT.margin);
+		}
+		for (const s of TVS) {
+			const u = computeHudScale(s.x, s.y, true);
+			const r = fitOn(s, u, false, true, true, true);
+			expect([s.name, r.arrangement, r.fit.overflow, r.fit.factor]).toEqual([s.name, "row", false, 1]);
 		}
 	});
 });

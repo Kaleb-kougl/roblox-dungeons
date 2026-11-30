@@ -7,6 +7,7 @@ import { buildEndlessRunConfig, buildRunConfig } from "shared/run";
 import { frame } from "shared/run/testing";
 import {
 	Button,
+	CONTINUE_BUTTON,
 	DEBUG_FLOOR_BUTTON,
 	DEFAULT_SIM_CONFIG,
 	DRAFT_MIN_OPEN_TICKS,
@@ -57,7 +58,7 @@ describe("FORFEIT_BUTTON: the bit", () => {
 		expect(FORFEIT_BUTTON).toBe(PARTY_LEFT_BUTTON);
 		expect(bit32.band(SIM_BUTTONS, FORFEIT_BUTTON)).toBe(0);
 		expect(bit32.band(RECORDED_BUTTONS, FORFEIT_BUTTON)).toBe(FORFEIT_BUTTON);
-		expect(RECORDED_BUTTONS).toBe(bit32.bor(SIM_BUTTONS, FORFEIT_BUTTON));
+		expect(RECORDED_BUTTONS).toBe(bit32.bor(SIM_BUTTONS, FORFEIT_BUTTON, CONTINUE_BUTTON));
 	});
 });
 
