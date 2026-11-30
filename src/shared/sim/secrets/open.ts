@@ -1,10 +1,11 @@
 /**
- * The crack's openers (docs/SECRET_ROOMS.md SR3, Rules "Openers", SRD2 / SRD3 / SRD8): leaf hooks, called from the four
- * places that already reach the crack's pieces. Each opens the crack only while it is HIDDEN and only through one of
+ * The crack's openers (docs/SECRET_ROOMS.md SR3, Rules "Openers", SRD2 / SRD3 / SRD8; the Nova, docs/MAGE.md MG3): leaf
+ * hooks, called from the four places that already reach the crack's pieces. Each opens the crack only while it is HIDDEN and only through one of
  * the plan's crack slots; anything else returns false and the caller knocks as before (SR2).
  *   secretsOpenPiece(state, slot, how, player)   breakables.ts meleeHitBreakables (the sword's FINISHER only: the flag
- *                 sweepArc passes for the combo's third hit; swings 1 and 2, the guard, novas and every build effect never
- *                 pass it), rollSmashBreakables (a Wrecker owner's ROLL: buildsRollSmash checks the boon), combat.ts
+ *                 sweepArc passes for the combo's third hit; swings 1 and 2, the guard, the builds' novas and every
+ *                 build effect never pass it; the Mage's Arcane Nova passes it with NOVA, docs/MAGE.md MG3),
+ *                 rollSmashBreakables (a Wrecker owner's ROLL: buildsRollSmash checks the boon), combat.ts
  *                 playerBulletHit's piece branch (a HEAVY arrow, isHeavyArrow; stream arrows, Volatile bolts and
  *                 Ballista's bursts are not)
  *   secretsSlamAt(state, x, z, owner)   builds/siege.ts's slam: Siege Bolt slams its pin with the slam point's cell or
@@ -68,6 +69,8 @@ function openCrack(state: SimState, how: SecretHowId, player: number): void {
 	sc.openedBy = player;
 	sc.openHow = how;
 	sc.found += 1;
+	// docs/MAGE.md MG3: a way past the first four (NOVA) appends its entry on its first open (SECRET_HOW_COUNT).
+	while (sc.byHow.size() <= how) sc.byHow.push(0);
 	sc.byHow[how] += 1;
 	// The crack's centre: between its first and last cells.
 	const x = gridToWorld(sc.crackX) + (sc.ax * (sc.cells - 1)) / 2;

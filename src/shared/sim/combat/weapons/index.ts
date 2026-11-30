@@ -12,6 +12,17 @@ export { activeWeaponSlot, weaponMoveMultiplier, weaponSpacingActive } from "./w
 export { BOW_WEAPON_ID, DEFAULT_LOADOUT, PORT_WEAPON_IDS, SWORD_WEAPON_ID, WAND_WEAPON_ID } from "./loadout";
 export { WAND } from "./defs/wand";
 export {
+	WAND_DATA,
+	WAND_MISSILE,
+	WAND_V_NOVA_CD,
+	WAND_V_NOVA_TICK,
+	isWandMissile,
+	wandBulletSource,
+	wandNovaCooldown,
+	wandNovaReady,
+} from "./defs/wandData";
+export type { WandData } from "./defs/wandData";
+export {
 	BOW,
 	BOW_DATA,
 	BOW_HEAVY_DAMAGE,

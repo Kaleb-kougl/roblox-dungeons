@@ -948,3 +948,144 @@ joined COSMETIC_SLOTS). `tsc --noEmit`, eslint and prettier on every changed fil
 `test:l10n` (36), `l10n:check` (0 errors): clean. **Not run**: the full suite / `npm run verify` (per the brief), the
 sim suites (no sim or dungeon file changed), the AR13 census specs, Studio (a Mage start and Ready with a fake wallet
 that owns her, the Armory unchanged).
+
+## MG2 (as built)
+
+**Built** (2026-11-30): the wand's FIRE, the shared steering helper, the missile phase and the burst. Gameplay for the
+Mage only; every Knight / Archer replay and golden fixture steps exactly as before (the lock below).
+
+- **Data** `sim/combat/weapons/defs/wandData.ts` (new): `WandData` / `WAND_DATA` with the plan's numbers (missileTicks
+  = cooldownTicks 24, damage 2, missileSpeed 9, missileLife 1.4, missileTurn 0.25, missileSeekRange 7, splashRadius 0.6,
+  splashDamage 1, novaRadius 2.4, novaDamage 3, novaCooldownTicks 240) plus **`novaPieceDamage`** (MG3: the toughest
+  clutter piece's hp, so the Nova breaks every barrel and crate it reaches). Scratch `WAND_V_NOVA_CD` 0,
+  `WAND_V_NOVA_TICK` 1 (MG3 fills them). `WAND_MISSILE` (1 @ 0, PLAYER, no pierce). `wandBulletSource()` (index + 1 =
+  5), **`isWandMissile(payload, vx, vz)`**: kind PLAYER + the wand's source + the missile's squared speed within
+  `ARROW_SPEED_TOLERANCE` (`bowArrowLife`'s test; orchestrator decision 3), and the view helpers `wandNovaCooldown(slot)`
+  (1 at the cast, 0 ready) / `wandNovaReady(slot)`.
+- **The def** `defs/wand.ts`: the stub's `WAND` filled; trigger `hold`, `fire` launches `WAND_MISSILE` from the muzzle
+  (`PLAYER_MUZZLE_OFFSET`) along the facing. The generic trigger gives the first missile on the press tick, one per
+  `attackTicks(24)` after (Swift Strikes / Frenzy), never while rolling. No `moveMultiplier`, no `spacing`.
+- **Steering** `sim/combat/steer.ts` (new) `steerToward(ctx, i, pos, turn, range2, exclude)`: Soul Swarm's
+  `steerVisit` body moved verbatim (nearestEnemy, then the same arithmetic in the same order). `builds/evolutions.ts`
+  `steerVisit` now builds its exclusion and calls it with `SOUL_SWARM_TURN` / `SOUL_SWARM_RANGE2`.
+- **The missile phase** `sim/combat/missiles.ts` (new), **6a of stepCombat**, right after both collision walks and
+  before stepBuilds. combat.ts `playerBulletHit`'s plain actor loop calls `missileStruck` after the damage (one payload
+  compare for every other bullet); a missile hit queues (struck actor, its centre, owner, kill generation).
+  `stepMissiles`: the bursts in hit order, then (only when `wandCarried(state)`: some player has the wand in a set) every
+  live missile steers (`steerToward`, missileTurn, missileSeekRange, nothing excluded). The queue is module scratch,
+  tagged with its state and tick (a queue from a tick that threw is dropped). combat.ts imports the module as one
+  namespace (`import * as Missiles`): the module was at exactly 150 top-level locals and is now 151 (`docs/FACTS.md`
+  regenerated).
+- **The burst**: every other live actor (slot order, never the struck one, never one spawned this tick) whose centre is
+  within splashRadius of the **struck enemy's centre** takes `playerHitDamage(owner, splashDamage)`; the owner bound
+  (co-op), `ctx.procGen` = the missile's kill generation (0), procCause NONE, so a burst kill procs as the missile's
+  own (spec: Chain Spark's sparks identical). A guarding Shieldwall facing the burst blocks it like a swing: new
+  `shield.ts` **`shieldBlocksBurst`** (block event, engage, no damage, never a guard break). No bullet, no erase, no
+  breakables, not a heavy hit. A wall, a piece or a shield consumes a missile before any actor: no burst.
+- Exports: `steerToward`, `wandCarried` (combat barrel); `WAND_DATA`, `WAND_MISSILE`, `WAND_V_NOVA_CD`,
+  `WAND_V_NOVA_TICK`, `isWandMissile`, `wandBulletSource`, `wandNovaCooldown`, `wandNovaReady`, `WandData` (weapons
+  barrel).
+
+**Deviations.** (1) The burst is centred on the struck enemy's centre, not the bullet's position at the hit: Siege
+Bolt's slam precedent, and the Verify line measures distances from the struck enemy (a missile overlaps a body
+anywhere within radius + 0.15, which would make "0.5 from the struck one" depend on the approach). (2)
+`missileSeekRange` is the table's 7; the table's "Compare" says Soul Swarm's range, which is 8 (`SOUL_SHARDS_RANGE`).
+MG12 may revisit. (3) `novaPieceDamage` added (see MG3).
+
+**For later tasks.** A Mirror Cloak reflection off the Nova carries the wand's source; it is told apart from a missile
+only by speed, so an enemy bullet whose speed is within 1e-6 (relative) of 9 would, reflected, steer and burst (no
+enemy bullet is 9 today; the act-1 boss's 9.5 is the nearest). MG4 may give reflections their own marker if that
+matters. Storm Blade's missile count (`WAND_V_HITS` in the plan) is not defined: MG4 picks it (or reuses `bigHits`).
+
+Specs: **`sim/wand.spec.ts`** (12): the weapon ids `[bow, sword, test, test.melee, wand]` and the wand's 4 / source 5,
+`wandCarried` (the wand loadout yes, `DEFAULT_LOADOUT` no); the cadence (missiles on ticks 0, 24, 48, 72, 96; along the
+facing, the wand's source, damage 2, no pierce, speed 9); Swift Strikes (the interval equals `attackTicks`, shorter
+than 24); with no enemy a missile flies straight, gone after 84 ticks within 12.6 tiles; one launched past an enemy
+turns onto it (speed kept, never more than atan(0.25) a tick) and hits it; an enemy beyond 7 never steers it; the burst
+(the struck one 98, one 0.5 beside it 99, one 0.7 behind 100); a wall consumes a missile with no hit; a burst kill's
+Chain Spark generations equal a missile kill's; `isWandMissile` against the Ember Wake speed, other speeds, sources
+and kinds; a wand-source bullet at another speed neither steers nor bursts; two 400-tick runs hash alike every tick.
+
+**Ran** (build of the final tree): `run/mageLock` 9 / 9 (**no hash moved**); `sim/golden` (golden, goldenVault,
+payouts), `sim/determinism`, `sim/combat.determinism`, `sim/hash`, `sim/constants`, `sim/runPlayer` /
+`runPlayerDungeon` / `runBoss` / `runBullets` / `runFull`: 13 suites, 120 tests passed. `sim/builds` (Soul Swarm in
+`evolutions.spec`), `sim/secrets`, `sim/bulwark`, `sim/jackal`, `sim/mender`, `sim/weapons`, `sim/oneWeapon`,
+`lockstep/predictMotion`, `shared/characters`: 31 suites, 418 tests passed. `sim/wand` 12 / 12. After the last edit
+(the namespace import and the queue tag): `sim/wand`, `run/mageLock`, `sim/builds/evolutions`, `sim/determinism`,
+`sim/combat.determinism`, `sim/hash`: 6 suites, 93 tests passed. eslint / prettier on every changed file,
+`check:docs`, `check:locals` (none at or above 185), `check:kvnames`, `check-asset-ids`, `facts` (regenerated).
+**Not run**: the full suite / `npm run verify` (16 h here, per the brief).
+
+## MG3 (as built)
+
+**Built** (2026-11-30): the Arcane Nova (code `nova`; the plan's "Flame Nova", MGD14), the wand's ALT. Gameplay for the
+Mage only; the replay lock and every golden fixture unchanged.
+
+- **The cast** (`defs/wand.ts` `step`, before the generic trigger, so a Nova precedes a missile fired the same tick):
+  `WAND_V_NOVA_CD` counts down first (only while the Mage is alive with the wand in hand: `step` runs then), then, not
+  rolling, an ALT press edge with the cooldown at 0 casts: `WAND_V_NOVA_CD` = 240, `WAND_V_NOVA_TICK` = tick + 1. A
+  press on the tick the countdown reaches 0 casts; a press on cooldown, while rolling or dead does nothing at all (no
+  erase, feed, damage or flash tick).
+- **The sweep**: ONE `sweepArc` around the Mage, full circle (`NOVA_HALF_ANGLE_COS`), reach `novaRadius` 2.4,
+  `record` false (no swing fan, no `meleeSwings`), goo erased quietly, `reflectSource` = the wand's source with Mirror
+  Cloak, breakables at `novaPieceDamage`, `finisher` true with the new `crackHow` = **`SecretHow.NOVA`**.
+  - Actors (`hitNova`): `shieldStopsMelee(..., true)` first (a guarding Shieldwall facing the Mage: guard broken, no
+    damage); then `jackalNovaStop` (new, `jackal.ts`: a living Jackal in `JACKAL_LUNGE` is staggered exactly as by a
+    guard: `JACKAL_STAGGER`, staggerTicks, one guardX / guardZ / guardPlayer entry at the Jackal's rim toward the caster,
+    no points; orchestrator decision 5); then `playerHitDamage(novaDamage)` to every one (the staggered Jackal too). A
+    Mender's channel is cut by the hit (its `onHit`, as any hit; a missile's too).
+  - Bullets: the guard's rules (goo quietly, STRIKE never, HOOK as any bullet), each erase through the guard's erase
+    sink (ScoreEvents.guardX / guardZ, one `guardPlayer` each), **`scoreGuardCancels` (GUARD points)** and
+    `tutorialOnGuardCancels` (orchestrator decision 1).
+  - Builds, as a guard that starts and ends on the cast tick (MG0 finding 4): `buildsOnGuardCancels(..., starting =
+    true)` (Bastion's room brace total, Citadel, Stone Heart), `buildsOnRiposteGuard(ctx, cancels, true, guardFrom,
+    braced)` and at once `buildsOnGuardEnd` (the counter-wave). Calling the guard's three hooks is the Nova's guard
+    semantics, so Riposte, Counterstrike, Thunder Guard, Stillwater, Rebuke and Mirror Cloak already work off the
+    Nova; **MG4 specs them for the Mage** (only the brace and Mirror Cloak's source / direction are specced here).
+  - Breakables: `novaPieceDamage` = the toughest clutter piece's hp (4, the crate's), so every barrel and crate in
+    reach breaks as a player's MELEE break (points, Silver, loot, the Goldling's hiding piece releases it, Wrecker's
+    owner credit); a chest is never hit.
+- **Secrets** (orchestrator decision 2, no fallback needed): `SecretHow.NOVA = 4` appended. `SecretsState.byHow` was
+  created with `SECRET_HOW_COUNT` (4) entries and hashed with its length, so a fifth entry for every run would move
+  every Knight / Archer hash: instead `openCrack` grows `byHow` to the way's index on its first open (`while size <= how
+  push 0`), and `SECRET_HOW_COUNT` stays 4 (documented: the entries a run starts with; read `byHow[how] ?? 0`).
+  `meleeHitBreakables(..., finisher, how = FINISHER)` and `sweepArc(..., finisher, crackHow = FINISHER)` gained the
+  opener's `how` (every existing caller unchanged). The only text keyed by `how` is the `KV_Debug` log line
+  (`view/secrets/news.ts` HOW_NAMES + `"nova"`); no player-facing string needed one (the recap and toasts do not
+  name the opener). The first-knock card's `bestiary.secret.crack.mage` stays MG9's.
+- **For the view (MG8)**: `WAND_V_NOVA_TICK` (changes on a cast: flash, ring, sound), `wandNovaCooldown(slot)` (1 at the
+  cast falling to 0) and `wandNovaReady(slot)` in `wandData.ts`. The parry sparks / PARRY! / contribution parries come
+  from the existing guard feed with no view change; the guard's shield cue (`fx.guard.shield`, keyed off
+  `SWORD_V_GUARD`) does not fire for a Nova: MG8 adds the Nova's own cue.
+
+**What MG4 still has to do**: specs for the Riposte family and Mirror Cloak off the Nova (wired here through the
+hooks); Flurry's missiles in threes; Storm Blade's missile count (`WAND_V_HITS` or `bigHits`); Full Heart's beam on the
+cast (`fullHeartBeam(ctx, p.faceX, p.faceZ)` in `castNova`); Bastion's text and the `.mage` text overrides. Two notes:
+Bastion's `braceCount` (the current guard's count, Rebuke's damage) restarts with every Nova; Mirror Cloak's
+reflections carry the wand's source and are told from missiles only by speed (MG2's note).
+
+**Deviations.** `novaPieceDamage` (a data field the plan did not list) so the Nova "breaks" pieces as the rules table
+says (`novaDamage` 3 would only crack a crate). The parry entry for a staggered Jackal sits on the Jackal's rim toward
+the Mage (the guard's sits on the player's rim: the guard stop happens at contact, the Nova's at range).
+
+Specs: **`sim/nova.spec.ts`** (13): the cast (cooldown 240, flash tick 1, a held ALT never recasts, the fraction 1 /
+0.5, no swing recorded); a press at countdown 1 does nothing, the press as it reaches 0 casts (tick 240); a roll eats
+the press, after it a press casts; dead, nothing; damage to bodies reaching into the ring in front, behind and to the
+side, none beyond; the erase rules (3 counted of 6: two plain, the HOOK; goo gone quietly; the STRIKE and the one
+beyond left; 3 guardX, guardPlayer [0, 0, 0], 3 GUARD awards); Bastion's brace from one Nova through 10 bullets; a
+Shieldwall facing the Mage broken (staggered, full hp), one facing away hurt; a lunging Jackal staggered with one parry
+entry and hurt, a non-lunging one only hurt; three pieces in reach broken (3 BREAKABLES awards), one beyond intact, the
+Goldling's piece releasing it; a channelling Mender cut by a Nova and by a missile; co-op (a Nova erases only in its
+caster's reach; a bullet two Novas reach counted once, by player 0); Mirror Cloak's reflections (the wand's source,
+flying back, never missiles); two 600-tick runs hash alike. **`secrets/openers.spec.ts`** + 3: a Nova whose ring
+reaches the crack opens it (`NOVA`, credited to the Mage, `byHow` [0, 0, 0, 0, 1], no breakable points, SECRET
+points); one from beyond does nothing; missiles knock and never open.
+
+**Ran** (build of the final tree): `run/mageLock` 9 / 9 (**no hash moved**); `sim/golden` (golden, goldenVault,
+payouts), `sim/determinism`, `sim/combat.determinism`, `sim/hash`, `sim/constants`, `sim/runPlayer` /
+`runPlayerDungeon` / `runBoss` / `runBullets` / `runFull`, `sim/wand`, `sim/nova`: 15 suites, 145 tests passed.
+`sim/builds` (Soul Swarm, Riposte, Bastion), `sim/secrets` (openers 17 with the 3 new, secrets), `sim/bulwark`, `sim/jackal`,
+`sim/mender`, `sim/weapons`, `sim/oneWeapon`, `lockstep/predictMotion`, `shared/characters`, `sim/breakables`,
+`run/secrets`, `view/secrets`, `play/secretsView`, `silver/earn`: 39 suites, 499 tests passed. eslint / prettier on
+every changed file, `typecheck`, `check:docs`, `docs:check`, `check:locals` (none at or above 185), `check:kvnames`,
+`facts:check` (up to date). **Not run**: the full suite / `npm run verify` (16 h here, per the brief).

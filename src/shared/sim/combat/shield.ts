@@ -28,6 +28,8 @@
  *            guardsBroken) is spared too by a shockwave from in front (nothing more breaks): a carrying Siege arrow the
  *            shield stopped (a guard break) slams its carried actor right there, and that slam is the same blocked hit
  *            (NXD19, docs/NEW_ENEMIES_2.md review fixes).
+ *   burst    (./missiles.ts, a wand missile's splash; docs/MAGE.md MG2) the origin is the struck enemy: from in front the
+ *            shield blocks it like a swing (no damage, no break).
  * A block or a break engages a calm Bulwark (like a hit). Nothing here draws.
  *
  * Feed (unhashed, for the view, cleared every tick by step / stepParty): SimEvents.shieldBlocks / guardBreaks count them;
@@ -186,6 +188,20 @@ export function shieldStopsMelee(ctx: SimCtx, a: ActorState, finisher: boolean):
 	engageOnHit(ctx, a);
 	if (finisher) breakGuard(ctx, a, slot);
 	else pushBlock(ctx, slot, a.x + a.faceX * a.radius, a.z + a.faceZ * a.radius);
+	return true;
+}
+
+/**
+ * A wand missile's burst (docs/MAGE.md MG2, ./missiles.ts) centred at (x, z) reaches `a`: true when its shield takes it
+ * from in front: a block, the sword swing's rule (never a guard break: the burst is not a heavy hit); the caller then
+ * deals nothing to it. With no guarding Bulwark it returns false at once.
+ */
+export function shieldBlocksBurst(ctx: SimCtx, a: ActorState, x: number, z: number): boolean {
+	if (ctx.guards.size() === 0) return false;
+	const slot = guardSlotOf(ctx, a);
+	if (slot < 0 || !inFront(a, x, z)) return false;
+	engageOnHit(ctx, a);
+	pushBlock(ctx, slot, a.x + a.faceX * a.radius, a.z + a.faceZ * a.radius);
 	return true;
 }
 

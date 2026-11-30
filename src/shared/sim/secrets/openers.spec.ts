@@ -4,8 +4,9 @@
 // and 2 knock, the guard does nothing (a Riposte counter-wave neither); a Wrecker roll opens it head-on and at 45
 // degrees, a roll without Wrecker does nothing; a heavy arrow opens it (stream arrows, Volatile bolts and Ballista's
 // bursts knock), Siege Bolt's slam beside it opens it; a Charger lured into it opens it (credited to nobody, the toast's
-// finder the nearest player), a Charger charging past it does not. One opening breaks every crack piece the same tick,
-// with no breakable points, break events, smash proc or Goldling release.
+// finder the nearest player), a Charger charging past it does not; the Mage's Arcane Nova opens it from anywhere its ring
+// reaches (NOVA, docs/MAGE.md MG3: byHow grows a fifth entry), not from beyond, and her missiles only knock. One opening
+// breaks every crack piece the same tick, with no breakable points, break events, smash proc or Goldling release.
 import { describe, expect, it } from "@rbxts/jest-globals";
 import { ARENA, arenaConfig, type ArenaOptions } from "shared/sim/testing";
 import { gridToWorld } from "shared/dungeon";
@@ -29,6 +30,7 @@ import {
 	SecretHow,
 	SecretStatus,
 	SimCtx,
+	WAND_DATA,
 	V_AGGRO,
 	createSimState,
 	fireBurstRaw,
@@ -352,5 +354,41 @@ describe("openers: the Charger (SRD8)", () => {
 		const w = watch(s, config, () => IDLE, 80);
 		expect(w.openTick).toBe(-1);
 		expect(s.secrets!.status).toBe(SecretStatus.HIDDEN);
+	});
+});
+
+describe("openers: the Mage (docs/MAGE.md MG3)", () => {
+	const WAND = { loadout: ["weapon.wand"] };
+
+	it("an Arcane Nova whose ring reaches it opens it (NOVA, credited to the Mage; byHow grows a fifth entry)", () => {
+		const { config, s } = arena(WAND);
+		s.player.x = CX;
+		s.player.z = FACE + 1.5;
+		expect(s.secrets!.byHow).toEqual([0, 0, 0, 0]);
+		const w = watch(s, config, (t) => (t === 0 ? ALT : IDLE), 10);
+		expect(w.openTick).toBe(0);
+		const sc = s.secrets!;
+		expect([sc.status, sc.openHow, sc.openedBy, sc.found]).toEqual([SecretStatus.OPEN, SecretHow.NOVA, 0, 1]);
+		expect(sc.byHow).toEqual([0, 0, 0, 0, 1]);
+		expect(openedOn(s, w.openTick)).toBe(true);
+		expect(w.broken).toBe(0);
+		expect(s.score!.counts[ScoreSource.SECRET]).toBe(1);
+	});
+
+	it("a Nova from beyond its reach does nothing (no open, no knock)", () => {
+		const { config, s } = arena(WAND);
+		s.player.x = CX;
+		s.player.z = FACE + WAND_DATA.novaRadius + 0.5 + 0.3; // the ring + the piece's hit radius, and more
+		const w = watch(s, config, (t) => (t === 0 ? ALT : IDLE), 10);
+		expect([w.openTick, w.knockTicks.size(), s.secrets!.status]).toEqual([-1, 0, SecretStatus.HIDDEN]);
+		expect(s.secrets!.byHow).toEqual([0, 0, 0, 0]);
+	});
+
+	it("her missiles knock, never open", () => {
+		const { config, s } = arena(WAND);
+		s.player.x = CX - 0.5;
+		s.player.z = FACE + 4;
+		const w = watch(s, config, (t) => (t === 0 ? FIRE : IDLE), 60);
+		expect([w.openTick, w.knockTicks.size(), s.secrets!.status]).toEqual([-1, 1, SecretStatus.HIDDEN]);
 	});
 });
