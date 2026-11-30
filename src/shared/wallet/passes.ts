@@ -8,6 +8,7 @@
  *   COSMETIC_PASSES           per universe (game.GameId): item id -> game pass id. A Robux-only item with no pass in
  *                             this universe is off sale here (a Silver-bought one stays owned). Filled by the owner
  *                             after creating the passes in Creator Hub (the Robux price is Roblox's, never code's)
+ *   COSMETIC_PASSES_TO_CREATE Robux-only items still waiting for their pass (off sale until it exists)
  *   cosmeticPassesFor / cosmeticPassIdOf / cosmeticPassItemOf   lookups
  *   parseFakePasses           the Studio fake KV_FakePasses (`off`, or one price for every Robux-only item)
  *   cosmeticPassStatusFields  what the `wallet` push says (WalletStatus.robuxItems): each Robux-only item on sale here,
@@ -36,6 +37,14 @@ export const COSMETIC_PASSES: CosmeticPassTable = new Map<number, ReadonlyMap<st
 		]),
 	],
 ]);
+
+/**
+ * Robux-only items Roblox Dungeons sells no pass for yet: OFF SALE there (cosmeticPassStatusFields lists only items
+ * with a pass), never given an invented id. **Owner:** create the pass in Creator Hub > Monetization > Passes, put
+ * its id in COSMETIC_PASSES under ROBLOX_DUNGEONS_GAME_ID and remove the item here (passes.spec keeps every Robux-only
+ * item in exactly one of the two). `dye.mage.prismatic`: the Prismatic Robe (docs/MAGE.md MG6 / MG11).
+ */
+export const COSMETIC_PASSES_TO_CREATE: ReadonlyArray<string> = table.freeze(["dye.mage.prismatic"]);
 
 /** This universe's item -> pass id map (undefined: no passes here). */
 export function cosmeticPassesFor(

@@ -52,9 +52,12 @@ describe("armory: rows", () => {
 			["deepFlask", 3],
 			["plating", 5],
 		]);
+		// docs/MAGE.md MG6: `character.mage` is in the catalogue but not listed until the menus show her (MG7).
 		expect(armoryRows("unlocks", poor).map((r) => r.itemId)).toEqual(["character.archer"]);
-		// docs/COSMETICS.md CS4: the Cosmetics tab holds every cosmetic (shared/cosmetics COSMETIC_ITEMS)
-		expect(armoryRows("cosmetics", poor).size()).toBe(COSMETIC_ITEMS.size());
+		// docs/COSMETICS.md CS4: the Cosmetics tab holds every cosmetic (shared/cosmetics COSMETIC_ITEMS) but the
+		// Mage's dyes (MG6, until MG7)
+		const mageDyes = COSMETIC_ITEMS.filter((it) => it.slot === "dye.mage").size();
+		expect(armoryRows("cosmetics", poor).size()).toBe(COSMETIC_ITEMS.size() - mageDyes);
 		expect([...ARMORY_TABS]).toEqual(["upgrades", "unlocks", "cosmetics"]);
 	});
 
@@ -173,8 +176,9 @@ describe("armory: the detail", () => {
 describe("armory: the main menu badge, the hold, the upgrades line", () => {
 	it("the badge: an affordable next level not seen in the Armory yet", () => {
 		const st = fake("90");
-		// docs/COSMETICS.md CS4: tier 2 cosmetics (80) are affordable too, after the upgrades (catalogue order)
-		const tier2 = COSMETIC_ITEMS.filter((c) => c.tier <= 2).map((c) => `${c.id}:1`);
+		// docs/COSMETICS.md CS4: tier 2 cosmetics (80) are affordable too, after the upgrades (catalogue order); not the
+		// Mage's (docs/MAGE.md MG6: not listed until MG7)
+		const tier2 = COSMETIC_ITEMS.filter((c) => c.tier <= 2 && c.slot !== "dye.mage").map((c) => `${c.id}:1`);
 		expect(affordableKeys(st)).toEqual(["vigor:1", "prospector:1", ...tier2]);
 		expect(armoryBadge(st, [])).toBe(true);
 		expect(armoryBadge(st, affordableKeys(st))).toBe(false);

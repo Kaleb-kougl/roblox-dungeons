@@ -81,13 +81,23 @@ export const COSMETIC_COLORS: { readonly [K in SolidCosmeticItemId]: HexColor } 
 	"spark.violet": "#b366ff",
 	"spark.rose": "#ff99b3",
 	"spark.orchid": "#cc33ff",
+	// docs/MAGE.md MG11: the robe (dark like the Archer's leathers; bar = its own contrast, about 1.1-1.3 : 1).
+	"dye.mage.frost": "#a0dcff",
+	"dye.mage.ivory": "#f0ead6",
+	"dye.mage.teal": "#28b4aa",
+	"dye.mage.verdant": "#3cb44b",
+	"dye.mage.cobalt": "#4068e8",
+	"dye.mage.amethyst": "#9650d2",
+	"dye.mage.bronze": "#f0a050",
+	"dye.mage.scarlet": "#e61d32",
 });
 
 /**
  * The Prismatic dyes' stops (CS10, CSD7): the colour drifts through them in order and back to the first, one segment
  * per stop over PRISMATIC.periodSec. Every stop and every interpolated sample passes the dye rules (cosmeticReport rule
  * 5). The Knight's run through his shipped dyes' hues; the Archer's through Bronze, Verdant, Teal, Frost and
- * Ivory (no five or more of her dyes loop without a red / violet / blue step dimming to the enemy bullet's outline).
+ * Ivory (no five or more of her dyes loop without a red / violet / blue step dimming to the enemy bullet's outline);
+ * the Mage's the same with her brighter Bronze (docs/MAGE.md MG11).
  */
 export const PRISMATIC_STOPS: { readonly [K in PrismaticItemId]: ReadonlyArray<HexColor> } = table.freeze({
 	"dye.knight.prismatic": table.freeze([
@@ -99,6 +109,8 @@ export const PRISMATIC_STOPS: { readonly [K in PrismaticItemId]: ReadonlyArray<H
 		"#a0dcff",
 	] as HexColor[]),
 	"dye.archer.prismatic": table.freeze(["#d89048", "#3cb44b", "#28b4aa", "#a0dcff", "#f0ead6"] as HexColor[]),
+	// docs/MAGE.md MG11: the Archer's loop with the Mage's brighter Bronze (with the Archer's it dims to 39.8).
+	"dye.mage.prismatic": table.freeze(["#f0a050", "#3cb44b", "#28b4aa", "#a0dcff", "#f0ead6"] as HexColor[]),
 });
 
 /** The Prismatic dye's tunables. */

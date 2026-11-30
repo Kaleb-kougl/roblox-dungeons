@@ -93,7 +93,10 @@ export const DAILY: DailyConfig = table.freeze({
 	// stop at a contact enemy's keep distance; daily play, hashes and scores change.
 	// 27: harder sword hits (CLAUDE.md decision log): swings 3 -> 4, the finisher 6 -> 8; daily play, hashes and scores
 	// change.
-	ruleset: 27,
+	// 28: the Mage (docs/MAGE.md MG6, MGD10): a third character, her wand and Nova, the guard-side builds learning the
+	// Nova; Riposte and Mirror Cloak dealt to her. The Daily is played as any character, so a Mage's daily run is new
+	// play (Knight and Archer replays unchanged, MGD12). The ruleset is a board scope only (never in a seed or a hash).
+	ruleset: 28,
 	labelOffset: 1,
 	yesterdayCacheSeconds: 600,
 	minEntrantsForPercentile: 20,

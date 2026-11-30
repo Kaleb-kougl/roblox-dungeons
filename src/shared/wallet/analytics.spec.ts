@@ -79,6 +79,18 @@ describe("Silver economy events (SV10)", () => {
 		expect(values.items.includes("character.archer")).toBe(true);
 		expect(values.tiers.includes("tier4")).toBe(true);
 		expect(values.levels.includes("level1")).toBe(true);
+		// docs/MAGE.md MG6: the Mage at tier 6, 1,200
+		const rich = emptyWalletDoc();
+		rich.earned = 1500;
+		const m = applyBuy(rich, "character.mage");
+		if (!m.ok) error(m.reason, 0);
+		expect(armoryPurchaseEvent(m.purchase)).toEqual({
+			kind: "custom",
+			name: WALLET_ANALYTICS_EVENT.armoryPurchase,
+			value: 1200,
+			fields: { field01: "character.mage", field02: "tier6", field03: "level1" },
+		});
+		expect(values.items.includes("character.mage")).toBe(true);
 	});
 
 	it("every SKU is unique and they stay under Roblox's 100", () => {

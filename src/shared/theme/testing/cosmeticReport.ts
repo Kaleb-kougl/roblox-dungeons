@@ -86,6 +86,7 @@ function rounded(c: Readonly<Rgb>): HexColor {
 function dyeCharacter(slot: CosmeticSlot): CharacterId | undefined {
 	if (slot === "dye.knight") return "knight";
 	if (slot === "dye.archer") return "archer";
+	if (slot === "dye.mage") return "mage";
 	return undefined;
 }
 

@@ -285,6 +285,7 @@ describe("nextGoals (SVD24)", () => {
 			["plating", 1],
 			["prospector", 4],
 			["character.archer", 1],
+			["character.mage", 1],
 		]);
 		expect(nextGoals(d).size()).toBe(0);
 	});
@@ -295,7 +296,12 @@ describe("nextGoals (SVD24)", () => {
 			["deepFlask", 1],
 			["prospector", 4],
 		]);
-		expect(nextGoals(d, 10).map((g) => g.itemId)).toEqual(["character.archer", "deepFlask", "plating"]);
+		expect(nextGoals(d, 10).map((g) => g.itemId)).toEqual([
+			"character.archer",
+			"deepFlask",
+			"plating",
+			"character.mage", // docs/MAGE.md MG6: 1,200, the dearest goal
+		]);
 		for (const g of nextGoals(emptyWalletDoc(), 99)) expect(armoryItem(g.itemId)?.kind).never.toBe("cosmetic");
 	});
 });

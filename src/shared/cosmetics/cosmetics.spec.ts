@@ -40,11 +40,8 @@ describe("COSMETIC_ITEMS", () => {
 			const slot = dyeSlotOf(c);
 			expect(DYE_SLOTS[c]).toBe(slot);
 			const dyes = cosmeticItemsOf(slot);
-			// docs/MAGE.md MG1: the Mage's slot exists, empty and out of COSMETIC_SLOTS until MG11 adds her dyes.
-			if (c === "mage") {
-				expect([slot, dyes.size(), COSMETIC_SLOTS.includes(slot)]).toEqual(["dye.mage", 0, false]);
-				continue;
-			}
+			// docs/MAGE.md MG6 / MG11: every character's slot is a COSMETIC_SLOTS slot with eight colours and a Prismatic.
+			expect([slot, COSMETIC_SLOTS.includes(slot), dyes.size()]).toEqual([slot, true, 9]);
 			const prismatic = dyes.filter((d) => isPrismaticItem(d.id));
 			expect(prismatic.map((d) => d.id)).toEqual([`${slot}.prismatic`]);
 			expect(dyes[dyes.size() - 1].id).toBe(`${slot}.prismatic`);
@@ -64,6 +61,16 @@ describe("cosmeticLookOf", () => {
 			spark: "spark.rose",
 		});
 		expect(cosmeticLookOf(DRESSED, "archer").dye).toBe("dye.archer.frost");
+		// docs/MAGE.md MG6: the Mage wears her robe's dye, never another character's
+		expect(cosmeticLookOf(DRESSED, "mage")).toEqual({
+			outline: "outline.azure",
+			trail: "trail.jade",
+			spark: "spark.rose",
+		});
+		const robed = new Map([...DRESSED, ["dye.mage", "dye.mage.cobalt"]]);
+		expect(cosmeticLookOf(robed, "mage").dye).toBe("dye.mage.cobalt");
+		expect(cosmeticLookOf(new Map([["dye.mage", "dye.archer.frost"]]), "mage")).toEqual({});
+		expect(COSMETIC_SLOTS.indexOf("dye.mage")).toBe(COSMETIC_SLOTS.indexOf("dye.archer") + 1);
 	});
 
 	it("an unknown wallet or nothing equipped is the default look; junk entries are dropped", () => {

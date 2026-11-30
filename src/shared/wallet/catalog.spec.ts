@@ -80,6 +80,17 @@ describe("ARMORY_CATALOG (Catalogue v1)", () => {
 			"spark.violet",
 			"spark.rose",
 			"spark.orchid",
+			// docs/MAGE.md MG6: the Mage's robe (COSMETIC_ITEMS' tail), then her unlock after the cosmetics' block
+			"dye.mage.frost",
+			"dye.mage.ivory",
+			"dye.mage.teal",
+			"dye.mage.verdant",
+			"dye.mage.cobalt",
+			"dye.mage.amethyst",
+			"dye.mage.bronze",
+			"dye.mage.scarlet",
+			"dye.mage.prismatic",
+			"character.mage",
 		]);
 	});
 
@@ -92,10 +103,12 @@ describe("ARMORY_CATALOG (Catalogue v1)", () => {
 			"plating:upgrade:5",
 			"prospector:upgrade:2/3/4/5",
 			"character.archer:unlock:4",
+			// docs/MAGE.md MG6 (MGD9): the next character on tier 6
+			"character.mage:unlock:6",
 		]);
 		let total = 0;
 		for (const i of v1) for (let l = 1; l <= i.tiers.size(); l++) total += itemPrice(i.id, l)!;
-		expect(total).toBe(2970);
+		expect(total).toBe(2970 + 1200);
 	});
 
 	it("the cosmetics (docs/COSMETICS.md CS4): one row per COSMETIC_ITEMS entry, one level on its slot's tiers", () => {
@@ -106,6 +119,7 @@ describe("ARMORY_CATALOG (Catalogue v1)", () => {
 		const bands: Record<string, [number, number]> = {
 			"dye.knight": [2, 6],
 			"dye.archer": [2, 6],
+			"dye.mage": [2, 6],
 			outline: [2, 5],
 			trail: [3, 7],
 			spark: [4, 7],
@@ -133,7 +147,7 @@ describe("ARMORY_CATALOG (Catalogue v1)", () => {
 	it("Robux-only items (CSD13): exactly the animated cosmetics; one level, no Silver price, no sim lever", () => {
 		const robux = ARMORY_CATALOG.filter((i) => isRobuxItem(i)).map((i) => i.id);
 		expect(robux).toEqual(COSMETIC_ITEMS.filter((c) => isPrismaticItem(c.id)).map((c) => c.id));
-		expect(robux).toEqual(["dye.knight.prismatic", "dye.archer.prismatic"]);
+		expect(robux).toEqual(["dye.knight.prismatic", "dye.archer.prismatic", "dye.mage.prismatic"]);
 		for (const id of robux) {
 			const it = armoryItem(id)!;
 			expect([it.kind, it.simLever, it.tiers.size(), itemSilverPrice(it, 1)]).toEqual([
@@ -177,14 +191,21 @@ describe("ARMORY_CATALOG (Catalogue v1)", () => {
 		expect(characterUnlock(DEFAULT_CHARACTER)).toBe(undefined);
 		for (const c of CHARACTER_IDS) {
 			if (c === DEFAULT_CHARACTER) continue;
-			// docs/MAGE.md MG1: the Mage has no unlock row until MG6 (`character.mage`, tier 6): until then nobody owns her.
-			if (c === "mage") {
-				expect(characterUnlock(c)).toBe(undefined);
-				continue;
-			}
 			expect(characterUnlock(c)?.id).toBe(characterUnlockId(c));
 		}
 		expect(itemPrice("character.archer", 1)).toBe(300);
+		// docs/MAGE.md MG6 (MGD9, owner answer 5): the Mage at tier 6, 1,200 Silver; one level, no sim lever, Silver
+		const mage = characterUnlock("mage")!;
+		expect([mage.id, mage.kind, mage.character, mage.simLever, isRobuxItem(mage)]).toEqual([
+			"character.mage",
+			"unlock",
+			"mage",
+			false,
+			false,
+		]);
+		expect([...mage.tiers]).toEqual([6]);
+		expect(itemPrice("character.mage", 1)).toBe(1200);
+		expect(itemPrice("character.mage", 2)).toBe(undefined);
 	});
 
 	it("itemPrice: unknown items and levels are undefined", () => {
