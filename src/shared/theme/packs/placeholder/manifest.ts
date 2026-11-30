@@ -412,6 +412,8 @@ export const PLACEHOLDER_MANIFEST: ThemeManifest = {
 		"bullet.player.shard": PLACEHOLDER,
 		"bullet.player.ember": PLACEHOLDER,
 		"bullet.player.bolt": PLACEHOLDER,
+		// docs/MAGE.md MG8: the wand's missile
+		"bullet.player.missile": PLACEHOLDER,
 		"tile.biome.1.floor": PLACEHOLDER,
 		"tile.biome.1.wall": PLACEHOLDER,
 		"tile.biome.2.floor": PLACEHOLDER,
@@ -636,6 +638,11 @@ export const PLACEHOLDER_MANIFEST: ThemeManifest = {
 		"sfx.enemy.healcut": SILENT,
 		"sfx.enemy.lunge": SILENT,
 		"sfx.enemy.spooked": SILENT,
+		// docs/MAGE.md MG8: the Mage's four (each falls back one step while silent: SFX_FALLBACK)
+		"sfx.mage.missile": SILENT,
+		"sfx.mage.burst": SILENT,
+		"sfx.mage.nova": SILENT,
+		"sfx.mage.ready": SILENT,
 		"music.menu": SILENT,
 		"music.biome.1": SILENT,
 		"music.biome.2": SILENT,
@@ -1498,6 +1505,8 @@ export const PLACEHOLDER_MANIFEST: ThemeManifest = {
 		"touch.hint.shrine": "Tap Accept to take the curse.",
 		"touch.hint.spectate": "Next / Prev switch who you watch.",
 		"touch.hint.mapClose": "Tap anywhere to close.",
+		// docs/MAGE.md MG8: the ALT button while the wand is in hand (the Arcane Nova)
+		"touch.alt.nova": "Nova",
 		// --- room.clear.* (docs/ROOM_CLEAR.md RC3: the room clear stamp, tally and chips) ------------------------
 		"room.clear.stamp.clear": "CLEAR",
 		"room.clear.stamp.perfect": "PERFECT",

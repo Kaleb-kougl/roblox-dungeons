@@ -1,5 +1,6 @@
 /**
- * The player's sprite inputs and animation choice: sword, bow, Knight and Archer (docs/CODEBASE_SCALE.md DX8: a pure move out of view/sprites.ts).
+ * The player's sprite inputs and animation choice: sword, bow, wand; Knight, Archer and Mage (docs/CODEBASE_SCALE.md DX8: a
+ * pure move out of view/sprites.ts; docs/MAGE.md MG8 the wand).
  *
  * @module
  */
@@ -9,6 +10,7 @@ import {
 	BOW_V_HEAVY_TICK,
 	BOW_V_SHOT,
 	HURT_INVULN_TICKS,
+	NO_WEAPON,
 	ROLL_TICKS,
 	SWORD_DATA,
 	SWORD_FINISHER,
@@ -16,6 +18,8 @@ import {
 	SWORD_V_BUSY,
 	SWORD_V_LAST,
 	SWORD_V_STEP,
+	WAND_DATA,
+	WAND_V_NOVA_TICK,
 	attackTicks,
 	bowChargeTicks,
 	playerAt,
@@ -24,7 +28,7 @@ import {
 	type SimState,
 	type WeaponsState,
 } from "shared/sim";
-import { ARCHER_SPRITE, SPRITE_ANIM_MARKS, SPRITE_VIEW } from "../config";
+import { ARCHER_SPRITE, MAGE_SPRITE, SPRITE_ANIM_MARKS, SPRITE_VIEW } from "../config";
 import {
 	IDLE,
 	clocked,
@@ -149,6 +153,8 @@ export interface PlayerSpriteInput {
 	readonly swing: SwordSwing | undefined;
 	/** The Archer only (archerSpriteInput): bowShotOf(...), the bow's shot in progress. Absent on every other visual. */
 	readonly bow?: BowShot;
+	/** The Mage only (mageSpriteInput): wandCastOf(...), the wand's cast in progress. Absent on every other visual. */
+	readonly wand?: WandCast;
 	/** Ground speed, world units / s (tickSpeed of prevX, prevZ, x, z). */
 	readonly speed: number;
 	/** The sim's render alpha. */
@@ -303,11 +309,127 @@ export function archerSpriteInput(
 	};
 }
 
+// ---------------------------------------------------------------------------------------------
+// The Mage's wand (docs/MAGE.md MG8)
+
+/** The wand's timings for the Mage's sprite, ticks. */
+export interface WandTiming {
+	/** A missile's cooldown: WAND_DATA.cooldownTicks through attackTicks (Swift Strikes, Frenzy): one throw each. */
+	readonly missileTicks: number;
+	/** The Nova's burst-and-settle (MAGE_SPRITE.novaTicks). */
+	readonly novaTicks: number;
+}
+
+/** The wand's unmodified timings; `wandTimingOf` returns this very object for a player whose run modifiers change nothing. */
+export const WAND_TIMING: WandTiming = {
+	missileTicks: WAND_DATA.cooldownTicks,
+	novaTicks: MAGE_SPRITE.novaTicks,
+};
+
+/** The wand's timings for player `playerIndex` through their run modifiers; WAND_TIMING itself when unmodified. */
+export function wandTimingOf(state: Readonly<SimState>, playerIndex: number): WandTiming {
+	const missileTicks = attackTicks(state, playerIndex, WAND_DATA.cooldownTicks);
+	if (missileTicks === WAND_TIMING.missileTicks) return WAND_TIMING;
+	return { missileTicks, novaTicks: MAGE_SPRITE.novaTicks };
+}
+
+/** What the wand is doing: a missile's throw, or the Arcane Nova's burst. */
+export type WandCastKind = "missile" | "nova";
+
+/** The wand's cast to animate: progress 0..1 through `segment` of its animation (MAGE_SPRITE.missileAnim / novaAnim). */
+export interface WandCast {
+	readonly kind: WandCastKind;
+	readonly progress: number;
+	readonly segment: AnimSegment;
+}
+
+const MAGE_MARKS = SPRITE_ANIM_MARKS.mage;
+/** A throw from its release to the clip's end (the orb out, its burst, a new orb re-forming). */
+const MISSILE_RELEASE_SEGMENT: AnimSegment = { from: MAGE_MARKS.missileRelease, to: 1 };
+/** Then the clip's start up to the release (the orb gathering, the swing): the next throw's wind-up. */
+const MISSILE_WINDUP_SEGMENT: AnimSegment = { from: 0, to: MAGE_MARKS.missileRelease };
+const NOVA_SEGMENT: AnimSegment = { from: MAGE_MARKS.novaRelease, to: 1 };
+
+/**
+ * The wand's cast to animate, from raw sim numbers of the ACTIVE set's wand slot:
+ *   tick      SimState.tick (one past the tick the sim just stepped)
+ *   cooldown  the slot's cooldown: set to the missile interval on every missile (the generic hold trigger)
+ *   novaTick  v[WAND_V_NOVA_TICK]: the tick after the last Nova (0 = none)
+ * The Nova (age tick - novaTick in [0, novaTicks)) plays [novaRelease, end) stretched over novaTicks, its burst on the
+ * cast tick. A missile (cooldown > 0, age missileTicks - cooldown) plays one whole throw over its interval starting at
+ * the release, so the orb leaves her hand on the fire tick: the first (1 - missileRelease) of the interval plays
+ * [missileRelease, end), the rest [0, missileRelease), the next missile's gather and swing (the clip loops). The Nova
+ * beats a missile (a Nova and a missile can be cast on the same tick: MG3). Undefined when the wand is idle.
+ */
+export function wandCast(
+	tick: number,
+	alpha: number,
+	cooldown: number,
+	novaTick: number,
+	timing: WandTiming = WAND_TIMING,
+): WandCast | undefined {
+	if (novaTick > 0 && timing.novaTicks > 0) {
+		const age = tick - novaTick + alpha;
+		if (age >= 0 && age < timing.novaTicks) {
+			return { kind: "nova", progress: age / timing.novaTicks, segment: NOVA_SEGMENT };
+		}
+	}
+	if (cooldown > 0 && timing.missileTicks > 0) {
+		const age = timing.missileTicks - math.min(cooldown, timing.missileTicks) + alpha;
+		if (age < timing.missileTicks) {
+			const phase = age / timing.missileTicks;
+			const release = MAGE_MARKS.missileRelease;
+			const tail = 1 - release;
+			if (phase < tail) return { kind: "missile", progress: phase / tail, segment: MISSILE_RELEASE_SEGMENT };
+			return { kind: "missile", progress: (phase - tail) / release, segment: MISSILE_WINDUP_SEGMENT };
+		}
+	}
+	return undefined;
+}
+
+/**
+ * wandCast read from a player's weapon sets: only the ACTIVE set's wand (`wandIndex` = weaponIndex(WAND_WEAPON_ID))
+ * animates. Undefined when the active set holds no wand (or wandIndex is NO_WEAPON).
+ */
+export function wandCastOf(
+	tick: number,
+	alpha: number,
+	w: Readonly<WeaponsState>,
+	wandIndex: number,
+	timing: WandTiming = WAND_TIMING,
+): WandCast | undefined {
+	if (wandIndex < 0) return undefined;
+	const active = w.sets[w.activeSet];
+	if (active === undefined || active.weapon !== wandIndex) return undefined;
+	return wandCast(tick, alpha, active.cooldown, active.v[WAND_V_NOVA_TICK], timing);
+}
+
+/** PlayerSpriteInput of the Mage: no sword swing, no bow, the wand's cast (wandCastOf). */
+export function mageSpriteInput(
+	p: Readonly<PlayerState>,
+	w: Readonly<WeaponsState>,
+	tick: number,
+	alpha: number,
+	wandIndex: number,
+	timing: WandTiming = WAND_TIMING,
+): PlayerSpriteInput {
+	return {
+		dead: p.dead !== 0,
+		rollTicks: p.rollTicks,
+		hurtTicks: p.hurtTicks,
+		swing: undefined,
+		wand: wandCastOf(tick, alpha, w, wandIndex, timing),
+		speed: tickSpeed(p.prevX, p.prevZ, p.x, p.z),
+		alpha,
+	};
+}
+
 /**
  * The sprite input of player `playerIndex` drawn as `visualId` (their class.* theme id): the Archer's
- * (ARCHER_SPRITE.visualId) reads the bow (archerSpriteInput); every other visual exactly playerSpriteInput with the
- * sword (the Knight's choices unchanged). `swordIndex` / `bowIndex`: weaponIndex of the sword / bow (NO_WEAPON if none).
- * `p`: the body as drawn (docs/LOCAL_PREDICTION.md LP5: the predicted local player); the merged player by default.
+ * (ARCHER_SPRITE.visualId) reads the bow (archerSpriteInput), the Mage's (MAGE_SPRITE.visualId) the wand
+ * (mageSpriteInput); every other visual exactly playerSpriteInput with the sword (the Knight's choices unchanged).
+ * `swordIndex` / `bowIndex` / `wandIndex`: weaponIndex of the sword / bow / wand (NO_WEAPON if none). `p`: the body as
+ * drawn (docs/LOCAL_PREDICTION.md LP5: the predicted local player); the merged player by default.
  */
 export function playerSpriteInputFor(
 	visualId: string,
@@ -316,11 +438,15 @@ export function playerSpriteInputFor(
 	alpha: number,
 	swordIndex: number,
 	bowIndex: number,
+	wandIndex: number = NO_WEAPON,
 	p: Readonly<PlayerState> = playerAt(state, playerIndex),
 ): PlayerSpriteInput {
 	const w = weaponsAt(state, playerIndex);
 	if (visualId === ARCHER_SPRITE.visualId) {
 		return archerSpriteInput(p, w, state.tick, alpha, bowIndex, bowTimingOf(state, playerIndex));
+	}
+	if (visualId === MAGE_SPRITE.visualId) {
+		return mageSpriteInput(p, w, state.tick, alpha, wandIndex, wandTimingOf(state, playerIndex));
 	}
 	return playerSpriteInput(p, w, state.tick, alpha, swordIndex, swordTimingOf(state, playerIndex));
 }
@@ -343,13 +469,36 @@ function bowChoice(bow: BowShot, speed: number, anims: SpriteAnimSource): Sprite
 	return { anim, progress: bow.progress, rate: 1, segment: bow.segment };
 }
 
+/**
+ * The Mage's wand animation (choosePlayerAnim's Nova and missile steps), or undefined: the set lacks the animation, or a
+ * missile's throw while moving at run speed (MAGE_SPRITE.missileYieldsToRun, when the set has `run`).
+ */
+function wandChoice(cast: WandCast, speed: number, anims: SpriteAnimSource): SpriteAnimChoice | undefined {
+	const anim = cast.kind === "nova" ? MAGE_SPRITE.novaAnim : MAGE_SPRITE.missileAnim;
+	if (anims.animation(anim) === undefined) return undefined;
+	if (
+		cast.kind === "missile" &&
+		MAGE_SPRITE.missileYieldsToRun &&
+		anims.animation("run") !== undefined &&
+		moveChoice("run", speed, SPRITE_VIEW.playerRunRefSpeed) !== undefined
+	) {
+		return undefined;
+	}
+	return { anim, progress: cast.progress, rate: 1, segment: cast.segment };
+}
+
 function attackAnim(anims: SpriteAnimSource, index: number): string | undefined {
 	const named = `attack.${index}`;
 	if (anims.animation(named) !== undefined) return named;
 	return anims.animation("attack") !== undefined ? "attack" : undefined;
 }
 
-/** The player's animation: death > roll > attack > hit > run > idle (file comment), skipping absent animations. */
+/**
+ * The player's animation: death > roll > attack > hit > run > idle (file comment), skipping absent animations. The
+ * Mage's wand splits the attack (docs/MAGE.md MG8): death > roll > Nova > hit > missile > run > idle: the Nova is a
+ * defensive burst worth showing through a flinch, a missile's throw is the constant background of her stream and gives
+ * way to a flinch (and to `run` while moving).
+ */
 export function choosePlayerAnim(input: PlayerSpriteInput, anims: SpriteAnimSource): SpriteAnimChoice {
 	if (input.dead) {
 		// No gameplay timer drives the player's death: it plays once at its fps and holds the last frame.
@@ -368,9 +517,18 @@ export function choosePlayerAnim(input: PlayerSpriteInput, anims: SpriteAnimSour
 			const choice = bowChoice(bow, input.speed, anims);
 			if (choice !== undefined) return choice;
 		}
+		const wand = input.wand;
+		if (wand !== undefined && wand.kind === "nova") {
+			const choice = wandChoice(wand, input.speed, anims);
+			if (choice !== undefined) return choice;
+		}
 		if (input.hurtTicks > 0 && anims.animation("hit") !== undefined) {
 			const elapsed = elapsedOf(HURT_INVULN_TICKS, input.hurtTicks, input.alpha);
 			if (elapsed < SPRITE_VIEW.playerHitTicks) return stretched("hit", elapsed, SPRITE_VIEW.playerHitTicks);
+		}
+		if (wand !== undefined && wand.kind === "missile") {
+			const choice = wandChoice(wand, input.speed, anims);
+			if (choice !== undefined) return choice;
 		}
 		if (anims.animation("run") !== undefined) {
 			const run = moveChoice("run", input.speed, SPRITE_VIEW.playerRunRefSpeed);

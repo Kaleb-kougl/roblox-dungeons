@@ -25,6 +25,11 @@
  * picks swing vs finisher). The power pellet's erases (docs/PELLETS.md PL4: in bulletsDeleted too) are no deflect: the
  * deflect reads deflectedBullets (bulletsDeleted without them), and the power pellet plays sfx.pellet.power.
  *
+ * The Mage (docs/MAGE.md MG8): the local player's wand shot plays sfx.mage.missile instead of sfx.player.shoot (solo
+ * and co-op); an Arcane Nova (StateWatch novaEdge, any player's: a teammate's quieter) sfx.mage.nova; the local Nova
+ * ready again (localNovaReady) sfx.mage.ready; the frame's missile bursts on bodies (MageCueSource, the client's
+ * MissileBursts) one sfx.mage.burst. Each falls back one step while silent (SFX_FALLBACK).
+ *
  * Boost drops (docs/BOOSTS.md B7) come from the frame's collected drop events (shared/view/boosts BoostEventSource,
  * the run view's `boostEvents`, every tick of the frame): a landing plays sfx.boost.drop (a landing out of a broken
  * piece, `fromPiece`, plays sfx.breakable.loot instead: docs/BREAKABLE_DROPS.md BL6; the drop's sound while silent;
@@ -277,6 +282,17 @@ import {
 	type GoldenRumourCueSource,
 } from "../golden";
 import { NO_SECRET_CUES, type SecretCueSource } from "../secrets/cues";
+
+/**
+ * docs/MAGE.md MG8: what the Mage's sounds need beyond the state: this frame's wand missile bursts on bodies (the
+ * client's view-side detector, shared/view MissileBursts over the player bullets).
+ */
+export interface MageCueSource {
+	readonly bursts: number;
+}
+
+/** No Mage cues (the default: a frame without the detector). */
+export const NO_MAGE_CUES: MageCueSource = table.freeze({ bursts: 0 });
 
 /** Every sound effect the game plays, by logical ID (theme manifest). */
 export const SFX = {
@@ -533,6 +549,16 @@ export const SFX = {
 	enemyHealCut: "sfx.enemy.healcut",
 	enemyLunge: "sfx.enemy.lunge",
 	enemySpooked: "sfx.enemy.spooked",
+	/**
+	 * The Mage (docs/MAGE.md MG8; the theme's MAGE_AUDIO_IDS): a missile cast (the local player's wand shot, in place of
+	 * sfx.player.shoot), a missile's burst on a body (MageCueSource.bursts), an Arcane Nova (any player's: StateWatch
+	 * novaEdge, a teammate's quieter), the Nova ready again (the local player's). Each plays its SFX_FALLBACK while
+	 * silent.
+	 */
+	mageMissile: "sfx.mage.missile",
+	mageBurst: "sfx.mage.burst",
+	mageNova: "sfx.mage.nova",
+	mageReady: "sfx.mage.ready",
 } as const;
 /**
  * One sound effect's logical id: any value of `SFX` (a theme `sfx.*` id). Every cue table of this module (priorities,
@@ -669,6 +695,10 @@ export const ALL_SFX: ReadonlyArray<SfxId> = [
 	SFX.enemyHealCut,
 	SFX.enemyLunge,
 	SFX.enemySpooked,
+	SFX.mageMissile,
+	SFX.mageBurst,
+	SFX.mageNova,
+	SFX.mageReady,
 ];
 
 /** IDs this port added to the placeholder pack (not in the web contract's AUDIO_EVENTS; theme PORT_AUDIO_EVENTS). */
@@ -786,6 +816,10 @@ export const PORT_SFX: ReadonlyArray<SfxId> = [
 	SFX.enemyHealCut,
 	SFX.enemyLunge,
 	SFX.enemySpooked,
+	SFX.mageMissile,
+	SFX.mageBurst,
+	SFX.mageNova,
+	SFX.mageReady,
 ];
 
 /**
@@ -867,6 +901,9 @@ export const PLAYER_EVENT_FIELDS: ReadonlyArray<keyof SimEvents> = [
 /** Shortest gap between two starts of the same sound, seconds (0 = once per frame at most). A pack's minInterval wins. */
 export const SFX_MIN_INTERVAL: Readonly<Partial<Record<SfxId, number>>> = {
 	[SFX.playerShoot]: 0.06,
+	/** docs/MAGE.md MG8: the missile cast (2.5 a second) and its bursts (several on one frame are one sound). */
+	[SFX.mageMissile]: 0.06,
+	[SFX.mageBurst]: 0.08,
 	[SFX.playerSwing]: 0.05,
 	[SFX.playerFinisher]: 0.05,
 	[SFX.playerDeflect]: 0.08,
@@ -1131,6 +1168,15 @@ export const SFX_PRIORITY: Readonly<Record<SfxId, number>> = {
 	[SFX.enemyHealCut]: 41,
 	[SFX.enemySpooked]: 40,
 	[SFX.enemyHeal]: 37,
+	/**
+	 * The Mage (docs/MAGE.md MG8): her cast with the bow's shot it replaces; the Nova with the sword's finisher (her
+	 * defensive burst, under the parry it often plays with); the ready tick under the shot; a burst with the build
+	 * bursts (it rides on the enemy's hurt).
+	 */
+	[SFX.mageMissile]: 52,
+	[SFX.mageNova]: 56,
+	[SFX.mageReady]: 51,
+	[SFX.mageBurst]: 45,
 	/**
 	 * A boost out of a broken piece (docs/BREAKABLE_DROPS.md BL6): just over a kill drop's landing (the rarer, chosen
 	 * reward), under the pickup; over the piece's own break (40), which plays on the same frame.
@@ -1443,6 +1489,15 @@ export const SFX_FALLBACK: Readonly<Partial<Record<SfxId, SfxId>>> = {
 	[SFX.enemyShell]: SFX.enemyBlast,
 	[SFX.enemyHealCut]: SFX.enemyBlock,
 	[SFX.enemyLunge]: SFX.enemyCharge,
+	/**
+	 * docs/MAGE.md MG8: until the Mage's clips are picked, the cast plays Soul Shards' volley (a magic shot, not the bow's
+	 * twang), the burst Volatile's burst, the Nova the builds' nova (Overflowing / Bulwark) and the ready tick the bow's
+	 * full-charge ping. One step each: the placeholder pack's targets are silent too (no sound).
+	 */
+	[SFX.mageMissile]: SFX.buildShard,
+	[SFX.mageBurst]: SFX.buildBurst,
+	[SFX.mageNova]: SFX.buildNova,
+	[SFX.mageReady]: SFX.playerCharged,
 };
 
 /** The floor modifier stings by shared/dungeon floorModifierKey (MODIFIERS.kinds' keys). */
@@ -2094,6 +2149,7 @@ export class AudioCueMapper {
 		golden: GoldenFrameSource = NO_GOLDEN_EVENTS,
 		rumour: GoldenRumourCueSource = NO_GOLDEN_RUMOUR_CUES,
 		secrets: SecretCueSource = NO_SECRET_CUES,
+		mage: MageCueSource = NO_MAGE_CUES,
 	): AudioCueList {
 		this.now = now;
 		this.pending = 0;
@@ -2122,6 +2178,8 @@ export class AudioCueMapper {
 			// Solo: the swing that was the sword's finisher plays the finisher instead.
 			if (id === SFX.playerSwing && w.swingEdge[localIndex] === SwingEdge.finisher)
 				this.cue(SFX.playerFinisher, 1);
+			// docs/MAGE.md MG8: solo, a wand shot is the Mage's cast, not the bow's twang.
+			else if (id === SFX.playerShoot && w.localWandShot) this.cue(SFX.mageMissile, 1);
 			else this.cue(id, 1);
 		}
 		if (party) {
@@ -2138,7 +2196,7 @@ export class AudioCueMapper {
 				else if (swing === SwingEdge.swing) this.playerCue(SFX.playerSwing, i, localIndex);
 			}
 			if (w.swapEdge[localIndex]) this.cue(SFX.playerSwap, 1);
-			if (events.shotsFired > 0 && w.localShot) this.cue(SFX.playerShoot, 1);
+			if (events.shotsFired > 0 && w.localShot) this.cue(w.localWandShot ? SFX.mageMissile : SFX.playerShoot, 1);
 			// Deflects: the local player's when they could have made them, else a teammate's (quiet).
 			// A guard's erases are the parry's (GP6), never also a deflect.
 			if (deflected > 0) {
@@ -2153,6 +2211,10 @@ export class AudioCueMapper {
 			}
 		}
 		if (w.localCharged) this.cue(SFX.playerCharged, 1);
+		// docs/MAGE.md MG8: an Arcane Nova (any player's: a teammate's quieter), the local Nova ready again, the bursts.
+		for (let i = 0; i < w.players(); i++) if (w.novaEdge[i]) this.playerCue(SFX.mageNova, i, localIndex);
+		if (w.localNovaReady) this.cue(SFX.mageReady, 1);
+		if (mage.bursts > 0) this.cue(SFX.mageBurst, 1);
 		if (w.roomCleared && !this.celebratesRoomClears) this.cue(SFX.roomClear, 1);
 		if (w.relicTaken) this.cue(SFX.relicTake, 1);
 		if (w.shrineUsed) this.cue(SFX.shrineUse, 1);

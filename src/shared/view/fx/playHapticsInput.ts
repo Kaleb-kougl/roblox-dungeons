@@ -21,7 +21,9 @@
  *               as a heavy / elite kill (freezeRules freezeMsFor's HEAVY_KILL_FREEZE_MS), counted for the view player
  *               only while every credited kill of the frame is theirs (the tracker does not name killers).
  *   parry       the view player's own guard that started this frame (NearMissFrame.parryCues `local`; a teammate's
- *               never), with its first frame's erases (the guard's flash count).
+ *               never), with its first frame's erases (the guard's flash count). docs/MAGE.md MG8: the view player's
+ *               own Arcane Nova (StateWatch novaEdge) is a parry-weight thump even when it erased nothing (an erasing
+ *               Nova already arrives as a parry cue: the guard's feed).
  *   hurt        the view player's hurt edge (StateWatch.hurtKind, through hurtKindLanded as the flash and freeze read it).
  *   boss        the frame's tracker events, by the freeze rules' own edges: a `bossPhase` whose freeze is asked
  *               (phase >= 2: the phase break, HPD4) and a `bossDefeated` (the death freeze and slow-mo, HPD5).
@@ -143,6 +145,8 @@ export interface PlayHapticsFacts {
 	teamPops: number;
 	/** The view player's guard that started this frame (localParryCount; undefined: none). */
 	parryCount: number | undefined;
+	/** docs/MAGE.md MG8: the view player cast an Arcane Nova this frame (StateWatch novaEdge). */
+	nova: boolean;
 	/** The view player's landed hurt edge this frame ("none": none). */
 	hurt: HurtKind;
 }
@@ -167,6 +171,7 @@ export function newPlayHapticsFacts(): PlayHapticsFacts {
 		viewPops: 0,
 		teamPops: 0,
 		parryCount: undefined,
+		nova: false,
 		hurt: "none",
 	};
 }
@@ -245,6 +250,10 @@ export class PlayHapticsInputBuilder {
 		s.viewHeavyKill = this.kills.heavy;
 		if (f.parryCount !== undefined) {
 			this.parrySlot.count = f.parryCount;
+			s.parry = this.parrySlot;
+		} else if (f.nova) {
+			// docs/MAGE.md MG8: a Nova that erased nothing still thumps like a one-bullet parry.
+			this.parrySlot.count = 1;
 			s.parry = this.parrySlot;
 		} else {
 			s.parry = undefined;

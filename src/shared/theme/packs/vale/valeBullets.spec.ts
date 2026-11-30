@@ -7,6 +7,7 @@ import { bulletArtReport } from "../../bulletArt";
 import { ThemePack, hexToColor3 } from "../../pack";
 import { PLACEHOLDER_MANIFEST } from "../placeholder";
 import type { SpriteSetAsset } from "../../types";
+import { MAGE_MISSILE_BULLET_ID } from "../../mage";
 import { sortedKeys } from "../../util";
 import { fxColorReport, validateManifest } from "../../validate";
 import { VALE_ASSET_IDS } from "./assetIds";
@@ -266,8 +267,13 @@ describe("vale bullets (docs/PROJECTILE_ART.md PA6)", () => {
 			expect([id, l !== undefined && l.sheet !== undefined]).toEqual([id, true]);
 			expect([id, VALE_BULLET_OWN_SHEETS[l.sheet!] !== undefined]).toEqual([id, true]);
 		}
+		// docs/MAGE.md MG8: the Mage's missile has a sheet of its own too, bullets-3.png (no ID until uploaded)
+		const others = [MAGE_MISSILE_BULLET_ID];
+		expect(VALE_BULLET_LAYOUTS[MAGE_MISSILE_BULLET_ID].sheet).toBe("bullets-3.png");
+		expect(VALE_BULLET_OWN_SHEETS["bullets-3.png"] !== undefined).toBe(true);
 		for (const id of sortedKeys(VALE_BULLET_LAYOUTS)) {
-			if (!ownIds.includes(id)) expect([id, VALE_BULLET_LAYOUTS[id].sheet]).toEqual([id, undefined]);
+			if (!ownIds.includes(id) && !others.includes(id))
+				expect([id, VALE_BULLET_LAYOUTS[id].sheet]).toEqual([id, undefined]);
 		}
 		const file = VALE_BULLET_LAYOUTS["bullet.enemy.flame"].sheet!;
 		const sheet = VALE_BULLET_OWN_SHEETS[file];

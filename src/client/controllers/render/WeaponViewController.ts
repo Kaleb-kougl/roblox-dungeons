@@ -15,18 +15,31 @@ import {
 	bowAssistAim,
 	bowCharge,
 	bowChargeTicks,
+	partySize,
 	playerAt,
 	swordGuard,
 	swordGuardHalfAngleCos,
 	swordGuardTicks,
+	WAND_WEAPON_ID,
 	weaponIndex,
 	weaponsAt,
 	type SimState,
 	type WeaponSlotState,
 	type WeaponsState,
 } from "shared/sim";
-import type { ColorRole } from "shared/theme";
-import { MARKING_VIEW, RENDER_ORDER, WEAPON_VIEW, arc, heading, lerp, ray, sector } from "shared/view";
+import { MAGE_SPELL_ROLE, type ColorRole } from "shared/theme";
+import {
+	MAGE_VIEW,
+	MARKING_VIEW,
+	RENDER_ORDER,
+	WEAPON_VIEW,
+	arc,
+	heading,
+	lerp,
+	novaRingOf,
+	ray,
+	sector,
+} from "shared/view";
 import { tickDeflectedBullets } from "shared/view/pellets";
 import { SimController } from "../game/SimController";
 import { ThemeController } from "../game/ThemeController";
@@ -35,6 +48,8 @@ import { DashLayer } from "./DashLayer";
 const RENDER_STEP = "KV_Weapons";
 const TAU = 2 * math.pi;
 const WINDUP_TRANSPARENCY = 0.5;
+/** docs/MAGE.md MG8: the Nova ring once it stops expanding (the reach, read after the burst) is drawn this faint. */
+const NOVA_HOLD_TRANSPARENCY = 0.5;
 /** Scratch: the full charge's aim-assisted direction (bowAssistAim). */
 const assistDir = { x: 0, z: 1 };
 
@@ -58,8 +73,11 @@ function indexOrNone(id: string): number {
  *             pellet's erases, docs/PELLETS.md PL4, are not the guard's: tickDeflectedBullets)
  *   charge    the bow's charge: a ring filling around the player plus an aim line, accent colour when full; a heavy
  *             arrow's release flashes an expanding ring
+ *   nova      docs/MAGE.md MG8: every player's Arcane Nova (the merged wand slot's WAND_V_NOVA_TICK, drawn on the body
+ *             as drawn, as the guard is: MG0 finding 7): a ring expanding to the Nova's reach in 0.2 s with two inner
+ *             rings, then the reach held faint (shared/view novaRingOf); a teammate's too (her cover is theirs)
  * Colours are theme roles: playerBullet (swings, charge), uiAccent (finisher, wind-up, full charge), uiMana (guard),
- * damageNumber (blade, flashes).
+ * damageNumber (blade, flashes), the Mage's spell colour MAGE_SPELL_ROLE (the Nova).
  */
 @Controller({})
 export class WeaponViewController implements OnStart {
@@ -85,8 +103,10 @@ export class WeaponViewController implements OnStart {
 		const flash = layer("Flash", "damageNumber");
 		const charge = layer("Charge", "playerBullet");
 		const full = layer("ChargeFull", "uiAccent");
-		const layers = [swing, finisher, blade, windup, guard, flash, charge, full];
-		const idx = { bow: NO_WEAPON, sword: NO_WEAPON, resolved: false };
+		const nova = layer("Nova", MAGE_SPELL_ROLE);
+		const novaHold = layer("NovaHold", MAGE_SPELL_ROLE, NOVA_HOLD_TRANSPARENCY);
+		const layers = [swing, finisher, blade, windup, guard, flash, charge, full, nova, novaHold];
+		const idx = { bow: NO_WEAPON, sword: NO_WEAPON, wand: NO_WEAPON, resolved: false };
 
 		RunService.BindToRenderStep(
 			RENDER_STEP,
@@ -98,8 +118,10 @@ export class WeaponViewController implements OnStart {
 					if (!idx.resolved) {
 						idx.bow = indexOrNone(BOW.id);
 						idx.sword = indexOrNone(SWORD.id);
+						idx.wand = indexOrNone(WAND_WEAPON_ID);
 						idx.resolved = true;
 					}
+					this.drawNovas(s, this.sim.getAlpha(), idx.wand, nova, novaHold);
 					this.draw(s, this.sim.getAlpha(), idx, {
 						swing,
 						finisher,
@@ -114,6 +136,34 @@ export class WeaponViewController implements OnStart {
 				for (const l of layers) l.finish();
 			},
 		);
+	}
+
+	/**
+	 * docs/MAGE.md MG8: every living player's Arcane Nova ring, centred on the body as drawn (the predicted local
+	 * player; the merged one otherwise), from the merged wand slot.
+	 */
+	private drawNovas(
+		s: Readonly<SimState>,
+		alpha: number,
+		wandIndex: number,
+		expand: DashLayer,
+		hold: DashLayer,
+	): void {
+		if (wandIndex === NO_WEAPON) return;
+		for (let i = 0; i < partySize(s); i++) {
+			const ring = novaRingOf(s, i, alpha, wandIndex);
+			if (ring === undefined || !(ring.radius > 0)) continue;
+			const p = this.sim.getDrawnPlayer(s, i);
+			if (p.dead !== 0) continue;
+			const px = lerp(p.prevX, p.x, alpha);
+			const pz = lerp(p.prevZ, p.z, alpha);
+			if (ring.expanding) {
+				arc(expand, px, pz, ring.radius, 0, TAU);
+				for (const f of MAGE_VIEW.novaFill) arc(expand, px, pz, ring.radius * f, 0, TAU);
+			} else {
+				arc(hold, px, pz, ring.radius, 0, TAU);
+			}
+		}
 	}
 
 	private draw(

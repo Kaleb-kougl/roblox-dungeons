@@ -1151,3 +1151,109 @@ icon (the pyromancer square until `ui.character.mage` art exists); a member with
 tests (the 3 failures of the first run fixed: the specs still expected two characters); then `view/menu`,
 `view/hud/archerHud`, `view/silver` 403 / 403 passed. `tsc --noEmit`, eslint and prettier on every changed file,
 `check:docs`, `check:locals` (none at or above 185): clean.
+
+## MG8 (as built)
+
+**Built** (2026-11-30): the Mage in the run's view, her sounds and haptic. Presentation and client only: no sim,
+dungeon, lockstep, hash or replay change (the wand's state is read, never written).
+
+- **Visual per player**: nothing to change; `playerVisualIdOf` already reads `characterDef("mage").visualId`
+  (`class.pyromancer`) and `characterOfWeapons` knows the wand loadout (MG1).
+- **Sprite input** (`view/sprites/player.ts`, `MAGE_SPRITE` in `view/config.ts`): `WandTiming` / `WAND_TIMING` /
+  `wandTimingOf` (the missile interval through `attackTicks`: Swift Strikes, Frenzy), `wandCast(tick, alpha, cooldown,
+  novaTick)` / `wandCastOf` / `mageSpriteInput`, `PlayerSpriteInput.wand`. A missile plays one whole `attack.1` throw
+  per interval phased to the release: the first (1 - `missileRelease`) of the interval plays `[missileRelease, end)`
+  (kept index 4 [f7], the orb out in front, on the fire tick), the rest `[0, missileRelease)` (the next gather and
+  swing; the clip loops). The Nova plays `attack.2`'s `[novaRelease, end)` from the cast tick (index 2 [f8], the white
+  flash, on the frame after the cast) over `MAGE_SPRITE.novaTicks` 26 (six frames at 14 fps), keyed off
+  `WAND_V_NOVA_TICK` like the bow's `V_HEAVY_TICK`; the Nova beats a missile cast the same tick. **Priority (decided):
+  death > roll > Nova > hit > missile > run > idle**: the Nova is a defensive burst worth showing through a flinch; the
+  throw is the stream's constant background, so a flinch and the run loop win over it (`missileYieldsToRun`, the
+  Archer's `streamYieldsToRun`). `playerSpriteInputFor(visualId, state, i, alpha, swordIndex, bowIndex, wandIndex =
+  NO_WEAPON, p)`: **signature change**, `wandIndex` inserted before the optional drawn body (its one caller,
+  `PlayerViews`, passes its new `wand()` index; the Archer spec's six-argument calls are unchanged).
+- **The Nova ring** (`view/mage.ts` `novaRing` / `novaRingOf`, `view/mageConfig.ts` `MAGE_VIEW`): drawn by
+  `WeaponViewController.drawNovas` for **every living player** (a teammate's cover is theirs too), centred on the body
+  as drawn (`getDrawnPlayer`: the predicted local Mage), from the merged wand slot (MG0 finding 7): a dashed ring
+  expanding to `novaRadius` over `novaExpandTicks` 12 (0.2 s) with two inner rings (`novaFill` 0.45 / 0.75), then the
+  reach held faint (`NovaHold` layer, transparency 0.5) for `novaHoldTicks` 10. Colour: `MAGE_SPELL_ROLE` =
+  `class.pyromancer` (theme `mage.ts`; arcane blue after MG9). **No new art**: the weapon markings' dash layers (the
+  guard's language), so nothing to upload; `fx.*` sprites are capped at `FX_SPRITE_MAX_TILES` 3, under the Nova's 4.8.
+  The guard's `fx.guard.shield` stays the sword's; the Nova's cue is the ring, its sound and its haptic.
+- **ALT cooldown** (`view/hud/altCooldown.ts`): `GameSnapshot.altCooldown` (new field: `altCooldownOf`, the wand in
+  hand's `wandNovaCooldown`, 0 for any other weapon; in `snapshotsEqual`). The weapon panel's wand slot gains an ALT
+  glyph (`altGlyphBox`: a square at the slot's right end, the ALT binding's name, uiAccent when ready) under a shade over
+  its cooling share (`cooldownWipeKeys`: a UIGradient's transparency step, top first, draining as the Nova returns).
+  Touch: the ALT button reads **`Nova`** (`touchAltLabelKey`: `touch.alt.nova` with the wand in hand, new string, l10n
+  context) and carries the same shade as a child circle under its word (`makeShade` / `updateAlt` in
+  `TouchControlsController`). **No box moves**: the slot and the touch layout are unchanged (the touch layout and HUD
+  footprint specs pass untouched).
+- **The missile's look** (docs/PROJECTILE_ART.md's pipeline): theme `bullet.player.missile` (`MAGE_MISSILE_BULLET_ID`,
+  appended to `BULLET_IDS`; placeholder: a neon bolt in `MAGE_SPELL_ROLE`); `PlayerBulletLook.MISSILE` 6 for any
+  **wand shot** (kind PLAYER + the wand's source: `isWandShot`; Mirror Cloak's returns off her Nova draw as hers too:
+  the payload alone, no velocity in the look callback), trailed like the shard. Vale: atlas set `bullet.player.missile`
+  (the yellow bolt `P1 Bullet_Yellow.png`, recoloured into an arcane ramp at the shard's luminance stops, mean
+  `#5891f8`, 79.6 CIE76 from the nearest gate colour) in **its own sheet `bullets-3.png`** (8 x 57), so `bullets.png`
+  and every uploaded cell stay put (`--only bullets`: `bulletLayout.ts` gained one layout and one own sheet, nothing
+  else). Oriented along its velocity like every bullet sprite. **Upload: `art/upload/bullets-3.png`**, its id into
+  `assetIds.ts`; until then the placeholder bolt.
+- **The burst flash**: no sim event exists for a burst, so the view reads it from the player bullet impacts
+  (`BulletImpacts`): a wand shot that vanished within `burstSlackTiles` 0.4 of a body (alive, or its corpse on the kill
+  tick: `missileBurstAt`) burst; one by a wall shows the plain impact. FxSpriteController calls `bulletHit(x, z,
+  MAGE_VIEW.burstScale)` (new optional `scale` on the mapper: fx.bullet.hit at the splash's 1.2-tile diameter, 2.4 x).
+  Needs the pack's `fx.bullet.hit` (vale has it).
+- **Sounds** (theme `MAGE_AUDIO_IDS`, appended to `PORT_AUDIO_EVENTS`; `SFX.mageMissile` / `mageBurst` / `mageNova` /
+  `mageReady`; priorities 52 / 45 / 56 / 51): the local wand shot plays `sfx.mage.missile` **instead of** the bow's
+  twang (solo and co-op); any player's Nova `sfx.mage.nova` (StateWatch `novaEdge`, a teammate's quieter); the local
+  Nova ready `sfx.mage.ready` (`localNovaReady`); the frame's bursts `sfx.mage.burst` (`MageCueSource.bursts`, the new
+  last mapper argument, from AudioController's own `MissileBursts`). **No new upload**: silent in both packs, each
+  falls back one step to an uploaded clip (`SFX_FALLBACK`): Soul Shards' volley (Magic2), Volatile's burst
+  (Explosion2), the builds nova (Alert5), the bow's full-charge ping (Magic4). The owner picks real clips with
+  `art/audio.json` + `audio:build` later (no entry added there).
+- **Haptic** (docs/HAPTICS.md): `PlayHapticsFacts.nova` (HapticsController: the view player's `novaEdge`); a Nova that
+  erased nothing thumps as a one-bullet `parry`; an erasing Nova already arrives as the guard feed's parry cue (its
+  count, `parryBig` from 4).
+- Watch (`view/watch.ts`): `novaEdge[i]`, `localWandShot`, `localNovaReady`.
+
+**Deviations.** The burst is read view-side (no sim feed: MG8 is presentation only), so a missile that vanishes at a
+wall within 0.4 tiles of a body flashes big, and a missile whose body moved more than that in one rendered frame
+flashes small. Mirror Cloak's returns (wand source) draw as missiles. The Nova ring is the dashed marking, not sprite
+art. `playerSpriteInputFor`'s parameter order (above).
+
+Specs: **`view/mage.spec.ts`** (18): the throw's segments and frames (index 4 on the fire tick, index 3 just before the
+next), the Nova's (index 2 on the cast frame, 7 at the end), the Nova over a missile, Swift Strikes' interval; the
+priority table, the throw yielding to run, a set without the wand's animations; the built set's two attacks; a real
+wand run (missile release on the press tick and every 24 ticks, the Nova on its cast tick; the Mage's visual reads the
+wand, the Knight's and the Archer's never); the ring's timing and the merged slot; the cooldown 1 -> 0.5 -> 0 over
+240 ticks, the snapshot's field; the sweep's keypoints (strictly increasing, shade on top, none when ready) and the
+glyph box; the touch word; the missile look (a contract bullet, trailed) and the payload test; `missileBurstAt` at its
+reach; `MissileBursts` counting only wand shots beside a body; the watch's edges on a real run; the sounds solo (a
+wand shot is the cast, the Nova, ready, bursts) and their fallbacks; the haptic. Changed: `view/buildBullets.spec`
+(seven looks, three trailed), `theme/builds.spec` and `theme/enemyVariants.spec` (the bullet ids checked with `runOf`
+instead of from the list's end, DX4), `theme/packs/vale/valeBullets.spec` (the missile's own sheet).
+`docs/FACTS.md` regenerated (PORT_AUDIO_EVENTS 119, REQUIRED_ASSET_IDS 224, REQUIRED_STRING_KEYS 715).
+
+**Studio (owner), items 3-6** (with the art uploaded for item 3; the capsule and the placeholder bolt otherwise):
+(3) Play solo as the Mage (`KV_FakeWallet` `0;character.mage:1`): idle, run, roll (Space), the hit flinch, death;
+the rim on every biome (`KV_DevFloor` through the biomes); holding FIRE while standing plays the throw with the orb
+leaving her hand as each missile appears, while walking the run loop; ALT plays the burst with its white flash on the
+cast. (4) Missiles: an arcane-blue bolt with a trail (the placeholder neon until `bullets-3.png` is uploaded), curving
+onto enemies; the impact on a body is a larger flash (about 1.2 tiles), on a wall the small one; in a Knight + Mage
+party the missiles read as hers. (5) The Nova: a blue dashed ring growing to about 2.4 tiles in 0.2 s, then holding
+faintly; `sfx.mage.nova` (the builds nova's clip until her own) plus PARRY! and the parry sound when it erases; a pad
+thump (gamepad, Vibration on) and a phone buzz (touch, Vibration on) even with nothing erased; the weapon panel's
+wand slot shows the ALT key's name shaded from the top after a cast, draining over 4 s, then lit with the ready ping;
+on touch the ALT button reads `Nova` with the same shade (no button moved); a teammate's Nova ring shows too.
+(6) A Shieldwall broken, a lunging Jackal stopped, a cracked wall opened by the Nova (MG3's rules, now visible);
+Riposte's wave and Mirror Cloak's returns (drawn as her bolts) after a Nova.
+
+**Ran** (build of the final tree): `view/mage` + `view/mageArt` 22 / 22; `shared/theme` 71 suites / 834 tests (3
+failures first: the two end-pinned bullet specs and the vale own-sheet spec, fixed as above); `view/audio`,
+`view/fx`, `view/sprites`, `view/archerSprite`, `view/mage`, `view/bullets`, `view/buildBullets`, `view/watch`,
+`view/characters`: 63 suites / 943 tests (the look list spec fixed, then 5 / 5); `view/hud`, `view/menu`,
+`shared/play`: 88 / 1,251. `tsc --noEmit`, eslint and prettier on every changed file, `check:docs`, `docs:check`,
+`check:locals` (none at or above 185), `check:kvnames`, `check-asset-ids`, `check:autolocalize`, `test:l10n` (36),
+`l10n:check` (0 errors), `npm run facts`. Art: `node scripts/art/build-atlases.js --only bullets` (gates printed:
+the missile 79.6 from the enemy bullet). **Not run**: the full suite / `npm run verify` (per the brief); the client
+code (CharacterScreen, WeaponPanel, TouchControlsController, WeaponViewController, PlayerViews, FxSpriteController,
+AudioController, HapticsController) runs only in Studio.

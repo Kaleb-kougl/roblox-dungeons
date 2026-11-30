@@ -87,3 +87,5 @@ export * from "./contribution";
 export * from "./contributionUi";
 export * from "./recapViews";
 export * from "./overcapPopDuck";
+// docs/MAGE.md MG8: the ALT cooldown sweep and the touch ALT word
+export * from "./altCooldown";

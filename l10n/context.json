@@ -4457,6 +4457,10 @@
 		"note": "Label on an on-screen touch control (phones / tablets): the secondary-action stick (guard with the sword, or charge a heavy bow shot). \"Alt\" is short for alternate; any short word for \"secondary\" works. Drawn inside a round button about 60-100 px wide (text shrinks); the tutorial's touch prompts name this button by this exact word.",
 		"max": 8
 	},
+	"touch.alt.nova": {
+		"note": "Label on an on-screen touch control (phones / tablets): the secondary-action button while playing the Mage (the wand character): it casts her Arcane Nova, a burst of arcane magic around her that clears nearby enemy bullets. Same button as touch.alt, its word for the Mage; keep it the spell's short name. Drawn inside a round button about 60-100 px wide (text shrinks).",
+		"max": 8
+	},
 	"touch.attack": {
 		"note": "Label on an on-screen touch control (phones / tablets): the attack stick (hold to attack; drag to aim). Drawn inside a round button about 60-100 px wide (text shrinks); the tutorial's touch prompts name this button by this exact word.",
 		"max": 8

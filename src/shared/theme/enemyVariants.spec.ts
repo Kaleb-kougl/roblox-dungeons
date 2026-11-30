@@ -24,7 +24,6 @@ import { runOf } from "./testing";
 import { COLOR_ROLES, type ColorRole } from "./types";
 import { deepClone, sortedKeys, type Obj } from "./util";
 import { validateManifest } from "./validate";
-import { BUILD_BULLET_IDS } from "./builds";
 import {
 	AFFIX_COLOR_RULES,
 	GOO_COLOR_RULES,
@@ -182,9 +181,11 @@ describe("enemy variants: contract", () => {
 		expect(GOO_BULLET_ID).toBe("bullet.enemy.goo");
 		// After the web build's six; only docs/NEW_ENEMIES.md's strike, docs/NEW_ENEMIES_2.md's hook and flame and
 		// docs/BUILDS.md's effect bullets come after it.
-		const later = 2 + BUILD_BULLET_IDS.size();
-		expect(BULLET_IDS[BULLET_IDS.size() - 2 - later]).toBe(GOO_BULLET_ID);
-		expect(BULLET_IDS[BULLET_IDS.size() - 1 - later]).toBe("bullet.enemy.strike");
+		// docs/CODEBASE_SCALE.md DX4: a run, never a position from the list's end (later features append)
+		expect(runOf(BULLET_IDS, [GOO_BULLET_ID, "bullet.enemy.strike"])).toEqual([
+			GOO_BULLET_ID,
+			"bullet.enemy.strike",
+		]);
 		expect([has(REQUIRED_ASSET_IDS, GOO_BULLET_ID), slotFor(GOO_BULLET_ID)?.slot]).toEqual([true, "bullet"]);
 		expect([ENEMY_GOO_ROLE, has(COLOR_ROLES, ENEMY_GOO_ROLE)]).toEqual(["enemyGoo", true]);
 	});
