@@ -46,11 +46,17 @@ function lobbies(): Lobbies {
 	return new Lobbies({ newId: () => `id-${++ids}` });
 }
 
-function ctx(now = 0, opts: { busy?: number[]; friends?: AreFriends } = {}): LobbyContext {
+/** `inviteBusy` set: the invite rule's own busy list (docs/INVITES.md ID8); unset: invites fall back to `busy`. */
+function ctx(now = 0, opts: { busy?: number[]; inviteBusy?: number[]; friends?: AreFriends } = {}): LobbyContext {
 	const busy = opts.busy ?? [];
+	const inviteBusy = opts.inviteBusy;
 	return {
 		now,
 		busyReason: (id) => (busy.includes(id) ? `player ${id} is busy` : undefined),
+		inviteBusyReason:
+			inviteBusy !== undefined
+				? (id) => (inviteBusy.includes(id) ? `player ${id} is in a run` : undefined)
+				: undefined,
 		areFriends: opts.friends ?? NO_FRIENDS,
 	};
 }
@@ -227,6 +233,26 @@ describe("Lobbies: invites", () => {
 		expect(code(l.invite(B, A, ctx()))).toBe("alreadyInvited"); // per lobby, whoever sent it
 		expect(code(l.invite(C, A, ctx()))).toBe("ok"); // another lobby may invite the same player
 		expect(l.invitesFor(A, 0).size()).toBe(2);
+	});
+
+	it("docs/INVITES.md ID8: inviteBusyReason, when given, judges invites and joins by a live invite", () => {
+		const l = lobbies();
+		const lobby = create(l, HOST);
+		const open = create(l, C, { visibility: "open" });
+		// A is busy (the tutorial) but not for invites: invited, and the invite lets A in.
+		const tutorial = ctx(0, { busy: [A], inviteBusy: [] });
+		expect(code(l.invite(HOST, A, tutorial))).toBe("ok");
+		expect(code(l.join(A, open.lobbyId, tutorial))).toBe("busy"); // no invite there: busyReason
+		expect(code(l.join(A, lobby.lobbyId, tutorial))).toBe("ok");
+		expect(lobby.members).toEqual([HOST, A]);
+		// B is busy for invites too (a party run): refused both ways, even with an invite made before.
+		expect(code(l.invite(HOST, B, ctx(0, { busy: [B], inviteBusy: [B] })))).toBe("busy");
+		expect(code(l.invite(HOST, B, ctx()))).toBe("ok");
+		expect(code(l.join(B, lobby.lobbyId, ctx(0, { busy: [B], inviteBusy: [B] })))).toBe("busy");
+		// Platform invites (players absent from this server) follow the same rule.
+		const r = l.platformInvites(HOST, [D, 66], ctx(0, { busy: [D, 66], inviteBusy: [66] }));
+		expect(r.ok && r.invites.map((inv) => inv.toUserId)).toEqual([D]);
+		expect(r.ok && r.refusals.map((x) => [x.userId, x.code])).toEqual([[66, "busy"]]);
 	});
 
 	it("caps each member's live invites", () => {

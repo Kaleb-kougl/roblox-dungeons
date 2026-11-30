@@ -7,7 +7,9 @@ import {
 	pauseButtonSlot,
 	pauseOverlayShown,
 	robloxButtonsEnd,
+	tutorialInviteSlot,
 	type PauseView,
+	type TutorialInviteView,
 } from ".";
 
 const RUNNING: PauseView = {
@@ -25,6 +27,31 @@ const RUNNING: PauseView = {
 function view(over: Partial<PauseView>): PauseView {
 	return { ...RUNNING, ...over };
 }
+
+describe("tutorial invites (docs/INVITES.md ID8)", () => {
+	const PLAYING: TutorialInviteView = { ...RUNNING, tutorial: true, confirmOpen: false, pending: true };
+	const at = (over: Partial<TutorialInviteView>) => tutorialInviteSlot({ ...PLAYING, ...over });
+
+	it("a badge while the tutorial is played, the toasts over its pause overlay", () => {
+		expect(at({})).toBe("badge");
+		expect(at({ paused: true })).toBe("toasts");
+	});
+
+	it("nothing without an invite, outside a tutorial being played, or under anything on top", () => {
+		expect(at({ pending: false })).toBe("none");
+		expect(at({ pending: false, paused: true })).toBe("none");
+		expect(at({ tutorial: false })).toBe("none"); // other runs keep the run badge (MenuLayer)
+		expect(at({ tutorialEnded: true })).toBe("none"); // the outro: the tutorial is over
+		expect(at({ active: false })).toBe("none");
+		expect(at({ playing: false })).toBe("none");
+		expect(at({ coop: true, coopOverlay: true })).toBe("none");
+		expect(at({ paused: true, confirmOpen: true })).toBe("none"); // Skip the tutorial? owns the overlay
+		expect(at({ paused: true, panelOpen: true })).toBe("none");
+		expect(at({ paused: true, robloxMenuOpen: true })).toBe("none");
+		expect(at({ paused: true, menuScreen: true })).toBe("none");
+		expect(at({ menuScreen: true })).toBe("none");
+	});
+});
 
 describe("pause overlay", () => {
 	it("shows for a paused solo run and the open party overlay", () => {

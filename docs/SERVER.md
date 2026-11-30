@@ -521,7 +521,8 @@ invites, host-only kick / visibility / name / transfer / start, ready + countdow
   retried after `retrySeconds`; a known answer is refreshed after `refreshSeconds`). A landed answer that changed marks
   the lists dirty. Pairs with a new player are prefetched on PlayerAdded and forgotten on PlayerRemoving.
 - **Busy** = `RunSessionService.busyReason` (a member of an unconcluded party run, or playing the first-run tutorial:
-  "Onboarding (tutorial)" below). A player in a solo run is NOT busy:
+  "Onboarding (tutorial)" below). Invites and joins by a live invite use `inviteBusyReason` instead (the party run
+  only: a player in the tutorial can be invited and accept, docs/INVITES.md ID8). A player in a solo run is NOT busy:
   they can be invited and join (their client shows a badge); a party start abandons their solo run.
 - **Run handoff.** A due countdown hands the run to `RunSessionService.startLobbyRun(start)`. Party: the run is created
   and announced (`partyRunStarted` with `lobbyId`, "Co-op lockstep" above). Solo (one member): the client gets
@@ -629,7 +630,7 @@ No lobby activity feed exists (`LobbyView` has none), so a platform invite shows
 
 Studio recipe (Test > Clients and Servers): set `KV_FakePartyId` = `"p1"` on Workspace before Start with 3 players
 -> the second arrival makes a Closed lobby hosted by the first (a first-run player in the tutorial is busy: they get
-a party invite and the second hosts), the third joins it. Invites: player 1 creates a lobby and presses Invite
+a party invite, answerable from the tutorial's pause overlay, and the second hosts), the third joins it. Invites: player 1 creates a lobby and presses Invite
 friends with `KV_FakeInviteRecipients` = `"-2,-9"` on Player1 -> `-9` (not in the server) shows as "Invited
 (Roblox)" in the room, `-2` is refused as a platform invite (`PLATFORM_INVITE_SKIPPED ... badRequest`: players here
 get `lobbyInvite`); for an arrival, copy
@@ -796,7 +797,7 @@ Custom events (`LogCustomEvent`; fields are `CustomField01..03`):
 | `TutorialLessonHits` | harmless hits while the lesson was current (1..500) | lesson step id | attempt entry | attempt device | the same report, only when hits > 0 |
 | `TutorialStuck` | seconds on one prompt with no progress (0..900) | prompt id (shared/tutorial `TUTORIAL_PROMPT_IDS`) | attempt entry | attempt device | a `tutorialStuck` report, once per prompt per attempt, at most 6 per attempt |
 | `TutorialSkipped` | last lesson step reached in the attempt (0 = none) | current step id (`TUTORIAL_STEPS` id or `none`) | attempt entry | attempt device | `tutorialFinished` skipped (an open attempt) |
-| `TutorialAbandoned` | last lesson step reached | current step id | attempt entry | `leave` / `partyRun` | the player left the game with an attempt open, or a party run took it (`leaveTutorial`) |
+| `TutorialAbandoned` | last lesson step reached | current step id | attempt entry | `leave` / `partyRun` / `invite` | the player left the game with an attempt open, a party run took it, or they joined a lobby by an invite accepted in the tutorial (`leaveTutorial`; docs/INVITES.md ID8) |
 | `TutorialRestarted` | last lesson step reached | current step id of the replaced attempt | | | `tutorialStarted({ entry: "restart" })` while an attempt was open |
 | `TutorialOutroChoice` | seconds on the outro (0..3600): a choice reports the client's seconds the card was open; `left` is the server's time from the completed finish to the leave (the beat before the card included; may fire before the card showed) | `firstRun` / `again` / `menu` / `left` | entry of the finished attempt | | the outro closed (`onboardingReport` outro, once per completed attempt), or `left` when the player left on it |
 | `OnboardingGate` | 1 | `tutorial` / `invited` / `party` / `done` / `loadFailed` / `timeout` / `forced` | | | `onboardingReport` gate, once per session, any player (a reason contradicting the server's doc / intent is logged anyway, with a `GATE_CONTRADICTS` warning) |
@@ -920,7 +921,8 @@ menu replay never touches this funnel.
 logs `TutorialAbandoned` (`leave`), else an open outro logs `TutorialOutroChoice` `left` with the SERVER's seconds,
 counted from the `completed` finish: they include the outro beat (`TUTORIAL.outroDelaySeconds`) before the card, and a
 `left` can fire during the beat, before the card was ever seen (the choices use the client's seconds on the card). A
-party run taking an open attempt (`leaveTutorial`) logs `TutorialAbandoned` (`partyRun`). The doc is saved at the
+party run taking an open attempt (`leaveTutorial`) logs `TutorialAbandoned` (`partyRun`), a lobby joined by an invite
+accepted in the tutorial (`invite`, docs/INVITES.md ID8) the same. The doc is saved at the
 leave, then HELD in the cache (with the Player) until `RunValidationService.waitUntilIdle(player)` returns, as
 TelemetryService does for its session summary, and only then released (saved again when dirty): a solo run whose final
 arrived before the leave keeps validating, and its acceptance still logs `NewPlayerRun` and writes `newRuns`. A rejoin
@@ -942,14 +944,18 @@ server, or whose join load failed, are skipped. A player who joined before `firs
 
 **Lobbies busy.** While `isInTutorial`, the player is busy for lobbies: `RunSessionService.busyReason` (what
 LobbyService passes to `Lobbies` as `busyReason`) adds `tutorialBusyReason` to the registry's (an unconcluded party
-run), so the same `busy` refusals apply as for a party member: they cannot create or join a lobby or be invited
+run), so the same `busy` refusals apply as for a party member: they cannot create a lobby or join one from the browser
 (`lobby.err.busy`), the host's Start is refused while they are in its lobby, and a countdown whose member started
 the tutorial since is cancelled when it ends (`Lobbies.tick`; countdownCancelled notice with the reason).
 `startLobbyRun` re-checks every member for the tutorial before the handoff (party and solo), so a lobby never pulls a
 player out of it. A player already in a lobby who starts the tutorial (main menu -> Tutorial) stays a member; the
 lobby just cannot start until they finished or skipped. A party run that does start ends every member's tutorial
 attempt (`leaveTutorial`, logged as `TutorialAbandoned` `partyRun`: their clients switched runs), and a late `tutorialStarted` from a member of an
-unconcluded party run is ignored (`setPartyRunCheck`), so nobody stays busy by mistake. The tutorial world itself is
+unconcluded party run is ignored (`setPartyRunCheck`), so nobody stays busy by mistake. **Invites** (docs/INVITES.md
+ID8) are the exception: `Lobbies` judges an invite and a join by a live invite with `inviteBusyReason`
+(`RunSessionService.inviteBusyReason`: the registry's busy, without the tutorial), so a player in the tutorial can be
+invited and accept; the join (`RunSessionService.joinedLobby`) ends their attempt (`leaveTutorial` `invite`, logged as
+`TutorialAbandoned` `invite`; not done: a later first-run join plays it again). The tutorial world itself is
 in `SERVER_REFUSED_WORLDS`: every `RunSessionRegistry.start` (ranked `startRun`, lobby party and solo starts) answers
 `unknown_world` for it.
 

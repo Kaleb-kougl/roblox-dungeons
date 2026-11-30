@@ -143,8 +143,9 @@ task in its own doc, then run the script again (docs/CODEBASE_SCALE.md DX11).
 
 ### INVITES.md
 
-- [ ] I7. Telemetry. → Verify: no `ANALYTICS_FAILED` through send -> arrive -> join, and party grouping. Server half done (InviteService / LobbyService log… (`docs/INVITES.md` line 255)
-- [ ] I9. Published playtest. Two friend accounts (three for party): invite from a lobby (Open and Closed), from the menu, to an offline friend who opens i… (`docs/INVITES.md` line 260)
+- [ ] I7. Telemetry. → Verify: no `ANALYTICS_FAILED` through send -> arrive -> join, and party grouping. Server half done (InviteService / LobbyService log… (`docs/INVITES.md` line 256)
+- [ ] I9. Published playtest. Two friend accounts (three for party): invite from a lobby (Open and Closed), from the menu, to an offline friend who opens i… (`docs/INVITES.md` line 261)
+- [ ] I11. Studio check of ID8. Two clients, player 2 with `KV_Tutorial` = true: player 1 creates a lobby and invites player 2 -> no `lobbyInvite refused (… (`docs/INVITES.md` line 376)
 
 ### ITEM_TOOLTIPS.md
 
@@ -440,8 +441,8 @@ task in its own doc, then run the script again (docs/CODEBASE_SCALE.md DX11).
 
 ### INVITES.md
 
-- [ ] I0. Verify the API in a published test place. Needs the test place's id in `SPIKE_TEST_PLACES` first (docs/SERVER_FINDINGS.md SFD2, OC1). A spike beh… (`docs/INVITES.md` line 231)
-- [ ] I8. Notification string (owner). Create it in Creator Dashboard for the live and test experiences (e.g. "{displayName} wants you in their descent in… (`docs/INVITES.md` line 258)
+- [ ] I0. Verify the API in a published test place. Needs the test place's id in `SPIKE_TEST_PLACES` first (docs/SERVER_FINDINGS.md SFD2, OC1). A spike beh… (`docs/INVITES.md` line 232)
+- [ ] I8. Notification string (owner). Create it in Creator Dashboard for the live and test experiences (e.g. "{displayName} wants you in their descent in… (`docs/INVITES.md` line 259)
 
 ### ITEM_TOOLTIPS.md
 
@@ -502,7 +503,7 @@ task in its own doc, then run the script again (docs/CODEBASE_SCALE.md DX11).
 
 - [ ] WS3. Stepped-wall smoothing (Design 4). Notches are computed per dungeon. Specs: (`docs/WALL_SLIDE.md` line 286)
 
-## Marked pending in the decision log (69 entries)
+## Marked pending in the decision log (70 entries)
 
 Sentences of `docs/DECISIONS.md` that say something is pending. When one is done, edit its entry there.
 

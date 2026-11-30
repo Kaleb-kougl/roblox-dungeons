@@ -76,6 +76,11 @@ export const MENU_VIEW = {
 	 */
 	backdropDisplayOrder: 14,
 	/**
+	 * docs/INVITES.md ID8: the invite toasts over a tutorial's pause overlay get their own ScreenGui, just over the pause
+	 * layer (HUD_VIEW.menuDisplayOrder) and its dim, so their Join / Decline are not dimmed with the run.
+	 */
+	tutorialInvitesDisplayOrder: 21,
+	/**
 	 * The shell's pointer sink (client/ui/menu MenuLayer, pointer.ts menuPointerSinkShown): a full-screen, invisible,
 	 * Active button over the menu screen while a panel (Options, leaderboards) is open, so mouse and touch never reach
 	 * the screen under the panel's dim. Its ZIndex among the shell's Screen frame children (the screen body and the

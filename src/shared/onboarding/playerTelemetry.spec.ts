@@ -346,7 +346,7 @@ describe("attempt and onboarding together", () => {
 		expect(r.logged).toBe(false);
 		expect(labels(r.batches)).toEqual(["o3"]); // the once-per-user funnel's TutorialStarted
 		expect(t.isInTutorial()).toBe(true);
-		expect(labels(t.partyRun())).toEqual([]);
+		expect(labels(t.takenOver("partyRun"))).toEqual([]);
 		expect(t.isInTutorial()).toBe(false);
 		for (let i = 1; i <= TUTORIAL_TELEMETRY.maxAttemptsLoggedPerSession; i++) {
 			expect(t.start(`A${i}`, { entry: "menu", device: "keyboard" }).logged).toBe(true);
@@ -395,12 +395,23 @@ describe("exits", () => {
 
 	it("a party run takes the attempt: TutorialAbandoned partyRun; nothing without one", () => {
 		const t = freshOrganic();
-		expect(labels(t.partyRun())).toEqual([]);
+		expect(labels(t.takenOver("partyRun"))).toEqual([]);
 		t.start("A", START);
-		const out = specs(t.partyRun());
+		const out = specs(t.takenOver("partyRun"));
 		expect(out.size()).toBe(1);
 		expect(out[0].fields?.field03).toBe("partyRun");
 		expect(t.isInTutorial()).toBe(false);
+		expect(labels(t.leaving(400))).toEqual([]);
+	});
+
+	it("docs/INVITES.md ID8: an invite accepted in the tutorial takes the attempt: TutorialAbandoned invite", () => {
+		const t = freshOrganic();
+		t.start("A", START);
+		const batches = t.takenOver("invite");
+		expect(labels(batches)).toEqual([TUTORIAL_ANALYTICS_EVENT.abandoned]);
+		expect(specs(batches)[0].fields?.field03).toBe("invite");
+		expect(t.isInTutorial()).toBe(false);
+		expect(labels(t.takenOver("invite"))).toEqual([]);
 		expect(labels(t.leaving(400))).toEqual([]);
 	});
 

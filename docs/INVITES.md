@@ -2,7 +2,8 @@
 
 Status (2026-10-27): **I1-I6 code-complete, headless specs pass; nothing run in Studio or a published place yet.**
 I0's spike (`KV_InviteSpike`, docs/SPIKES.md "Spike I0") waits for its published-place run, which confirms or edits
-the API table; I7 server half done (client logs nothing); I8 (owner) and I9 open; decisions ID1-ID7 confirmed. Companion to the lobby plan (project doc `claude/menu-lobby-plan.md`,
+the API table; I7 server half done (client logs nothing); I8 (owner) and I9 open; decisions ID1-ID7 confirmed; ID8 (invites into the tutorial, 2026-11-30) built, I10 code
+complete, I11 (Studio) open. Companion to the lobby plan (project doc `claude/menu-lobby-plan.md`,
 as built in docs/SERVER.md "Lobbies" and docs/CLIENT.md). This plan takes over L8's `PromptGameInvite` bullet; the rest
 of L8 (Friends tab, teleport follow) stays there.
 
@@ -341,6 +342,44 @@ As built (I4, I6, I7 server):
 
 Critical path: I0 -> I1 -> I2 -> I3 -> I4 -> I5 -> I9. I6 needs I4; I8 can happen any time before I9.
 
+## Invites into the tutorial (ID8, 2026-11-30)
+
+Before: a player in the tutorial was busy for lobbies (docs/SERVER.md "Onboarding (tutorial)", "Lobbies busy"), so
+`lobbyInvite` to them was refused (`busy`), and even an invite that got through (a party offer) could only be answered
+from the menu screens. Now they can be invited, and accepting takes them out of the tutorial.
+
+As built (I10):
+
+- **Lobbies** (`shared/lobby/lobbies.ts`): `LobbyContext.inviteBusyReason` (optional; absent = `busyReason`) judges
+  `invite`, `platformInvites` and a `join` with a live invite to that lobby; any other join, `create`, `start` and
+  `tick` still use `busyReason`. Specs: `lobbies.spec.ts` "inviteBusyReason, when given, ...".
+- **Server**: `RunSessionService.inviteBusyReason` = the registry's busy only (an unconcluded party run still refuses);
+  LobbyService passes it. Every successful join calls `RunSessionService.joinedLobby`: a player still in the tutorial
+  (only an invite can get them in) leaves it, `OnboardingService.leaveTutorial(player, "invite")`, logged as
+  `TutorialAbandoned` `invite` (`TUTORIAL_ABANDON_KINDS` gained `invite`; the analytics catalog grows by one current
+  step x entry set, docs/FACTS.md). Not `skipped`: the tutorial is not done, so a later first-run join plays it again.
+  A lobby start still never pulls anyone out of the tutorial (`startLobbyRun`, `Lobbies.tick` unchanged).
+- **Client**: shared/view/menu `tutorialInviteSlot` (specced in `pause.spec.ts`) says where invites show in a tutorial
+  being played: a badge while playing (`tutorial.invites.badge`, "Lobby invites: {count} · pause to answer"; a toast
+  over live play would take the attack click), the invite toasts over the pause overlay (their own ScreenGui
+  `KV_TutorialInvites`, `MENU_VIEW.tutorialInvitesDisplayOrder` 21, above the pause layer and its dim) with the line
+  `tutorial.invites.leaves` ("Joining ends the tutorial."). Pad: the pause surface gained Y -> invites
+  (`invitePending`); the tutorial slice's `invitesFocused` hands the toasts the pad, B gives it back. Nothing shows on
+  the outro (the tutorial is over; the menu answers them). TutorialController leaves the run for the lobby room once
+  the `lobby` slice's `mine` changes to a lobby during the tutorial run (no `tutorialFinished`, no
+  stuck flush: the server closed the attempt). A refused join keeps the tutorial running (the refusal notice shows).
+
+Tasks:
+
+- [x] **I10. Invites into the tutorial (ID8).** → Verify: specs (`lobbies.spec`, `playerTelemetry.spec`,
+  `pause.spec`, `padActions.spec`, `analyticsCatalog.spec`) and `npm run verify`.
+- [ ] **I11. Studio check of ID8.** Two clients, player 2 with `KV_Tutorial` = true: player 1 creates a lobby and
+  invites player 2 -> no `lobbyInvite refused (busy)`; player 2 sees the badge while playing, pauses, sees the toast
+  over the overlay with "Joining ends the tutorial." (mouse, touch emulation and a pad: Y, then A on Join, B back to
+  the overlay); Join -> player 2 is in the lobby room, server log `TUTORIAL_LEFT ...: joined a lobby by an invite`,
+  client `[Tutorial] joined lobby ... by an invite`; Decline -> the tutorial goes on. Check the toasts do not cover
+  the pause panel or its Build list on a laptop screen and a phone (both orientations).
+
 ## Edge cases
 
 - **Inviter left the server** before the friend arrives: the invite belongs to the lobby and stays valid; if Roblox
@@ -353,7 +392,11 @@ Critical path: I0 -> I1 -> I2 -> I3 -> I4 -> I5 -> I9. I6 needs I4; I8 can happe
 - **Kicked player** re-invited through the Roblox prompt: refused by the kick cooldown like any invite.
 - **Invite spam**: per-member platform cap, the prompt rate limit, and Roblox's own prompt UI.
 - **Party bigger than the lobby** (`LOBBY.maxSize` = 8): the extras land on the menu with `lobby.err.partyFull`.
-- **Party mate in the tutorial**: busy, so not grouped; gets an ordinary invite they see afterwards.
+- **Party mate in the tutorial**: busy, so not grouped; gets a party invite, which they can answer from the
+  tutorial's pause overlay (ID8).
+- **Invited while in the tutorial** (ID8): the invite reaches them (a badge says to pause to answer); Join from the
+  pause overlay ends the tutorial for the lobby room; a refused join (the lobby filled, started or the invite
+  expired) shows its notice and leaves them in the tutorial.
 - **LaunchData arrives after the player started a solo run**: a toast; nothing moves them.
 - **Server full**: Roblox's join queue; nothing for us to do (keep `LOBBY.maxSize` well under the server size).
 - **Under-13 / console / restricted accounts**: `CanSendGameInviteAsync` false -> disabled button with reason.
@@ -367,6 +410,9 @@ Critical path: I0 -> I1 -> I2 -> I3 -> I4 -> I5 -> I9. I6 needs I4; I8 can happe
 - **ID5.** Party lobbies start **Closed**; the host can change it.
 - **ID6.** Invited and party arrivals **skip the automatic first-run tutorial** (kept on the menu button).
 - **ID7.** The main menu gets **Invite friends** without a lobby (this was L8's `PromptGameInvite` item).
+- **ID8.** (owner, 2026-11-30, after a live `lobbyInvite refused (busy): player ... is in the tutorial`) A player
+  in the first-run tutorial **can be invited, and Join from the tutorial ends it** for the lobby room (Decline or
+  ignoring keeps them playing). The alternative, holding the invite until the tutorial is over, was not chosen.
 
 ## Sources
 

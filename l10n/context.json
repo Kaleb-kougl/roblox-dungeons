@@ -4581,6 +4581,15 @@
 	"tutorial.callout.score": {
 		"note": "Tutorial callout toast (top centre, a few seconds) the first time the player scores: kills, grazes (bullets skimming past) and guard cancels (bullets blocked with the sword) give points; chaining them builds the combo multiplier."
 	},
+	"tutorial.invites.badge": {
+		"note": "Small badge (bottom centre) while the player is in the tutorial: they have pending lobby invitations and answer them from the pause menu. {count} is a number.",
+		"example": {
+			"count": 1
+		}
+	},
+	"tutorial.invites.leaves": {
+		"note": "One line on each lobby invitation shown over the tutorial's pause menu (380 px, wraps): accepting the invitation ends the tutorial."
+	},
 	"tutorial.menu.open": {
 		"note": "Main menu button (260 x 40 px) that replays the tutorial.",
 		"max": 22

@@ -136,9 +136,11 @@ export type LobbyRunStartResult = { readonly ok: true } | { readonly ok: false; 
  * lobbyId (LobbyService -> `runEnded`). A lobby's party run is created in the lobby's world too.
  *
  * A player playing the first-run tutorial (OnboardingService `isInTutorial`) is busy for lobbies too
- * (`busyReason` adds `tutorialBusyReason`): they cannot create or join a lobby or be invited, a lobby Start or a due
- * countdown with them in it is refused / cancelled (`busy`), and `startLobbyRun` re-checks every member, so a lobby
- * never pulls anyone out of the tutorial. Once a party run starts, its members are out of the tutorial
+ * (`busyReason` adds `tutorialBusyReason`): they cannot create a lobby or join one by the browser, a lobby Start or a
+ * due countdown with them in it is refused / cancelled (`busy`), and `startLobbyRun` re-checks every member, so a
+ * lobby start never pulls anyone out of the tutorial. They CAN be invited and accept (docs/INVITES.md ID8:
+ * `inviteBusyReason` leaves the tutorial out): that is their own choice, and the join takes them out of it
+ * (`joinedLobby` -> OnboardingService `leaveTutorial` `invite`). Once a party run starts, its members are out of the tutorial
  * (OnboardingService `leaveTutorial`), and a late `tutorialStarted` from a member of an unconcluded party run is
  * ignored (`setPartyRunCheck`). The tutorial world itself is never a server run (shared/run SERVER_REFUSED_WORLDS:
  * every session start, lobby starts included, answers `unknown_world`).
@@ -435,6 +437,25 @@ export class RunSessionService implements OnStart {
 		return this.registry.busyReason(userId) ?? this.tutorialBusyReason(userId);
 	}
 
+	/**
+	 * Why the player cannot be invited to a lobby, or join one by a live invite, now (Lobbies' `inviteBusyReason`):
+	 * `busyReason` without the tutorial (docs/INVITES.md ID8). A player in the tutorial can accept an invite there;
+	 * joining takes them out of it (`joinedLobby`). An unconcluded party run still refuses.
+	 */
+	inviteBusyReason(userId: number): string | undefined {
+		return this.registry.busyReason(userId);
+	}
+
+	/**
+	 * `userId` just joined a lobby (LobbyService). One still in the tutorial got in by an invite accepted there
+	 * (docs/INVITES.md ID8): their client leaves the tutorial run for the lobby room, so they are out of it here too,
+	 * logged as TutorialAbandoned `invite` (OnboardingService `leaveTutorial`). Anyone else: nothing.
+	 */
+	joinedLobby(userId: number): void {
+		const p = Players.GetPlayerByUserId(userId);
+		if (p !== undefined && this.onboarding.isInTutorial(p)) this.onboarding.leaveTutorial(p, "invite");
+	}
+
 	/** Why `userId` cannot join a lobby run because of the tutorial (they are playing it), or undefined. */
 	private tutorialBusyReason(userId: number): string | undefined {
 		const p = Players.GetPlayerByUserId(userId);
@@ -493,7 +514,7 @@ export class RunSessionService implements OnStart {
 		const s = r.session;
 		this.lobbyRuns.party(s.runId, start.lobbyId);
 		// Every member's client switches to the party run: none of them is in the tutorial any more.
-		for (const p of this.memberPlayers(s)) this.onboarding.leaveTutorial(p);
+		for (const p of this.memberPlayers(s)) this.onboarding.leaveTutorial(p, "partyRun");
 		for (const id of others) {
 			const open = this.registry.openSession(id);
 			if (open === undefined || open.members.size() > 1) continue;

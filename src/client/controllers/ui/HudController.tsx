@@ -131,6 +131,7 @@ export class HudController implements OnStart {
 			startFirstRun: click(() => this.menu.startFirstRun()),
 			setTutorialSkipConfirm: click((open: boolean) => this.tutorial.setSkipConfirm(open)),
 			skipTutorial: click(() => this.tutorial.skipTutorial()),
+			setTutorialInvitesFocused: (focused: boolean) => clientStore.setTutorialInvitesFocused(focused),
 			// Touch (docs/MOBILE.md MB10) and mouse: a tapped / clicked card is picked by its column, as the stick would push it.
 			draftTap: click((index: number) =>
 				this.input.queueDraftPick(

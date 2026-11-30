@@ -356,7 +356,11 @@ describe("padHints (4.1)", () => {
 	});
 
 	it("pause: B Resume once (Start resumes too, unhinted); B shows nothing where it does nothing", () => {
-		expect(hintKeys("pause", EVERYTHING)).toEqual(["pad.hint.select", "pad.hint.resume"]);
+		expect(hintKeys("pause", {})).toEqual(["pad.hint.select", "pad.hint.resume"]);
+		// docs/INVITES.md ID8: a tutorial's pause with an invite pending: Y jumps to the toasts.
+		expect(hintKeys("pause", EVERYTHING)).toEqual(["pad.hint.select", "pad.hint.resume", "pad.hint.invites"]);
+		expect(menuPadAction("pause", PAD_KEYS.y, { invitePending: true }).kind).toBe("shortcutY");
+		expect(menuPadAction("pause", PAD_KEYS.y, {}).kind).toBe("none");
 		expect(hintKeys("confirm", EVERYTHING)).toEqual(["pad.hint.select", "pad.hint.cancel"]);
 		expect(hintKeys("outro", EVERYTHING)).toEqual(["pad.hint.select"]);
 		expect(hintKeys("draft", EVERYTHING)).toEqual([]);

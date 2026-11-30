@@ -25,7 +25,8 @@
  *   - A leave: an open attempt logs TutorialAbandoned `leave`; else an open outro logs TutorialOutroChoice `left`
  *     with the SERVER-measured seconds (TutorialFunnelTracker.takeOutro), which count from the finish, beat included:
  *     a `left` can fire during the beat, before the card was ever seen. A party run taking the player (`partyRun`)
- *     logs TutorialAbandoned `partyRun` for an open attempt only.
+ *     logs TutorialAbandoned `partyRun` for an open attempt only, a lobby joined by an invite accepted in the tutorial
+ *     (docs/INVITES.md ID8) TutorialAbandoned `invite` the same way.
  *   - The session budget (TutorialFunnelTracker; TUTORIAL_TELEMETRY.maxAttemptsLoggedPerSession /
  *     maxEventsPerSession) and a `silent` start (the service's rate-limited `tutorialStarted`): such an attempt opens
  *     and closes like any (busy for lobbies) but logs nothing of the attempt funnel or its custom events; the
@@ -68,6 +69,7 @@ import {
 	type OnboardingEntry,
 	type OnboardingGateReason,
 	type TutorialStartInfo,
+	type TutorialTakeoverKind,
 } from "./reports";
 
 /**
@@ -328,12 +330,13 @@ export class PlayerTutorialTelemetry {
 		this.attempt.clear();
 	}
 
-	/** A party run took the player: an open attempt logs TutorialAbandoned `partyRun`. */
-	partyRun(): TelemetryBatch[] {
+	/**
+	 * A party run (`partyRun`) or a lobby joined by an invite (`invite`, docs/INVITES.md ID8) took the player: an open
+	 * attempt logs TutorialAbandoned with that kind.
+	 */
+	takenOver(kind: TutorialTakeoverKind): TelemetryBatch[] {
 		const ended = this.attempt.abandon();
-		return ended !== undefined && ended.logged
-			? batch(tutorialAbandonedEvents(ended, "partyRun"), ended.attemptId)
-			: [];
+		return ended !== undefined && ended.logged ? batch(tutorialAbandonedEvents(ended, kind), ended.attemptId) : [];
 	}
 
 	/**

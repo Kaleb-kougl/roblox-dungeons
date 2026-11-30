@@ -1466,6 +1466,8 @@ export const PLACEHOLDER_MANIFEST: ThemeManifest = {
 		"tutorial.pause.skipConfirm": "Skip the tutorial?",
 		"tutorial.pause.skipYes": "Skip",
 		"tutorial.pause.skipNo": "Keep playing",
+		"tutorial.invites.badge": "Lobby invites: {count} · pause to answer",
+		"tutorial.invites.leaves": "Joining ends the tutorial.",
 		"tutorial.menu.open": "Tutorial",
 		"tutorial.verdict": "Practice: not submitted (tutorial)",
 		// --- loading.* (docs/PRELOAD.md P4: the join loading screen) -----------------------------------

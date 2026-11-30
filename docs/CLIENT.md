@@ -1102,10 +1102,15 @@ never switches.
    true, `lobbyId` "". Every tutorial start fires `tutorialStarted` and gets a fresh `TutorialDirector`. R / D-pad
    down do nothing (`handleReset`).
 3. **Lobbies during it.** The server treats a player in the tutorial as busy (docs/SERVER.md "Onboarding"): no lobby
-   create / join / invite, and a lobby Start or countdown with them in it is refused / cancelled. Client side nothing
-   can take a running tutorial over: `partyRunStarted` and a solo `lobbyRunStart` are ignored while
-   `SimController.inRunningTutorial()` (a finished tutorial on its outro is over: a lobby start may take it), the
-   in-run `Lobby invites: N` badge is hidden, and invite toasts only ever show on menu screens.
+   create / browser join, and a lobby Start or countdown with them in it is refused / cancelled. Client side no lobby
+   start can take a running tutorial over: `partyRunStarted` and a solo `lobbyRunStart` are ignored while
+   `SimController.inRunningTutorial()` (a finished tutorial on its outro is over: a lobby start may take it).
+   **Invites** (docs/INVITES.md ID8) are the player's own way out: they can be invited; while playing, the badge
+   `tutorial.invites.badge` says to pause to answer (not the run's `Lobby invites: N`); over the pause overlay the
+   invite toasts show (MenuLayer's `KV_TutorialInvites`, `tutorialInviteSlot`) with "Joining ends the tutorial.", the
+   pad's Y hands them the selection. Once the server put the player in a lobby (the `lobby` slice's `mine` changed
+   during the tutorial run), TutorialController leaves the run for the lobby room (no `tutorialFinished`: the server logged
+   `TutorialAbandoned` `invite`).
 4. **End.** The director's `finished` (the floor 2 -> 3 change): `SimController.freezeTutorialRun` freezes the run on
    screen at once (a pacer that freezes every frame: no tick, no recording, no events; the floor 3 draft never shows:
    DraftOverlay is hidden while the slice says `ended`), the verdict line shows the tutorial's and

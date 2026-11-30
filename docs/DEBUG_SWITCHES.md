@@ -195,6 +195,7 @@ Folders, ScreenGuis and other Instances the client creates, by `Name` (what to l
 | `KV_TouchTarget` | Folder of the touch controls' auto-target marker. | `client/controllers/game/TouchControlsController.ts` | docs/MOBILE_IMPL.md |
 | `KV_Treasure` | Folder of the vault's cage and chest; TreasureRenderController's render step. | `shared/view/treasure/config.ts` | docs/CLIENT.md |
 | `KV_TutorialArrow` | Folder of the tutorial's floor arrow; TutorialArrowController's render step. | `client/controllers/render/TutorialArrowController.ts` | docs/TUTORIAL_ARROW.md |
+| `KV_TutorialInvites` | The lobby invite toasts' ScreenGui over a tutorial's pause overlay (ID8). | `client/ui/menu/MenuLayer.tsx` | docs/INVITES.md |
 | `KV_TutorialMarker` | Folder of the tutorial's objective marker; TutorialMarkerController's render step. | `client/controllers/render/TutorialMarkerController.ts` |  |
 | `KV_Void` | Folder of the void decoration's Parts, rebuilt per floor. | `shared/view/voidDecor/viewConfig.ts` | docs/VOID_DECOR.md |
 | `KV_WreckerFx` | Folder of the Wrecker splinter effect parts. | `client/controllers/fx/WreckerFxController.ts` |  |

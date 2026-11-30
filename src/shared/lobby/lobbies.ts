@@ -2,12 +2,15 @@
  * Same-server lobbies: the way players group up for a run (replaces the M4 co-op invite flow, removed
  * in task L7). One `Lobbies` holds every lobby and lobby invite of one server.
  *
- *   create / join / leave   a player is in at most one lobby; busy players (ctx.busyReason) cannot create or join.
+ *   create / join / leave   a player is in at most one lobby; busy players (ctx.busyReason) cannot create or join,
+ *                           except by a live invite, which only `ctx.inviteBusyReason` can refuse (docs/INVITES.md
+ *                           ID8: the server leaves the tutorial out of it, so a player in the tutorial can accept).
  *                           Join only while `forming` and not full, with canAccess (visibility) OR a live invite;
  *                           joining consumes the invite and drops every other invite the player had received.
  *                           The host leaving hands the lobby to the longest-standing member (join order); the last
  *                           member leaving deletes it and its invites.
- *   invite / decline        ANY member invites a player who is not busy, not in a lobby, not already invited here
+ *   invite / decline        ANY member invites a player who is not busy for invites (ctx.inviteBusyReason, else
+ *                           busyReason), not in a lobby, not already invited here
  *                           and not on this lobby's kick cooldown; at most maxInvitesPerMember live invites per
  *                           sender. An invite belongs to the lobby (it stays valid when its sender leaves) and
  *                           expires after inviteTimeoutSeconds.
@@ -161,6 +164,12 @@ export interface LobbyContext {
 	readonly now: number;
 	/** Why the player cannot group up now (in an unconcluded run, ...), or undefined. */
 	readonly busyReason: (userId: number) => string | undefined;
+	/**
+	 * Why the player cannot be invited, or join by a live invite, now, or undefined. Absent: `busyReason`. The server
+	 * leaves the tutorial out of it (docs/INVITES.md ID8): a player in the tutorial can be invited and accept, which
+	 * takes them out of it; an unconcluded party run still refuses.
+	 */
+	readonly inviteBusyReason?: (userId: number) => string | undefined;
 	readonly areFriends: AreFriends;
 	/**
 	 * docs/SILVER.md SV17: `start` and a due countdown (`tick`) refuse / cancel when a member's pick is a character they
@@ -299,6 +308,12 @@ function refuse(code: LobbyRefusal, reason: string): LobbyRefused {
 	return { ok: false, code, reason };
 }
 
+/** Why `userId` cannot be invited, or join by a live invite, now: `ctx.inviteBusyReason`, else `ctx.busyReason`. */
+function inviteBusy(ctx: Pick<LobbyContext, "busyReason" | "inviteBusyReason">, userId: number): string | undefined {
+	const check = ctx.inviteBusyReason;
+	return check !== undefined ? check(userId) : ctx.busyReason(userId);
+}
+
 /** A UserId as the wire carries it (config.ts isWireUserId: Studio test players are negative, |id| is bounded). */
 function isUserId(v: unknown): v is number {
 	return isWireUserId(v);
@@ -394,16 +409,17 @@ export class Lobbies {
 		ctx: LobbyContext,
 	): LobbyResult<{ lobby: Lobby; usedInvite?: LobbyInvite; droppedInvites: ReadonlyArray<LobbyInvite> }> {
 		if (!this.isLobbyIdShape(lobbyId)) return refuse("badRequest", "lobbyId must be a short string");
-		const busy = ctx.busyReason(userId);
+		const lobby = this.byId.get(lobbyId);
+		// A live invite to this lobby is judged by the invite rule (docs/INVITES.md ID8), any other join by busyReason.
+		const invite = lobby !== undefined ? this.liveInvite(lobby.lobbyId, userId, ctx.now) : undefined;
+		const busy = invite !== undefined ? inviteBusy(ctx, userId) : ctx.busyReason(userId);
 		if (busy !== undefined) return refuse("busy", busy);
 		if (this.byUser.has(userId)) return refuse("alreadyInLobby", "already in a lobby");
-		const lobby = this.byId.get(lobbyId);
 		if (lobby === undefined) return refuse("unknownLobby", "no such lobby");
 		if (lobby.phase === "inRun") return refuse("inRun", "the lobby is in a run");
 		if (lobby.phase === "countdown") return refuse("starting", "the lobby is starting");
 		if (lobby.members.size() >= this.config.maxSize) return refuse("full", "the lobby is full");
 		if (this.onKickCooldown(lobby, userId, ctx.now)) return refuse("kickCooldown", "kicked from this lobby");
-		const invite = this.liveInvite(lobby.lobbyId, userId, ctx.now);
 		if (invite === undefined && !canAccess(lobby, userId, ctx.areFriends)) {
 			return refuse("noAccess", lobby.visibility === "closed" ? "invite only" : "friends of the host only");
 		}
@@ -446,7 +462,7 @@ export class Lobbies {
 		if (lobby === undefined) return refuse("notMember", "not in a lobby");
 		if (toUserId === fromUserId) return refuse("badRequest", "cannot invite yourself");
 		if (lobby.phase === "inRun") return refuse("inRun", "the lobby is in a run");
-		const busy = ctx.busyReason(toUserId);
+		const busy = inviteBusy(ctx, toUserId);
 		if (busy !== undefined) return refuse("busy", busy);
 		if (this.byUser.has(toUserId)) return refuse("alreadyInLobby", "that player is already in a lobby");
 		if (lobby.members.size() >= this.config.maxSize) return refuse("full", "the lobby is full");
@@ -499,7 +515,7 @@ export class Lobbies {
 				refused = refuse("badRequest", "that player is in this server: use the lobby's invite list");
 			}
 			if (refused === undefined) {
-				const busy = ctx.busyReason(toUserId);
+				const busy = inviteBusy(ctx, toUserId);
 				if (busy !== undefined) refused = refuse("busy", busy);
 			}
 			if (refused === undefined && this.byUser.has(toUserId)) {

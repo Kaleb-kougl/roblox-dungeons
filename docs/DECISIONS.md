@@ -1756,3 +1756,11 @@ Superseded in older entries (kept as written):
   `SILVER_SHOP_STRING_KEYS`), no new sound or ui id. Telemetry: the `SilverShop` funnel's `from` gains `armoryItem` /
   `characterCard` (`SILVER_SHOP_FROMS`, so `readSilverShopReport` takes them with no server change). Kill switch
   `SILVER_TOPUP.enabled` (TUD6). Studio check (TU8) and one real top-up on the published place pending.
+- **Invites into the tutorial (docs/INVITES.md ID8 / I10, 30 November 2026).** Owner, after a live
+  `[Lobby] lobbyInvite refused (busy): player ... is in the tutorial`: a player in the first-run tutorial can be
+  invited, and accepting ends the tutorial for the lobby room. `LobbyContext.inviteBusyReason` (optional, absent =
+  `busyReason`) judges invites and joins by a live invite; the server's leaves the tutorial out
+  (`RunSessionService.inviteBusyReason`), and a join while in the tutorial logs `TutorialAbandoned` `invite` (a new
+  `TUTORIAL_ABANDON_KINDS` value, appended; the tutorial is not marked done). Client: a badge while playing, the
+  toasts over the tutorial's pause overlay (`KV_TutorialInvites`), the pause surface's Y. Server, network and
+  presentation only: no sim, hash, fixture, replay or `DAILY.ruleset` change. Pending: the Studio check (I11).
