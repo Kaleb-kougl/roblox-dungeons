@@ -1,6 +1,8 @@
 import { describe, expect, it } from "@rbxts/jest-globals";
 import {
 	COSMETIC_PASSES,
+	COSMETIC_PASSES_TO_CREATE,
+	ROBLOX_DUNGEONS_GAME_ID,
 	armoryItem,
 	cosmeticPassIdOf,
 	cosmeticPassItemOf,
@@ -36,7 +38,20 @@ describe("COSMETIC_PASSES (docs/COSMETICS.md CSD13)", () => {
 	});
 
 	it("robuxItemIds: the Prismatic dyes, catalogue order", () => {
-		expect(robuxItemIds()).toEqual(["dye.knight.prismatic", "dye.archer.prismatic"]);
+		expect(robuxItemIds()).toEqual(["dye.knight.prismatic", "dye.archer.prismatic", "dye.mage.prismatic"]);
+	});
+
+	it("Roblox Dungeons: every Robux-only item has a pass or waits for one, never both (docs/MAGE.md MG6)", () => {
+		for (const itemId of robuxItemIds()) {
+			const pass = cosmeticPassIdOf(ROBLOX_DUNGEONS_GAME_ID, itemId);
+			expect([itemId, pass !== undefined]).toEqual([itemId, !COSMETIC_PASSES_TO_CREATE.includes(itemId)]);
+		}
+		for (const itemId of COSMETIC_PASSES_TO_CREATE)
+			expect([itemId, isRobuxItem(armoryItem(itemId))]).toEqual([itemId, true]);
+		// The Prismatic Robe has no pass yet (the owner creates it): off sale live, so nobody can buy it.
+		expect([...COSMETIC_PASSES_TO_CREATE]).toEqual(["dye.mage.prismatic"]);
+		const live = cosmeticPassStatusFields(ROBLOX_DUNGEONS_GAME_ID, undefined).map((r) => r.itemId);
+		expect(live).toEqual(["dye.knight.prismatic", "dye.archer.prismatic"]);
 	});
 });
 
@@ -62,6 +77,7 @@ describe("cosmeticPassStatusFields", () => {
 		expect(cosmeticPassStatusFields(7, { on: true, robux: 299 }, TABLE)).toEqual([
 			{ itemId: "dye.knight.prismatic", fakeRobux: 299 },
 			{ itemId: "dye.archer.prismatic", fakeRobux: 299 },
+			{ itemId: "dye.mage.prismatic", fakeRobux: 299 },
 		]);
 		expect(cosmeticPassStatusFields(GAME, { on: false }, TABLE)).toEqual([]);
 	});

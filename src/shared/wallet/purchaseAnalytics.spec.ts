@@ -32,6 +32,20 @@ describe("Purchase telemetry (docs/SHOP_ANALYTICS.md)", () => {
 		expect(robux > 0).toBe(true);
 	});
 
+	it("docs/MAGE.md MG6: the Mage's unlock is an unlock bought with Silver; her Prismatic Robe a Robux cosmetic", () => {
+		expect(itemPurchaseEvent("character.mage")?.fields).toEqual({
+			field01: "unlock",
+			field02: "silver",
+			field03: "character.mage",
+		});
+		expect(itemPurchaseEvent("dye.mage.prismatic")?.fields).toEqual({
+			field01: "cosmetic",
+			field02: "robux",
+			field03: "dye.mage.prismatic",
+		});
+		expect(purchaseFieldValues().items.includes("character.mage")).toBe(true);
+	});
+
 	it("an id the catalogue does not know logs nothing", () => {
 		expect(itemPurchaseEvent("nope")).toBe(undefined);
 		expect(itemPurchaseEvent("")).toBe(undefined);

@@ -5030,6 +5030,10 @@
 		"note": "Armory screen (the Armory: a main-menu shop where the player spends Silver, a currency kept between runs, on permanent upgrades and unlocks): the name of an Armory item, an unlock: the Archer, the bow-wielding character (the other is the Knight). Same name as class.ranger.name with an article. Title case, short; also used in \"{item}: 66 to go\" lines.",
 		"max": 18
 	},
+	"armory.item.character.mage": {
+		"note": "Armory screen (the Armory: a main-menu shop where the player spends Silver, a currency kept between runs, on permanent upgrades and unlocks): the name of an Armory item, an unlock: the Mage, the wand-wielding character (the others are the Knight and the Archer). Same name as class.pyromancer.name with an article. Title case, short; also used in \"{item}: 66 to go\" lines.",
+		"max": 18
+	},
 	"armory.desc.vigor": {
 		"note": "Armory screen (the Armory: a main-menu shop where the player spends Silver, a currency kept between runs, on permanent upgrades and unlocks): what the Vigor upgrade does (a half heart is half of one health heart). Brief.",
 		"max": 64
@@ -5049,6 +5053,10 @@
 	},
 	"armory.desc.character.archer": {
 		"note": "Armory screen (the Armory: a main-menu shop where the player spends Silver, a currency kept between runs, on permanent upgrades and unlocks): what unlocking the Archer gives (a playable character with a bow and a longer dodge roll). Brief.",
+		"max": 64
+	},
+	"armory.desc.character.mage": {
+		"note": "Armory screen (the Armory: a main-menu shop where the player spends Silver, a currency kept between runs, on permanent upgrades and unlocks): what unlocking the Mage gives (a playable character whose wand fires slow missiles that curve toward enemies, and who casts the Arcane Nova, a ring of magic around her that clears enemy bullets). Keep \"Arcane Nova\" as the spell's name. Brief.",
 		"max": 64
 	},
 	"armory.title": {
@@ -5399,6 +5407,11 @@
 		"max": 18,
 		"example": "Archer dye"
 	},
+	"cosmetic.slot.dye.mage": {
+		"note": "Armory screen, Cosmetics tab (looks bought with Silver, the currency kept between runs): a group header over the items that change the Mage's clothing colour (one of three playable characters; the Mage wears a long robe).",
+		"max": 18,
+		"example": "Mage dye"
+	},
 	"cosmetic.slot.outline": {
 		"note": "Armory screen, Cosmetics tab (looks bought with Silver, the currency kept between runs): a group header over the items that change the colour of the thin rim drawn around your own character.",
 		"max": 18,
@@ -5503,6 +5516,51 @@
 		"note": "Armory screen, Cosmetics tab (looks bought with Silver, the currency kept between runs): an item's name, a colour for the Archer's leather clothing (one of two playable characters). Prismatic: its colour slowly shifts through several colours.",
 		"max": 24,
 		"example": "Prismatic Leathers"
+	},
+	"cosmetic.dye.mage.frost.name": {
+		"note": "Armory screen, Cosmetics tab (looks bought with Silver, the currency kept between runs): an item's name, a colour for the Mage's robe (one of three playable characters). The first word is a colour name.",
+		"max": 24,
+		"example": "Frost Robe"
+	},
+	"cosmetic.dye.mage.ivory.name": {
+		"note": "Armory screen, Cosmetics tab (looks bought with Silver, the currency kept between runs): an item's name, a colour for the Mage's robe (one of three playable characters). The first word is a colour name.",
+		"max": 24,
+		"example": "Ivory Robe"
+	},
+	"cosmetic.dye.mage.teal.name": {
+		"note": "Armory screen, Cosmetics tab (looks bought with Silver, the currency kept between runs): an item's name, a colour for the Mage's robe (one of three playable characters). The first word is a colour name.",
+		"max": 24,
+		"example": "Teal Robe"
+	},
+	"cosmetic.dye.mage.verdant.name": {
+		"note": "Armory screen, Cosmetics tab (looks bought with Silver, the currency kept between runs): an item's name, a colour for the Mage's robe (one of three playable characters). The first word is a colour name.",
+		"max": 24,
+		"example": "Verdant Robe"
+	},
+	"cosmetic.dye.mage.cobalt.name": {
+		"note": "Armory screen, Cosmetics tab (looks bought with Silver, the currency kept between runs): an item's name, a colour for the Mage's robe (one of three playable characters). The first word is a colour name.",
+		"max": 24,
+		"example": "Cobalt Robe"
+	},
+	"cosmetic.dye.mage.amethyst.name": {
+		"note": "Armory screen, Cosmetics tab (looks bought with Silver, the currency kept between runs): an item's name, a colour for the Mage's robe (one of three playable characters). The first word is a colour name.",
+		"max": 24,
+		"example": "Amethyst Robe"
+	},
+	"cosmetic.dye.mage.bronze.name": {
+		"note": "Armory screen, Cosmetics tab (looks bought with Silver, the currency kept between runs): an item's name, a colour for the Mage's robe (one of three playable characters). The first word is a colour name.",
+		"max": 24,
+		"example": "Bronze Robe"
+	},
+	"cosmetic.dye.mage.scarlet.name": {
+		"note": "Armory screen, Cosmetics tab (looks bought with Silver, the currency kept between runs): an item's name, a colour for the Mage's robe (one of three playable characters). The first word is a colour name.",
+		"max": 24,
+		"example": "Scarlet Robe"
+	},
+	"cosmetic.dye.mage.prismatic.name": {
+		"note": "Armory screen, Cosmetics tab (looks bought with Silver, the currency kept between runs): an item's name, a colour for the Mage's robe (one of three playable characters). Prismatic: its colour slowly shifts through several colours.",
+		"max": 24,
+		"example": "Prismatic Robe"
 	},
 	"cosmetic.outline.azure.name": {
 		"note": "Armory screen, Cosmetics tab (looks bought with Silver, the currency kept between runs): an item's name, a colour for the thin rim drawn around your own character. The first word is a colour name.",

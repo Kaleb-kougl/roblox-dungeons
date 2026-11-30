@@ -9,8 +9,8 @@
  * Event `SilverShop` (WALLET_ANALYTICS_EVENT.silverShop):
  *   field01  the step: opened / prompted / bought / cancelled / settled / pricesFailed (client), granted (server)
  *   field02  where the purchase started: the panel's balance armory / mainMenu, or a top-up button armoryItem (an
- *            Armory item's detail) / characterCard (the character screen's locked Archer card; docs/SILVER_TOPUP.md);
- *            absent on `granted`
+ *            Armory item's detail) / characterCard (a locked character's card on the character screen;
+ *            docs/SILVER_TOPUP.md); absent on `granted`
  *   field03  the pack (prompted / bought / cancelled / settled / granted)
  *   value    `settled`: seconds from the prompt to the grant's push (0.1 s); `granted`: the Silver; otherwise 1
  *
@@ -26,7 +26,7 @@ export type SilverShopPanelFrom = "armory" | "mainMenu";
 
 /**
  * Where a top-up started (docs/SILVER_TOPUP.md "Telemetry"): an Armory item's detail (any of its three tabs) or the
- * character screen's locked Archer card.
+ * character screen's locked character card (the Archer's or the Mage's: one value, no character in it).
  */
 export type SilverTopUpFrom = "armoryItem" | "characterCard";
 

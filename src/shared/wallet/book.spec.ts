@@ -197,6 +197,21 @@ describe("WalletBook (SV3)", () => {
 		book.forget(ME);
 		expect(book.hasCopy(ME)).toBe(false);
 	});
+
+	it("docs/MAGE.md MG6: the Mage is bought once for 1,200 (poor below it), then owned; the Archer stays separate", () => {
+		const store = new MemoryWalletStore();
+		store.set(keyOf(ME), encodeWalletDoc(parseFakeWallet("1199", DAY)!.doc));
+		const book = new WalletBook(store, { keyOf });
+		book.load(ME);
+		expect(book.ownsCharacter(ME, "mage")).toBe(false);
+		expect(book.buy(ME, "character.mage").result.reason).toBe("poor");
+		store.set(keyOf(ME), encodeWalletDoc(parseFakeWallet("1250", DAY)!.doc));
+		const buy = book.buy(ME, "character.mage");
+		expect([buy.result.ok, buy.result.level, buy.result.price]).toEqual([true, 1, 1200]);
+		expect(walletBalance(decodeWalletDoc(store.get(keyOf(ME))))).toBe(50);
+		expect([book.ownsCharacter(ME, "mage"), book.ownsCharacter(ME, "archer")]).toEqual([true, false]);
+		expect(book.buy(ME, "character.mage").result.reason).toBe("maxed");
+	});
 });
 
 describe("WalletBook.grantPass (docs/COSMETICS.md CSD13)", () => {

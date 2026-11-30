@@ -83,6 +83,8 @@ describe("parseFakeWallet: cosmetics (docs/COSMETICS.md CS4)", () => {
 			trail: "trail.violet",
 			spark: "spark.jade",
 		});
+		// docs/MAGE.md MG6: the Mage's robe too.
+		expect(cosmeticLookOf(eq, "mage").dye).toBe("dye.mage.prismatic");
 	});
 
 	it("equipping a non-cosmetic or a malformed mark is no fake", () => {

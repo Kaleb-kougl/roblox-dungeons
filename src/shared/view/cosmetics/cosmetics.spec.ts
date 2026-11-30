@@ -107,6 +107,12 @@ describe("cosmetics view: looks (docs/COSMETICS.md CS5)", () => {
 			expect(dyeCharacterOf(archerDye.id)).toBe("archer");
 			expect(dyeSetOf(archerDye.id)).toBe(COSMETIC_DYE_SETS.archer);
 		}
+		// docs/MAGE.md MG6: the Mage's robe dyes her own set, class.pyromancer
+		for (const it of cosmeticItemsOf("dye.mage")) {
+			expect([it.id, dyeCharacterOf(it.id), dyeSetOf(it.id)]).toEqual([it.id, "mage", "class.pyromancer"]);
+		}
+		expect(dyeForVisual({ dye: "dye.mage.teal" }, COSMETIC_DYE_SETS.archer)).toBeUndefined();
+		expect(dyeForVisual({ dye: "dye.mage.teal" }, COSMETIC_DYE_SETS.mage)).toBe("dye.mage.teal");
 		expect(dyeCharacterOf(anOutline.id)).toBeUndefined();
 		expect(dyeSetOf(undefined)).toBeUndefined();
 	});

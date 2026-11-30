@@ -136,3 +136,59 @@ describe("lobby Start and the countdown re-check (SV17)", () => {
 		for (const [, c] of asked) expect(c).toBe("archer");
 	});
 });
+
+// docs/MAGE.md MG6: the Mage in lobbies. Her pick is refused at Ready until bought (owning the Archer is not enough),
+// accepted once owned, and a party of Mages starts with their picks.
+describe("lobby Ready and the Mage unlock (docs/MAGE.md MG6)", () => {
+	/** Each player's bought characters (the Knight always). */
+	function owning(owned: ReadonlyMap<number, ReadonlyArray<CharacterId>>): OwnsCharacter {
+		return (id, c) => c === "knight" || (owned.get(id) ?? []).includes(c);
+	}
+
+	it("a locked Mage pick is lockedCharacter and changes nothing; an owned one readies", () => {
+		const { l, lobby } = setup([]);
+		const owns = owning(new Map<number, ReadonlyArray<CharacterId>>([[A, ["archer"]]]));
+		expect(code(l.setReady(A, true, "mage", owns))).toBe("lockedCharacter");
+		expect(lobby.ready.includes(A)).toBe(false);
+		expect(memberCharacter(lobby, A)).toBe("knight");
+		const bought = owning(new Map<number, ReadonlyArray<CharacterId>>([[A, ["mage"]]]));
+		expect(code(l.setReady(A, true, "mage", bought))).toBe("ok");
+		expect(lobby.ready.includes(A)).toBe(true);
+		expect(memberCharacter(lobby, A)).toBe("mage");
+	});
+
+	it("an unknown id is badRequest and not a pick (the lobby keeps the stored one)", () => {
+		const { l, lobby, owns } = setup([A]);
+		for (const bad of ["Mage", "wizard", "pyromancer"]) {
+			expect([bad, code(l.setReady(A, true, bad, owns))]).toEqual([bad, "badRequest"]);
+			expect([bad, memberCharacter(lobby, A), lobby.ready.includes(A)]).toEqual([bad, "knight", false]);
+		}
+	});
+
+	it("a party of a Mage and an Archer starts with their picks; a Mage who lost ownership cancels the countdown", () => {
+		const owned = new Map<number, ReadonlyArray<CharacterId>>([
+			[HOST, ["mage"]],
+			[A, ["archer", "mage"]],
+		]);
+		const owns = owning(owned);
+		const { l, lobby } = setup([]);
+		expect(code(l.setReady(HOST, true, "mage", owns))).toBe("ok");
+		expect(code(l.setReady(A, true, "mage", owns))).toBe("ok");
+		expect(code(l.start(HOST, ctx(0, owns)))).toBe("ok");
+		owned.set(A, ["archer"]);
+		const cancelled = l.tick(ctx(LOBBY.countdownSeconds, owns));
+		expect(cancelled.starts).toEqual([]);
+		expect(cancelled.cancelled[0]?.reason).toBe(`player ${A} has not unlocked mage`);
+		expect(lobby.phase).toBe("forming");
+		// A changes to the Archer (a pick change un-readies: ready again), the host stays the Mage.
+		l.setReady(A, false, "archer", owns);
+		expect(code(l.setReady(A, true, undefined, owns))).toBe("ok");
+		expect(code(l.setReady(HOST, true, undefined, owns))).toBe("ok");
+		expect(code(l.start(HOST, ctx(0, owns)))).toBe("ok");
+		const [start] = l.tick(ctx(LOBBY.countdownSeconds * 2, owns)).starts;
+		expect(start !== undefined && start.kind === "party" ? start.characters : undefined).toEqual([
+			"mage",
+			"archer",
+		]);
+	});
+});

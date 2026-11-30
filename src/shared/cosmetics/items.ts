@@ -14,16 +14,14 @@
  */
 import type { CharacterId } from "shared/characters";
 
-/**
- * A cosmetic slot (the wallet's `eq` key): one item per slot. `dye.mage` (docs/MAGE.md MG1) is the Mage's dye slot
- * (DYE_SLOTS); it has no items and is not in COSMETIC_SLOTS until MG11 adds her dyes.
- */
+/** A cosmetic slot (the wallet's `eq` key): one item per slot. `dye.mage` is the Mage's robe (docs/MAGE.md MG11). */
 export type CosmeticSlot = "dye.knight" | "dye.archer" | "dye.mage" | "outline" | "trail" | "spark";
 
 /** Every slot, in the Armory's order (the Cosmetics tab's groups). */
 export const COSMETIC_SLOTS: ReadonlyArray<CosmeticSlot> = table.freeze([
 	"dye.knight",
 	"dye.archer",
+	"dye.mage",
 	"outline",
 	"trail",
 	"spark",
@@ -92,6 +90,17 @@ export const COSMETIC_ITEMS = table.freeze([
 	{ id: "spark.violet", slot: "spark", tier: 6 },
 	{ id: "spark.rose", slot: "spark", tier: 6 },
 	{ id: "spark.orchid", slot: "spark", tier: 7 },
+	// The Mage's robe (docs/MAGE.md MG11, wired in MG6; the Archer's tiers 2-6, Prismatic 8). The Archer's hues but
+	// Cobalt and Bronze, brightened to stay 40 from the enemy bullet's dark outline (Bronze inside the Prismatic loop).
+	{ id: "dye.mage.frost", slot: "dye.mage", tier: 2 },
+	{ id: "dye.mage.ivory", slot: "dye.mage", tier: 2 },
+	{ id: "dye.mage.teal", slot: "dye.mage", tier: 3 },
+	{ id: "dye.mage.verdant", slot: "dye.mage", tier: 3 },
+	{ id: "dye.mage.cobalt", slot: "dye.mage", tier: 4 },
+	{ id: "dye.mage.amethyst", slot: "dye.mage", tier: 4 },
+	{ id: "dye.mage.bronze", slot: "dye.mage", tier: 5 },
+	{ id: "dye.mage.scarlet", slot: "dye.mage", tier: 6 },
+	{ id: "dye.mage.prismatic", slot: "dye.mage", tier: 8, prismatic: true },
 ] as const);
 
 /** One cosmetic item. */

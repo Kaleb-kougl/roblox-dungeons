@@ -70,7 +70,7 @@ export const WALLET_RETRY: RetryPolicy = SETTINGS_RETRY;
  * it in memory; nothing is written). Ignored on live servers. Parsed by `parseFakeWallet`:
  *   "0"                                   an empty wallet
  *   "460"                                 460 Silver, nothing owned
- *   "460;vigor:2,character.archer:1"      460 Silver and those levels
+ *   "460;vigor:2,character.archer:1"      460 Silver and those levels (`character.mage:1` owns the Mage)
  *   "unknown"                             not loaded (the Armory is greyed, the Knight only)
  *   "...;claimed"                         today's first-run and Daily bonuses already taken
  * Cosmetics (docs/COSMETICS.md CS4), in the items part:
@@ -92,12 +92,13 @@ export const WALLET_FAKE_KEYWORDS = table.freeze({
 export const WALLET_FAKE_EQUIP_MARK = "*";
 
 /**
- * The `dressed` preset's equipped cosmetics (one per slot: both Prismatic dyes, so either character shows the animated
+ * The `dressed` preset's equipped cosmetics (one per slot: every character's Prismatic dye, so each shows the animated
  * dye, and a colour in each other slot that reads far from the defaults).
  */
 export const WALLET_FAKE_DRESSED: ReadonlyArray<string> = table.freeze([
 	"dye.knight.prismatic",
 	"dye.archer.prismatic",
+	"dye.mage.prismatic",
 	"outline.azure",
 	"trail.violet",
 	"spark.jade",
@@ -139,7 +140,7 @@ export const SILVER_SHOP: SilverShopTunables = table.freeze({
 export interface SilverTopUpTunables {
 	/**
 	 * The kill switch (TUD6): false hides every top-up button (the Armory's poor items, the character screen's locked
-	 * Archer card) and changes nothing else.
+	 * character cards: the Archer's, the Mage's) and changes nothing else.
 	 */
 	readonly enabled: boolean;
 }

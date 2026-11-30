@@ -153,3 +153,64 @@ describe("party starts re-check every member (SV17)", () => {
 		expect([...STARTER_CHARACTERS]).toEqual(["knight"]);
 	});
 });
+
+// docs/MAGE.md MG6: the Mage unlock, the same way. Each character is owned on its own (the Archer's unlock never gives
+// the Mage), in every server world that plays characters (endless, the Daily; the dev world is played on the client
+// only), and a party re-checks every Mage pick.
+describe("the Mage unlock at run starts (docs/MAGE.md MG6)", () => {
+	/** A wallet seam: `owned` maps a player to the characters they bought (the Knight always). */
+	function wallets(owned: ReadonlyMap<number, ReadonlyArray<CharacterId>>): SilverAccess {
+		return {
+			upgradesFor: () => undefined,
+			ownsCharacter: (id, c) => c === "knight" || (owned.get(id) ?? []).includes(c),
+		};
+	}
+	const a = wallets(
+		new Map<number, ReadonlyArray<CharacterId>>([
+			[OWNER, ["archer"]],
+			[FRIEND, ["mage"]],
+			[VETERAN, ["archer", "mage"]],
+		]),
+	);
+
+	for (const world of ["endless", DAILY_WORLD_KIND]) {
+		const as = (c?: CharacterId): StartRunRequest => ({ requestId: 1, worldKind: world, characterId: c });
+
+		it(`${world}: an unowned Mage is locked_character (owning the Archer is not enough); her buyer passes`, () => {
+			const reg = registry();
+			const locked = reg.start(OWNER, as("mage"), ctx(a));
+			expect(codeOf(locked)).toBe("locked_character");
+			expect(locked.ok ? "" : locked.reason).toBe(`locked: player ${OWNER} has not unlocked mage`);
+			expect(reg.size()).toBe(0);
+			expect(codeOf(reg.start(OWNER, as("archer"), ctx(a)))).toBe("ok");
+			const bought = reg.start(FRIEND, as("mage"), ctx(a));
+			expect(codeOf(bought)).toBe("ok");
+			expect(bought.ok ? bought.session.characters : undefined).toEqual(["mage"]);
+			// The Mage's buyer does not own the Archer.
+			expect(codeOf(registry().start(FRIEND, as("archer"), ctx(a)))).toBe("locked_character");
+		});
+	}
+
+	it("an unknown wallet owns the Knight only: the Mage is locked", () => {
+		const unknown = access([OWNER], [OWNER]);
+		expect(
+			codeOf(registry().start(OWNER, { requestId: 1, worldKind: "endless", characterId: "mage" }, ctx(unknown))),
+		).toBe("locked_character");
+	});
+
+	it("a party start re-checks every Mage pick, in member order", () => {
+		const PARTY: StartRunRequest = { requestId: 0, worldKind: "endless", party: [FRIEND] };
+		const partyCtx = (picks: ReadonlyArray<string>) =>
+			ctx(a, { partyConsent: [OWNER, FRIEND], partyCharacters: picks });
+		const reg = registry();
+		const r = reg.start(OWNER, PARTY, partyCtx(["mage", "mage"]));
+		expect(codeOf(r)).toBe("locked_character");
+		expect(r.ok ? "" : r.reason).toBe(`locked: player ${OWNER} has not unlocked mage`);
+		const ok = reg.start(OWNER, PARTY, partyCtx(["archer", "mage"]));
+		expect(codeOf(ok)).toBe("ok");
+		expect(ok.ok ? ok.session.characters : undefined).toEqual(["archer", "mage"]);
+		expect(lockedCharacterReason([VETERAN, FRIEND, OWNER], ["mage", "mage", "mage"], a.ownsCharacter)).toBe(
+			`player ${OWNER} has not unlocked mage`,
+		);
+	});
+});

@@ -546,10 +546,17 @@ describe("characters (docs/ARCHER.md AR5)", () => {
 		};
 	}
 
-	/** A solo client's ranked run (LiveRun, segmented) built as `character`, offered to `session` and drained. */
-	function soloRun(session: RunSession, character: CharacterId): SegmentedRunResult | undefined {
+	/**
+	 * A solo client's ranked run (LiveRun, segmented) built as `character` in `world` (default endless), offered to
+	 * `session` and drained.
+	 */
+	function soloRun(
+		session: RunSession,
+		character: CharacterId,
+		world: string = "endless",
+	): SegmentedRunResult | undefined {
 		// A ranked client builds what the session's server built: `continues` with it (docs/CONTINUE.md CND4).
-		const setup = buildWorldSetup("endless", session.seed, {
+		const setup = buildWorldSetup(world, session.seed, {
 			atBossDoor: false,
 			characters: [character],
 			continues: true,
@@ -687,6 +694,104 @@ describe("characters (docs/ARCHER.md AR5)", () => {
 		// The default (no characterId) is the Knight's session too.
 		const unnamed = soloRun(started(reg, THIRD, ENDLESS, ctx(0, { isInServer: inServer })), "archer");
 		expect(unnamed?.ok).toBe(false);
+	});
+
+	it("docs/MAGE.md MG6: a Mage session builds her setup, validates a Mage run and rejects one built as another", () => {
+		const reg = registry();
+		const mage = started(reg, OWNER, { ...ENDLESS, characterId: "mage" }, ctx());
+		expect(mage.characters).toEqual(["mage"]);
+		expect(mage.setup.config.loadout).toEqual(characterLoadout("mage"));
+		expect(mage.setup.config.traits).toEqual(characterTraits("mage"));
+		const client = buildWorldSetup("endless", mage.seed, { atBossDoor: false, characters: ["mage"] });
+		expect([client.config.loadout, client.config.traits]).toEqual([
+			mage.setup.config.loadout,
+			mage.setup.config.traits,
+		]);
+		const honest = soloRun(mage, "mage");
+		expect([honest?.ok, honest?.reason]).toEqual([true, undefined]);
+		expect(honest?.telemetry?.character).toBe("mage");
+		// A Mage session offered a run the client built as the Archer (or the Knight): rejected at the first checkpoint.
+		for (const forger of ["archer", "knight"] as const) {
+			const s = started(registry(), OWNER, { ...ENDLESS, characterId: "mage" }, ctx());
+			const forged = soloRun(s, forger);
+			expect([forger, forged?.ok, forged?.code]).toEqual([forger, false, "hash_mismatch"]);
+		}
+		// And an Archer session offered a Mage-built run.
+		const archer = started(registry(), OWNER, { ...ENDLESS, characterId: "archer" }, ctx());
+		const asMage = soloRun(archer, "mage");
+		expect([asMage?.ok, asMage?.code]).toEqual([false, "hash_mismatch"]);
+	});
+
+	it("docs/MAGE.md MG6: the Daily as the Mage (one seed for every character, her own setup)", () => {
+		const reg = registry();
+		const daily: StartRunRequest = { requestId: 1, worldKind: DAILY_WORLD_KIND, characterId: "mage" };
+		const s = started(reg, OWNER, daily, ctx());
+		expect(s.characters).toEqual(["mage"]);
+		expect(s.seed).toBe(fakeDailySeed(dailyDay(OCT_31_NOON)));
+		expect(s.daily).toEqual({ day: dailyDay(OCT_31_NOON), ruleset: DAILY.ruleset });
+		expect(s.setup.config.loadout).toEqual(characterLoadout("mage"));
+		const honest = soloRun(s, "mage", DAILY_WORLD_KIND);
+		expect([honest?.ok, honest?.reason]).toEqual([true, undefined]);
+		const archer = started(registry(), OWNER, { ...daily, characterId: "archer" }, ctx());
+		expect(archer.seed).toBe(s.seed);
+		const forged = soloRun(archer, "mage", DAILY_WORLD_KIND);
+		expect([forged?.ok, forged?.code]).toEqual([false, "hash_mismatch"]);
+	});
+
+	it("docs/MAGE.md MG6: unknown ids are still refused, the Mage's spellings included", () => {
+		const reg = registry();
+		for (const bad of ["Mage", "MAGE", "wizard", "pyromancer", "mage ", "class.pyromancer"]) {
+			const r = reg.start(OWNER, { ...ENDLESS, characterId: bad } as unknown as StartRunRequest, ctx());
+			expect([bad, r.ok ? "ok" : r.code]).toEqual([bad, "bad_request"]);
+		}
+		expect(reg.size()).toBe(0);
+		const party = registry().start(OWNER, PARTY, partyCtx(["mage", "Mage", "knight"]));
+		expect(party.ok ? "ok" : party.code).toBe("bad_party");
+	});
+
+	it("docs/MAGE.md MG6: a party with Mages (from a lobby's Readies) validates when every client builds its picks", () => {
+		let ids = 0;
+		const lobbies = new Lobbies({ newId: () => `L${++ids}` });
+		const lctx = (now: number) => ({ now, busyReason: () => undefined, areFriends: () => true });
+		const made = lobbies.create(OWNER, undefined, lctx(0));
+		if (!made.ok) error(made.reason);
+		lobbies.join(FRIEND, made.lobby.lobbyId, lctx(0));
+		lobbies.join(THIRD, made.lobby.lobbyId, lctx(0));
+		lobbies.setReady(OWNER, true, "mage");
+		lobbies.setReady(FRIEND, true, "archer");
+		lobbies.setReady(THIRD, true, "mage");
+		lobbies.start(OWNER, lctx(0));
+		const [start] = lobbies.tick(lctx(LOBBY.countdownSeconds)).starts;
+		if (start === undefined || start.kind !== "party") error("no party start");
+		const s = started(
+			registry(),
+			OWNER,
+			{ requestId: 0, worldKind: start.worldKind, party: [FRIEND, THIRD] },
+			ctx(0, { isInServer: inServer, partyConsent: start.members, partyCharacters: start.characters }),
+		);
+		expect(s.characters).toEqual(["mage", "archer", "mage"]);
+		expect(s.setup.config.party!.loadouts).toEqual([
+			characterLoadout("mage"),
+			characterLoadout("archer"),
+			characterLoadout("mage"),
+		]);
+		const client = buildWorldSetup("endless", s.seed, {
+			atBossDoor: false,
+			partySize: 3,
+			characters: [...s.characters!],
+		});
+		expect(s.validator.offer(partySegment(s, client), LATE).ok).toBe(true);
+		expect(drain(s)).toBe(undefined); // every tick verified, no rejection
+		// A client that built the Mages as Archers is caught at the first checkpoint.
+		const wrong = started(registry(), OWNER, PARTY, partyCtx(["mage", "archer", "mage"]));
+		const archers = buildWorldSetup("endless", wrong.seed, {
+			atBossDoor: false,
+			partySize: 3,
+			characters: ["archer", "archer", "archer"],
+		});
+		expect(wrong.validator.offer(partySegment(wrong, archers), LATE).ok).toBe(true);
+		const rejected = drain(wrong);
+		expect([rejected?.ok, rejected?.code]).toEqual([false, "hash_mismatch"]);
 	});
 
 	it("the sessionless submitRun path builds the submission's character (absent: both weapons, as before)", () => {

@@ -4,7 +4,7 @@
 // confirm; the tutorial outro shows no button. The existing armory / cosmetics / characterLock specs run untouched
 // (`shopOn` defaults to false).
 import { describe, expect, it } from "@rbxts/jest-globals";
-import { CHARACTER_IDS } from "shared/characters";
+import { CHARACTER_IDS, SHOWN_CHARACTERS } from "shared/characters";
 import { COSMETIC_ITEMS, isPrismaticItem } from "shared/cosmetics";
 import { PLACEHOLDER_MANIFEST, ThemePack, type StringVars } from "shared/theme";
 import {
@@ -221,6 +221,38 @@ describe("top-up: the character screen's Archer card (TU2)", () => {
 		expect(characterLockState("archer", { loaded: false }, true)).toEqual({ kind: "unavailable" });
 	});
 
+	it("docs/MAGE.md MG6: the Mage's lock reads the same way at 1,200 (a Chest at 500, a Hoard short at 0)", () => {
+		const MAGE_PRICE = ARMORY_TIERS[5];
+		expect(MAGE_PRICE).toBe(1200);
+		expect(characterLockState("mage", fake("500"), true)).toEqual({
+			kind: "locked",
+			itemId: "character.mage",
+			price: MAGE_PRICE,
+			canBuy: false,
+			need: MAGE_PRICE - 500,
+			topUp: {
+				packId: "chest",
+				silver: 1000,
+				covers: true,
+				leftover: 300,
+				stillShort: 0,
+				target: { itemId: "character.mage", level: 1, from: "characterCard" },
+			},
+		});
+		// at 0 Silver: the Hoard covers it (1,300 left over)
+		const empty = characterLockState("mage", fake("0"), true);
+		expect(empty.kind === "locked" ? [empty.topUp?.packId, empty.topUp?.leftover] : undefined).toEqual([
+			"hoard",
+			1300,
+		]);
+		// Owning the Archer is not owning the Mage; her own unlock opens her; affordable: the hold, no top-up.
+		expect(characterLockState("mage", fake("0;character.archer:1"), true).kind).toBe("locked");
+		expect(characterLockState("mage", fake("0;character.mage:1"), true)).toEqual({ kind: "open" });
+		const rich = characterLockState("mage", fake("1200"), true);
+		expect(rich.kind === "locked" ? [rich.canBuy, rich.need, rich.topUp] : undefined).toEqual([true, 0, undefined]);
+		expect(CHARACTER_IDS.includes("mage")).toBe(true);
+	});
+
 	it("every opening shows it but the tutorial outro (OC2b)", () => {
 		expect(characterTopUpShown("outro")).toBe(false);
 		const shown = CHARACTER_SCREEN_ORIGINS.filter((o) => characterTopUpShown(o));
@@ -272,8 +304,9 @@ describe("the packs a top-up may offer here (TU5: topUpPacks)", () => {
 });
 
 describe("the character screen's top-up room (TU5: characterTopUpRoom)", () => {
+	// The screen's cards (offeredCharacters: SHOWN_CHARACTERS; docs/MAGE.md MG6: not the Mage before MG7).
 	const locks = (status: WalletStatus, shopOn: boolean) =>
-		CHARACTER_IDS.map((id) => characterLockState(id, status, shopOn));
+		SHOWN_CHARACTERS.map((id) => characterLockState(id, status, shopOn));
 
 	it("a card short with the shop on keeps the room; the shop off (or the outro) and an affordable card do not", () => {
 		expect(characterTopUpRoom(locks(fake("160"), true), false)).toBe(true);

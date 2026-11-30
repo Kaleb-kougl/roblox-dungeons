@@ -104,11 +104,18 @@ describe("wallet reads", () => {
 		expect(walletBalance(d)).toBe(0);
 	});
 
-	it("ownsCharacter: the Knight always; the Archer by her unlock; no wallet = the Knight only", () => {
+	it("ownsCharacter: the Knight always; the Archer and the Mage by their unlocks; no wallet = the Knight only", () => {
 		expect(ownsCharacter(undefined, "knight")).toBe(true);
 		expect(ownsCharacter(undefined, "archer")).toBe(false);
 		expect(ownsCharacter(emptyWalletDoc(), "archer")).toBe(false);
 		expect(ownsCharacter(sample(), "archer")).toBe(true);
+		// docs/MAGE.md MG6: the Mage by her own unlock (the Archer's does not give her)
+		expect(ownsCharacter(undefined, "mage")).toBe(false);
+		expect(ownsCharacter(emptyWalletDoc(), "mage")).toBe(false);
+		expect(ownsCharacter(sample(), "mage")).toBe(false);
+		const d = sample();
+		d.own.set("character.mage", 1);
+		expect([ownsCharacter(d, "mage"), ownsCharacter(d, "archer")]).toEqual([true, true]);
 	});
 
 	it("walletUpgradeLevels: the sim-lever tracks as plain numbers", () => {
