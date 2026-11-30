@@ -1093,3 +1093,40 @@ payouts), `sim/determinism`, `sim/combat.determinism`, `sim/hash`, `sim/constant
 file, `check:docs`, `docs:check`, `check:locals` (none at or above 185; `combat.luau` still 151, not touched),
 `check:kvnames`, `check-asset-ids`, `facts:check`, `test:l10n` (36), `l10n:check` (0 errors, 0 warnings). **Not
 run**: the full suite / `npm run verify` (16 h here, per the brief).
+
+## MG5 (as built)
+
+**Built** (2026-11-30): local prediction knows the wand. Client timing and specs only: no sim, hash or replay change.
+
+- **Nothing to mirror.** `lockstep/predictMotion.ts` mirrors a weapon only as far as it moves the body (LPD1). The
+  wand has no `moveMultiplier` (the walk is never slowed: `weaponMoveMultiplier` 1), no `spacing` (never braked), and
+  neither its missiles nor the Nova move the body. Its slot's scratch (`WAND_V_NOVA_CD`, `WAND_V_NOVA_TICK`) and its
+  missile cooldown are therefore not motion: the mirror keeps the slot as the merged base had it (every set's
+  `cooldown` counts down, as for any weapon without a mirror), and nothing reads the scratch's weapons (the predictor
+  exposes the head's body only, `predict.ts`). **No code branch was added**; the file comment and the weapon dispatch's
+  comment now name the wand and why. (For comparison the sword and bow ARE mirrored because the guard / charge / combo
+  counters change the walk and the finisher lunges.)
+- **What the view must know (for MG8)**: the predicted body is the drawn Mage; the Nova's ring, flash and sound come
+  from the merged state (`WAND_V_NOVA_TICK` changing on the merged wand slot, centred on the drawn body, as the guard's
+  sector reads the merged `SWORD_V_GUARD` on `getDrawnPlayer`), so they show as late as the lead, like the guard's;
+  the cooldown sweep (`wandNovaCooldown`) reads the merged slot too. Missiles are player bullets (merged, not predicted,
+  like arrows).
+
+Specs (`lockstep/predictMotion.spec.ts`, the Archer's pattern): **"the wand never slows or brakes the walk"**
+(`weaponMoveMultiplier` 1 and `weaponSpacingActive` false over Nova cooldowns 0 / 1 / 120 / 240, missile cooldowns
+0 / 5 / 24 and FIRE / ALT / both / ROLL); **"mirrors the Mage"**: random walks (`Walker`: FIRE / ALT / ROLL / FLASK taps
+and holds, Quickstep / Frenzy, boons granted) on MAGE_SEEDS = 6 endless dev-world floors solo (start floors cycling
+FLOORS) and MAGE_PARTY_SEEDS = 2 co-op parties (Mage + Knight, Archer + Mage), every tick and every 25th tick over a
+10-tick horizon equal to the sim bit for bit: solo 3,000 ticks / 120 horizons, 0 excused, coverage missile 95, nova 10;
+party 2,000 ticks / 80 horizons, missile 52, nova 3. `difference()` compares the bow's charge only for the bow's slot
+now (it read `v[0]` of any non-sword slot, which is the wand's Nova cooldown) and leaves the wand's slot out; the
+coverage gained `missile` and `nova` (and `charge` counts only a bow slot).
+
+**Ran** (build of the final tree): `lockstep/predictMotion` 7 / 7 (120 s; the file was 119 s before), `lockstep/predict`;
+`run/mageLock` 9 / 9 (no hash moved), `sim/golden` (3), `sim/determinism`, `sim/combat.determinism`, `sim/hash`,
+`sim/constants`, `sim/wand`, `sim/nova`, `sim/oneWeapon`: 12 suites, 127 tests; `sim/builds/` (the builds directory;
+the `builds.ttk.*` censuses ran in MG4 and no sim file changed since), `sim/progression`, `run/characterOffers`,
+`run/buildsOffers`, `shared/characters`, `shared/theme`: 95 suites, 1,220 tests. All passed (the first run of the new
+Mage case asked for `blocked` coverage, which 6 random Mage walks did not reach; dropped from her list: the resolver's
+wall paths are weapon-independent and the Knight / Archer case covers them). eslint / prettier on the changed files,
+`typecheck`, `check:docs`, `check:locals`, `facts:check`. **Not run**: the full suite / `npm run verify`.

@@ -12,6 +12,9 @@
  * mover) on seeds 1..ENDLESS_SEEDS, start floors cycling through the non-boss FLOORS, the Knight (sword), the Archer
  * (bow, 140 % dash) and both weapons (swaps); a co-op party of two (both players predicted); M1 without enemies
  * (dungeonNoEncounter) with the slide and with the web mover, under the port's and the web build's sword timings.
+ * docs/MAGE.md MG5: the Mage (the wand: missiles held, Novas cast; never slowed, never braked, nothing mirrored) on
+ * MAGE_SEEDS endless floors solo and in co-op beside a Knight and an Archer; her wand slot's scratch (the Nova's
+ * cooldown and flash tick) is not motion and is not compared, her body is, bit for bit.
  *
  * Ticks the census marks corrected are excused, never compared, and counted: a floor change, a boost picked up, a piece
  * broken during the tick (a Charger, a swing), a draft (the predictor stops; the spec dismisses it), a Chainhook's drag.
@@ -41,6 +44,10 @@ import {
 	SWORD_V_STEP,
 	SWORD_V_WINDOW,
 	WALK_STEP,
+	WAND_V_NOVA_CD,
+	WAND_V_NOVA_TICK,
+	WAND_WEAPON_ID,
+	weaponSpacingActive,
 	WEB_SWORD_TIMINGS,
 	createSimState,
 	grantCard,
@@ -62,6 +69,7 @@ import {
 	weaponsAt,
 	Rng,
 	SWORD_WEAPON_ID,
+	BOW_WEAPON_ID,
 	weaponIndex,
 	type InputFrame,
 	type SimConfig,
@@ -90,6 +98,9 @@ const FLOORS = [1, 2, 3, 4, 6, 7, 8, 9];
 const PARTY_SEEDS = 4;
 const PARTY_TICKS = 500;
 const M1_SEEDS = [1337, 7, 4242, 90210];
+/** docs/MAGE.md MG5: the Mage's solo seeds (start floors cycling through FLOORS) and her co-op seeds. */
+const MAGE_SEEDS = 6;
+const MAGE_PARTY_SEEDS = 2;
 const M1_TICKS = 1250;
 const HORIZON = 10;
 const HORIZON_STRIDE = 25;
@@ -337,9 +348,13 @@ function difference(s: Readonly<MotionScratch>, state: Readonly<SimState>, i: nu
 			for (const v of [SWORD_V_STEP, SWORD_V_BUSY, SWORD_V_WINDOW, SWORD_V_GUARD]) {
 				if (a.v[v] !== b.v[v]) return `set ${k} sword v[${v}] ${a.v[v]} vs ${b.v[v]}`;
 			}
-		} else if (a.v[BOW_V_CHARGE] !== b.v[BOW_V_CHARGE]) {
-			return `set ${k} bow charge ${a.v[BOW_V_CHARGE]} vs ${b.v[BOW_V_CHARGE]}`;
+		} else if (def === playerBowIndex()) {
+			if (a.v[BOW_V_CHARGE] !== b.v[BOW_V_CHARGE]) {
+				return `set ${k} bow charge ${a.v[BOW_V_CHARGE]} vs ${b.v[BOW_V_CHARGE]}`;
+			}
 		}
+		// docs/MAGE.md MG5: the wand's slot (missile cooldown, the Nova's cooldown and flash tick) moves nothing and is
+		// not mirrored (predictMotion.ts keeps it the base's): not compared.
 	}
 	const bp = state.drops?.players[i];
 	const qs = bp !== undefined ? bp.ticks[Boost.QUICKSTEP] : 0;
@@ -353,6 +368,18 @@ let swordIdx: number | undefined;
 function playerSwordIndex(): number {
 	if (swordIdx === undefined) swordIdx = weaponIndex(SWORD_WEAPON_ID);
 	return swordIdx;
+}
+
+let bowIdx: number | undefined;
+function playerBowIndex(): number {
+	if (bowIdx === undefined) bowIdx = weaponIndex(BOW_WEAPON_ID);
+	return bowIdx;
+}
+
+let wandIdx: number | undefined;
+function playerWandIndex(): number {
+	if (wandIdx === undefined) wandIdx = weaponIndex(WAND_WEAPON_ID);
+	return wandIdx;
 }
 
 interface Tally {
@@ -424,6 +451,8 @@ const COVERAGE_KINDS = [
 	"aim",
 	"brake",
 	"lungeBrake",
+	"missile",
+	"nova",
 ] as const;
 
 function bump(tally: Tally, kind: string): void {
@@ -451,7 +480,13 @@ function cover(
 		if (slot.v[SWORD_V_GUARD] > 0) bump(tally, "guard");
 		if (slot.v[SWORD_V_GUARD] > SWORD_DATA.guardTicks) bump(tally, "bastionGuard");
 		if (slot.v[SWORD_V_STEP] === SWORD_STEP_WINDUP) bump(tally, "windup");
-	} else if (slot.v[BOW_V_CHARGE] > 0) bump(tally, "charge");
+	} else if (slot.weapon === playerBowIndex()) {
+		if (slot.v[BOW_V_CHARGE] > 0) bump(tally, "charge");
+	} else if (slot.weapon === playerWandIndex()) {
+		// docs/MAGE.md MG5: a missile fired (solo: this tick's shot) or a Nova cast this tick, with the wand in hand.
+		if (state.events.shotsFired !== 0) bump(tally, "missile");
+		if (slot.v[WAND_V_NOVA_TICK] === state.tick) bump(tally, "nova");
+	}
 	if (s.quickstepTicks > 0) bump(tally, "quickstep");
 	if (s.frenzyTicks > 0) bump(tally, "frenzy");
 	// A full-speed walk tick that moved under half its step: a wall, a pillar or a piece (the resolver's paths).
@@ -823,6 +858,50 @@ describe("predictMotion (docs/LOCAL_PREDICTION.md LP1 / LP2)", () => {
 		report("M1", tally);
 		expectCovered(tally, ["walk", "blocked", "roll", "flask", "guard", "windup", "charge", "swap"]);
 	});
+	it("the wand never slows or brakes the walk, whatever its slot holds or the buttons (docs/MAGE.md MG5)", () => {
+		const s = createSimState(1, 0, 0, { loadout: [WAND_WEAPON_ID] });
+		const w = weaponsAt(s, 0);
+		const slot = w.sets[w.activeSet];
+		expect(slot.weapon).toBe(playerWandIndex());
+		for (const cd of [0, 1, 120, 240]) {
+			for (const cooldown of [0, 5, 24]) {
+				slot.v[WAND_V_NOVA_CD] = cd;
+				slot.v[WAND_V_NOVA_TICK] = cd;
+				slot.cooldown = cooldown;
+				for (const buttons of [0, Button.FIRE, Button.ALT, Button.FIRE + Button.ALT, Button.ROLL]) {
+					expect([cd, cooldown, buttons, weaponMoveMultiplier(w), weaponSpacingActive(w, buttons)]).toEqual([
+						cd,
+						cooldown,
+						buttons,
+						1,
+						false,
+					]);
+				}
+			}
+		}
+	});
+
+	it("mirrors the Mage (the wand: missiles and Novas never move the body) on endless floors, solo and co-op (docs/MAGE.md MG5)", () => {
+		const tally = newTally();
+		for (let seed = 1; seed <= MAGE_SEEDS; seed++) {
+			const startFloor = FLOORS[(seed - 1) % FLOORS.size()];
+			const setup = buildDevRunConfig(seed, { startFloor, invulnerable: true }, 1, ["mage"]);
+			walkFrom(setup.config, setup.spawn!, seed, ENDLESS_TICKS, false, tally);
+		}
+		report("endless Mage solo", tally);
+		// "blocked" (the resolver's wall paths) is the Knight / Archer walk's: no weapon reaches it.
+		expectCovered(tally, ["walk", "roll", "flask", "quickstep", "frenzy", "aim", "missile", "nova"]);
+		const party = newTally();
+		for (let seed = 1; seed <= MAGE_PARTY_SEEDS; seed++) {
+			const characters: CharacterId[] = seed % 2 === 1 ? ["mage", "knight"] : ["archer", "mage"];
+			const setup = buildEndlessRunConfig(seed, 2, { characters });
+			const config: SimConfig = { ...setup.config, dev: { invulnerable: true } };
+			walkFrom(config, setup.spawn!, seed, PARTY_TICKS, false, party);
+		}
+		report("endless Mage party", party);
+		expectCovered(party, ["walk", "roll", "nova"]);
+	});
+
 	it("brakes like the sim while a Knight attacks into held contact enemies (endless, solo; docs/SWORD_SPACING.md SP5)", () => {
 		const tally = newTally();
 		for (let seed = 1; seed <= BRAWL_SEEDS; seed++) {

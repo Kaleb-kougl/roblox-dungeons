@@ -12,6 +12,11 @@
  *      (onto an empty set nothing, ARD3), then the weapon in hand: the sword's guard / combo / finisher wind-up and its
  *      lunge (sword.ts `step`, braked like the sim's), the bow's charge (bow.ts `step`). Nothing is swung, fired or erased; a weapon without a
  *      mirror keeps its slot (its merged moveMultiplier is held, Design 3). prevButtons.
+ *      The wand (docs/MAGE.md MG5) needs no mirror: it has no `moveMultiplier` (the walk is never slowed) and no
+ *      `spacing` (never braked), and neither its missiles nor the Arcane Nova move the body. Its slot (the missile
+ *      cooldown, WAND_V_NOVA_CD, WAND_V_NOVA_TICK) stays the base's over the horizon (only every set's `cooldown`
+ *      counts down, as for any weapon); nothing reads it from the scratch. The Nova is drawn from the merged state
+ *      (docs/MAGE.md MG0 finding 7, MG8), as the guard's sector is.
  *   3. stepDrops 3 (sim/drops/drops.ts): the Quickstep and Frenzy timers count down (the walk and attackTicks read them).
  *
  * Sword spacing (docs/SWORD_SPACING.md Design 5, SP5): the sim brakes the walk and the lunge against a list built from
@@ -457,7 +462,8 @@ function mirrorWeapons(
 			mirroredIndices();
 			if (slot.weapon === swordIndex) mirrorSword(s, slot, state, input, world, i, swapped, spacing);
 			else if (slot.weapon === bowIndex) mirrorBow(s, slot, state, input, i, swapped);
-			// Any other weapon: its slot stays the base's (its moveMultiplier is held).
+			// Any other weapon: its slot stays the base's (its moveMultiplier is held). The wand (docs/MAGE.md MG5) is
+			// one: nothing of it moves the body (see the file comment).
 		}
 	}
 	w.prevButtons = buttons;
