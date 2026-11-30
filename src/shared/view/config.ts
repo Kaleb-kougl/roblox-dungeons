@@ -379,6 +379,25 @@ export const SPRITE_ANIM_MARKS = {
 		 */
 		streamCycle: 4 / 8,
 	},
+	/**
+	 * The Mage (class.pyromancer, SmallScaleInt's 6Mage; docs/MAGE.md MG10). Both attacks carry their spell effects baked
+	 * in (cyan and blue), so the release frame is where the spell visibly leaves her.
+	 */
+	mage: {
+		/**
+		 * `attack.1` (one missile, Attack1's kept frames 1, 3, 5, 6 | 7, 8, 10, 12): the orb gathers in the hand and the
+		 * swing [0, missileRelease), the orb out in front at index 4 [f7] (the release; its white burst at 5 [f8]), a new orb
+		 * re-forming [5, end). The clip loops (source f14 = f0), so the view may play one throw per missile's cooldown
+		 * phased to show this frame on the fire tick, wrapping from the end back to index 0.
+		 */
+		missileRelease: 4 / 8,
+		/**
+		 * `attack.2` (the Nova, Attack3's kept frames 4, 7 | 8, 9, 10, 11, 12, 14): the glowing gather [0, novaRelease) (two
+		 * frames, a lead-in at most: the Nova is cast on the press tick), the burst with its white flash at index 2 [f8],
+		 * arms spread 3-4 [f9-f10], the settle 5-7 [f11-f14].
+		 */
+		novaRelease: 2 / 8,
+	},
 	/** The bruiser (enemy.bruiser, Demon Beast 3; its `attack` is Attack 4, a leap and ground slam, 8 frames). */
 	bruiser: {
 		/** The impact, index 6 [f8], shown on the slam tick: the leap [0, impact) (indices 0-5) plays over the telegraph. */

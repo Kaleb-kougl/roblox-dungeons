@@ -691,3 +691,161 @@ file, `check:docs`, `docs:check`, `check:locals` (none at or above 185), `check:
 `facts:check` (after `npm run facts`), `test:l10n` (36), `l10n:check` (0 errors): clean. **Not run**: the full suite /
 `npm run verify` (16 h here, per the brief), the AR13 census specs (`sim/archer.*`, `run/archer.*`; they iterate
 TUNE_CHARACTERS, which MG1 does not change).
+
+## MG10 (as built)
+
+Presentation only (no sim, dungeon, lockstep, hash, replay, fixture or score change). Built on branch `mage-art` from
+the owner's `6Mage` folder in `art/vendor/smallscale-mage/` (3,832 PNGs, gitignored). Not uploaded: the vale pack draws
+the placeholder capsule for `class.pyromancer` until the files below have IDs in `packs/vale/assetIds.ts`. Open call 1
+stayed at blue (MGD14), so no hue step was built.
+
+**The Run set: the letter-named V1.2 re-export.** Measured on all 8 facings (body mask alpha > 240, XOR between
+consecutive frames): the angle-named set (`Run_<angle>_*`, rendered 2024-04-16) completes its cycle in 11 frames and
+**holds frame 0 over frames 11-14** (0-16 px change between them against 100-400 px a step elsewhere), so a loop of its
+kept frames 0 1 3 .. 13 would show the first pose three times running: a hitch every cycle. The letter-named set
+(`Run_<E|NE|...>_*`, re-rendered 2026-04-29) moves on every frame and its wrap 14 -> 0 is an ordinary step: a true
+15-frame cycle. Taken. Side by side at 2x / 4x (E, S, N, SW) the body reads the same; two differences, accepted: the
+re-export is quantised to about 128 colours a frame (the 2024 renders about 175) and its baked shadow is dithered
+(stippled) where every other animation's is smooth. (The plan's "same first frame": frame 0 has the identical body mask
+but not identical colours, mean difference about 4 levels.)
+
+**Prep step** (`scripts/art/prep-smallscale-letters.js`, spec `prep-smallscale-letters.test.js`, 6 cases). The vendor
+folder is gitignored, so the step is a script the owner reruns after copying `6Mage` from his download:
+`node scripts/art/prep-smallscale-letters.js art/vendor/smallscale-mage Run`. Per facing it moves every angle-named file
+into `Run/<facing>/_angle-set/` (the pipeline reads only the exact file names it builds, never that folder), then copies
+each letter-named file to the angle name; the letter files stay. Idempotent (a facing whose angle files already equal
+its letter files is skipped) and it refuses, touching nothing, a facing without letter files or a letter set with a gap.
+Run here: 120 files copied, 120 moved aside; a second run: 0 / 0. `StrafeRight/` (12 + 15, unused) was left as
+downloaded. `art/README.md` names the folder and the step.
+
+**Mapping, checked on all 8 facings** (contact sheets of every source frame at 1x / 2x). Facings as AR12: E / W stride
+and dive right / left, N, NE and NW show the back of the bald head, S, SE and SW the face. Kept 8 frames each:
+
+| Animation | Source | Kept frames | Note |
+|---|---|---|---|
+| `idle` | Idle | 0 1 3 5 7 9 11 13 (loop, 7 fps) | the knight's loop spacing |
+| `run` | Run (letter set) | 0 1 3 5 7 9 11 13 (loop, 12 fps) | |
+| `roll` | Rolling | 0 2 .. 14 (14 fps) | a flat dive held over f4-f12, up at f13-f14 |
+| `hit` | TakeDamage (18 frames) | 0 2 4 6 8 11 14 17 (14 fps) | denser over the flinch (f1-f8) than the recovery |
+| `death` | Die | 0 2 .. 14 (10 fps, holds 14) | |
+| `attack.1` (a missile) | Attack1 | 1 3 5 6 \| 7 8 10 12 (20 fps: 8 frames = 24 ticks) | **deviation**: the plan's "wind-up 1-4, release 5-8". The frames: orb gathers in the hand f1-f4, the swing f5-f6, the orb out in front of her at **f7** (every facing), its white burst f8, a new orb re-forms f9-f14, and f14 = f0 (the clip loops; f13 ~ f1). So the release is f7, and the kept frames span one whole throw that can loop |
+| `attack.2` (the Nova) | Attack3 | 4 7 \| 8 9 10 11 12 14 (14 fps) | **deviation**: only two frames before the flash. The Nova is cast on the press tick, so the burst (the white flash at **f8**, every facing), the spread (f9-f10) and the settle (f11-f14) get six; the whole body glows cyan from f1 to f14 |
+
+**Marks** (`shared/view/config.ts` `SPRITE_ANIM_MARKS.mage`, doc-commented): `missileRelease` 4 / 8 (`attack.1`: the orb
+out in front; [0, 4) gather and swing, [4, 8) burst and re-form) and `novaRelease` 2 / 8 (`attack.2`: the flash; [0, 2)
+a lead-in at most). **For MG8:** a missile is spawned on the fire tick, so to show the throw on it play one cycle per
+missile cooldown phased to start at `missileRelease` and wrap (the clip loops); the Nova plays [novaRelease, end) from
+the cast tick (or the 2-frame lead-in first if it reads better at 14 fps); the Archer's `streamYieldsToRun` idea
+applies (Attack1 is a planted throw).
+
+**The set** (`art/atlases.json` `spriteSets["class.pyromancer"]`): `frames` source `smallscale-mage`, `naming:
+"smallscale"`, `pixelsPerTileFrom: "class.vanguard"`, the knight's pivot cut (body alpha > 240, lit), `noiseAlpha` 0,
+`pad` 0, 1 px outline sheets with `clipAtCellEdge`, sheets `pyromancer-idle`, `-run`, `-roll`, `-hit`, `-death`,
+`-attack1`, `-attack2`. Union box over the kept frames 12..118 x 21..122 (smaller than the plan's every-frame 10..124 x
+9..125): cells **107 x 102**, one **856 x 816** atlas per animation (8 facings x 8 frames); pivot (55, 77) (the feet of
+Idle S frame 0), body 51 px, 38 px a tile (the knight's scale). Rim clipped at the cell edge in 0 cells.
+
+**Pipeline runs.** `node scripts/art/build-atlases.js --lock --only class.pyromancer`: 448 files added to
+`art/vendor.lock.json` (all `smallscale-mage/`), no entry changed or removed (compared entry by entry). Then
+`--only class.pyromancer`: `layout.ts` gained exactly one hunk, the `class.pyromancer` entry (0 lines removed). The
+knight is built only to read its pixelsPerTile (never written); its 24 outputs from `--only class.vanguard` before and
+after this change are byte-identical (`cmp`, PNG by PNG), and that build left `layout.ts` unchanged. No other set was
+built.
+
+**Contact sheets.** The pipeline's `art/build/contact/class.pyromancer.png` (gitignored; every facing and kept frame,
+the rim in red) and, committed for the owner's look, **`docs/img/mage/mage-contact.png`** (1712 x 3520: each
+animation's 8 kept frames facing S and facing E at 2x, idle in every facing, and the robe dye in MG11's 8 colours).
+
+**Files to upload** (21, `art/upload/`; the switch needs the first five sheets; paste each id into
+`packs/vale/assetIds.ts`): sheets `pyromancer-idle.png`, `pyromancer-run.png`, `pyromancer-roll.png`,
+`pyromancer-hit.png`, `pyromancer-death.png`, optional `pyromancer-attack1.png` (missile) and `pyromancer-attack2.png`
+(Nova); each one's `-outline.png` (the player rim, 7); each one's `-dye.png` (MG11, 7). The plan's "14 files" did not
+count the dye sheets.
+
+**Notices.** `THIRD_PARTY_NOTICES.md`'s paid-edition entry is "(paid edition: Archer, Mage)" with the `6Mage` use and
+`art/vendor/smallscale-mage/`; the Credits line (`view/menu/credits.ts`) reads "HD 8-Directional Top-Down Character
+Pack 1 (Knight, Archer, Mage)".
+
+**Specs.** `src/shared/view/mageArt.spec.ts` (4: seven animations of 8 frames, loops, the knight's scale and facings;
+the seven sheets with rim and dye files and the dye measurements; `missileRelease` resolves to [0, 4) / [4, 8) and
+`novaRelease` to [0, 2) / [2, 8) on the built set). `vale.spec.ts` "class.pyromancer": as bundled no sheet, rim or dye
+sheet has an id and the asset is the placeholder; any core sheet missing keeps the placeholder; with every id it is
+sprites with both wand animations, rim and dye on every sheet, at the knight's scale, and the pack validates; without
+the two attack sheets the core five switch on. `scripts/art/sprite-set-only.test.js` gains "class.pyromancer with the
+real packs on disk" (the prepared Run set, the chain, the committed entry rebuilds exactly; skipped without the packs).
+
+**Ran** (this worktree, Linux, 2 cores): `npm run test:art` 368 tests, 363 pass, 5 skipped (packs not on this box:
+Archer, Slime, Kenney, ToffeeCraft, generated frames), 0 fail; `npm run build`; `npm run test:only -- shared/theme` 71
+suites / 834 tests; `view/sprites view/mageArt view/archerSprite view/characters view/variants view/newEnemies3` 6 / 170;
+`view/menu/credits view/mageArt` 2 / 8; `check:docs`, `check:locals` (none at or above 185), `check:assets`,
+`facts:check`; eslint and prettier on the changed TS files. All passed. Not run: the full suite, `npm run verify`,
+Studio (item 3 waits for the upload and MG8).
+
+## MG11 (as built)
+
+The robe's dye sheets are built and measured; **the catalogue is not wired** (below: it needs `CharacterId` to hold
+`"mage"`, which this branch does not have).
+
+**The rule** (`art/atlases.json` `class.pyromancer.dye`): alpha > 240, max RGB > 8, luminance <= 110, HLS saturation <
+0.7, hue [180, 250): the robe's dark slate blue (median hue 205, saturation 0.29, luminance 35). The baked spell effects
+are the same hues but saturated (0.7-1) and bright, so `satMax` / `lumMax` keep them out; skin (hue ~25), the
+near-black hem and trousers (saturation ~0) and the shadow never pass. The Archer's shape steps: 3 x 3 opening, 1 px
+regrowth, 20 px area cut (the 1-2 px trim strokes go). No `unless`, no exclusion rects. Where an effect lights the robe
+(Attack1's swing, the Nova's whole-body glow) those pixels turn saturated and stay undyed, as the Knight's swing smears
+do: a dyed Mage casting the Nova shows her default glow.
+
+| | Mage (`class.pyromancer`) |
+|---|---|
+| Dyed share of body pixels | **48.6 %** (168,508 of 346,560) |
+| Per sheet (px) | idle 26,427, run 27,646, roll 33,322, hit 27,498, death 28,454, attack1 19,952, attack2 5,209 |
+| Normaliser p (98th percentile luminance) | 94 |
+| `dyeMeanValue` | **0.4861** (the Archer 0.5114, the Knight 0.7342) |
+| `dyeSourceMean` | **`#203140`** |
+
+**No value lift was needed.** The normaliser already maps the robe's p98 luminance (94) to full grey, so the dyed mean
+sits next to the Archer's; COSMETICS.md's rules hold an 8-colour palette with small changes. Rule 3's bar is the undyed
+robe's own contrast per floor (1.11-1.34 : 1; the robe is near black).
+
+**The palette, through cosmeticReport's rules 1-3** (a temporary probe spec with `COSMETIC_RULES`, `dyedMean`,
+`colorDifference`, `contrastRatio` on both bundled packs, the layout's mean and source; not committed). Worst margins;
+danger is always the enemy bullet's dark outline `enemyBulletOutline`; floor = the worst ratio over its bar, vale
+(placeholder in brackets):
+
+| Item (proposed id) | Hex | Danger (>= 40) | Pickup (>= 30) | Floor ratio (bar) | Note |
+|---|---|---|---|---|---|
+| Frost Robe `dye.mage.frost` | `#a0dcff` | 44.2 | 53.2 aegis | 3.17 (1.34) [2.63 (1.11)] | the Archer's hex |
+| Ivory Robe `dye.mage.ivory` | `#f0ead6` | 46.2 | 60.4 aegis | 3.72 (1.34) [3.08] | the Archer's hex |
+| Teal Robe `dye.mage.teal` | `#28b4aa` | 42.3 | 59.9 quickstep | 2.15 (1.34) [1.78] | the Archer's hex |
+| Verdant Robe `dye.mage.verdant` | `#3cb44b` | 55.3 | 62.1 quickstep | 2.08 (1.34) [1.72] | the Archer's hex |
+| Cobalt Robe `dye.mage.cobalt` | `#4068e8` | 42.1 | 52.2 aegis | 1.51 (1.34) [1.25] | the Archer's `#3c64dc` fails danger at **39.6**: brightened |
+| Amethyst Robe `dye.mage.amethyst` | `#9650d2` | 40.8 | 51.4 aegis | 1.51 (1.34) [1.25] | the Archer's hex (thin) |
+| Bronze Robe `dye.mage.bronze` | `#f0a050` | 45.5 | 63.7 fury | 2.45 (1.34) [2.05] | the Archer's `#d89048` passes at 40.9 but fails inside the Prismatic loop: brightened |
+| Scarlet Robe `dye.mage.scarlet` | `#e61d32` | 44.8 | 81.6 aegis | 1.51 (1.34) [1.25] | the Archer's hex |
+| Prismatic Robe `dye.mage.prismatic` | stops Bronze `#f0a050`, Verdant, Teal, Frost, Ivory | 42.1 | 53.2 | worst 1.55 x its bar | the Archer's loop with the Mage's Bronze; with the Archer's Bronze the loop dims to **39.8** (fail) |
+
+Also probed and rejected: the Knight's Lilac `#c294d1` (33.5) and Rose `#f98686` (36.7), a midnight blue `#283c8c`
+(26.0, and under the robe's own floor contrast); loops through Scarlet, Cobalt or Amethyst (26-36).
+
+**Catalogue wiring left for the orchestrator** (after MG1 puts `"mage"` in `CharacterId` / `CHARACTER_IDS`; until then
+every edit below is a type error, because `DYE_SLOTS` and `COSMETIC_DYE_SETS` are `Record<CharacterId, ...>`):
+
+1. `src/shared/cosmetics/items.ts`: `CosmeticSlot` gains `"dye.mage"`; `COSMETIC_SLOTS` gains it after `"dye.archer"`;
+   `DYE_SLOTS.mage = "dye.mage"`; `COSMETIC_ITEMS` **appends at its end** (append-only): frost 2, ivory 2, teal 3,
+   verdant 3, cobalt 4, amethyst 4, bronze 5, scarlet 6, prismatic 8 (`prismatic: true`), ids `dye.mage.<colour>`
+   (the Archer's tiers).
+2. `src/shared/theme/cosmetics.ts`: `COSMETIC_DYE_SETS.mage = "class.pyromancer"`; `COSMETIC_COLORS` the eight hexes
+   above; `PRISMATIC_STOPS["dye.mage.prismatic"] = ["#f0a050", "#3cb44b", "#28b4aa", "#a0dcff", "#f0ead6"]`.
+3. `src/shared/theme/testing/cosmeticReport.ts` `dyeCharacter`: `"dye.mage"` -> `"mage"`. (`cosmetics.spec`'s
+   `dyeMeans()` / `dyeSources()` iterate `CHARACTER_IDS` and error without a mean: the layout already has the Mage's.)
+4. Strings: `src/shared/theme/packs/placeholder/manifest.ts` `"cosmetic.slot.dye.mage": "Mage dye"` and
+   `"cosmetic.dye.mage.<colour>.name"` ("Frost Robe" .. "Scarlet Robe", "Prismatic Robe"), and the same keys in
+   `l10n/context.json` beside the Archer's.
+5. Specs that list the catalogue: `wallet/catalog.spec.ts` (the order lock and the totals), `cosmetics/cosmetics.spec.ts`,
+   `view/cosmetics/cosmetics.spec.ts`, `theme/cosmetics.spec.ts` (the strings, the report's printed table).
+6. Robux: Prismatic is Robux-only through a game pass (`wallet/passes.ts` `COSMETIC_PASSES`, `passes.spec`'s
+   `robuxItemIds`): the owner creates a "Prismatic Robe" pass in the Creator Hub and its id goes there; until then it
+   is off sale. `wallet/config.ts` `WALLET_FAKE_DRESSED` may add `"dye.mage.prismatic"` (`fake.spec`).
+7. Upload: the seven `pyromancer-*-dye.png` (MG10's list); the vale manifest wires a sheet's dye only once its id exists.
+
+**Ran:** as MG10 (the dye is part of the same set and runs). The probe spec ran once under `test:only` and was deleted.
+Not run: `cosmeticReport` over a catalogue with the Mage's rows (not wired), Studio try-on.

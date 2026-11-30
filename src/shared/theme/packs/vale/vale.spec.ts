@@ -392,6 +392,53 @@ describe("vale pack", () => {
 		expect(sortedKeys((core as SpriteSetAsset).animations)).toEqual(["death", "hit", "idle", "roll", "run"]);
 	});
 
+	it("class.pyromancer (the Mage, docs/MAGE.md MG10): the placeholder capsule until its five core sheets have IDs", () => {
+		const mage = VALE_SPRITE_LAYOUTS["class.pyromancer"];
+		const core = [
+			"pyromancer-idle.png",
+			"pyromancer-run.png",
+			"pyromancer-roll.png",
+			"pyromancer-hit.png",
+			"pyromancer-death.png",
+		];
+		expect(mage.sheets.map((sheet) => sheet.file)).toEqual([
+			...core,
+			"pyromancer-attack1.png",
+			"pyromancer-attack2.png",
+		]);
+		// as bundled (not uploaded yet): no sheet, rim or dye sheet has an ID, so the capsule in the class colour
+		for (const sheet of mage.sheets) {
+			for (const file of [sheet.file, sheet.outlineFile!, sheet.dyeFile!]) {
+				expect([file, VALE_ASSET_IDS[file]]).toEqual([file, undefined]);
+			}
+		}
+		expect(VALE_MANIFEST.assets["class.pyromancer"]).toEqual({ kind: "placeholder" });
+		// any core sheet missing: still the placeholder
+		for (const file of core) {
+			expect([file, buildValeManifest(fakeIds(file)).assets["class.pyromancer"]]).toEqual([
+				file,
+				{ kind: "placeholder" },
+			]);
+		}
+		// every file uploaded: the Mage's sprites with both wand animations, the rim and the robe dye, at the knight's
+		// scale; the pack validates
+		const m = buildValeManifest(fakeIds());
+		const set = m.assets["class.pyromancer"] as SpriteSetAsset;
+		expect(set.kind).toBe("sprites");
+		expect(sortedKeys(set.animations)).toEqual(["attack.1", "attack.2", "death", "hit", "idle", "roll", "run"]);
+		expect(set.pixelsPerTile).toBe(VALE_SPRITE_LAYOUTS["class.vanguard"].pixelsPerTile);
+		for (const sheet of set.sheets) {
+			expect(sheet.outlineAssetId).never.toBe(undefined);
+			expect(sheet.dyeAssetId).never.toBe(undefined);
+		}
+		expect(validateManifest(m, { packId: "vale" })).toEqual([]);
+		// the wand's sheets are optional: without them the core five still switch on
+		const five = buildValeManifest(fakeIds("pyromancer-attack1.png", "pyromancer-attack2.png")).assets[
+			"class.pyromancer"
+		];
+		expect(sortedKeys((five as SpriteSetAsset).animations)).toEqual(["death", "hit", "idle", "roll", "run"]);
+	});
+
 	it("a set whose outline sheets are not uploaded still switches on, rimless", () => {
 		const m = buildValeManifest(fakeIds("swarmer-move-outline.png", "swarmer-death-outline.png"));
 		expect(validateManifest(m, { packId: "vale" })).toEqual([]);

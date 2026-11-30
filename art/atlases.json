@@ -176,6 +176,66 @@
 				{ "name": "ranger-attack2", "animations": ["attack.2"] }
 			]
 		},
+		"class.pyromancer": {
+			"$comment": [
+				"The Mage (docs/MAGE.md MG10): SmallScaleInt's 2D HD Character Pack 1 V1.2, paid edition, folder 6Mage, the",
+				"'individual sprites' with baked shadows, copied to art/vendor/smallscale-mage/ (raw files never committed:",
+				"THIRD_PARTY_NOTICES.md). The Archer's format: one 128x128 PNG per frame, naming 'smallscale', `frames` are grid",
+				"indices 0..14 (TakeDamage 0..17). Run/ holds two exports: the angle-named 2024 set stalls (frames 11-14 repeat",
+				"frame 0), so `node scripts/art/prep-smallscale-letters.js art/vendor/smallscale-mage Run` puts the V1.2 letter-named",
+				"re-export (a true 15-frame cycle) under the angle names and moves the old set into <facing>/_angle-set/.",
+				"Kept frames: idle / run / roll / death the knight's spacing; hit = TakeDamage's 18 frames, denser on the flinch",
+				"(0-8) than on the recovery. attack.1 = Attack1, one throw per missile: the orb gathers in the hand (f1-f4), the",
+				"swing (f5-f6), the orb out in front (f7, the release) and its white burst (f8), a new orb re-forms (f9-f14; f14 =",
+				"f0, so the clip loops): kept 1, 3, 5, 6 | 7, 8, 10, 12, SPRITE_ANIM_MARKS.mage.missileRelease = 4 / 8. attack.2 =",
+				"Attack3 (the Nova): the whole body lights up and gathers (f1-f7), the burst with a white flash at f8, arms spread",
+				"(f9-f10), settle (f11-f14): kept 4, 7 | 8, 9, 10, 11, 12, 14, SPRITE_ANIM_MARKS.mage.novaRelease = 2 / 8.",
+				"Rejected: QuickShot (a 14-frame glowing cast, the glow on nearly every frame), CastSpell and Special2 (an overhead",
+				"swirl: a channel, not a burst), Special1 (the Nova's alternative: particles round the feet at f7-f8), AttackRun (a",
+				"lunge-throw), Attack2 (a two-handed throw, Attack1's twin), FrontFlip (a showy flip with a long shadow)."
+			],
+			"source": { "type": "frames", "dir": "smallscale-mage", "naming": "smallscale", "frameW": 128, "frameH": 128 },
+			"facingCount": 8,
+			"facingDirs": ["E", "NE", "N", "NW", "W", "SW", "S", "SE"],
+			"facingEvidence": [
+				"The Archer's folders and angles (E = 0, counter-clockwise). By eye at 2x (Run frame 4, Idle frame 0, Rolling frame",
+				"4): E / W stride and dive right / left, N, NE and NW show the back of the bald head, S, SE and SW the face."
+			],
+			"noiseAlpha": 0,
+			"pad": 0,
+			"pivot": { "measure": { "animation": "idle", "facing": 6, "frame": 0 }, "bodyAlpha": 240, "bodyMinRgb": 8, "footBand": 4 },
+			"pivotNote": "The knight's cut: the Mage's baked shadow is black and translucent, the body opaque, so the body is alpha > 240 (and lit).",
+			"outline": { "widthPx": 1, "clipAtCellEdge": true },
+			"outlineNote": "Player outline (docs/PLAYER_OUTLINE.md): 1 art px like the knight's and the Archer's; the spell effects reach the cell's edge, so the rim stops there (the build prints the clip).",
+			"dye": {
+				"rule": { "alphaMin": 240, "minRgb": 8, "lumMax": 110, "satMax": 0.7, "hue": [[180, 250]] },
+				"open": { "sizePx": 3, "regrowPx": 1 },
+				"minAreaPx": 20,
+				"normalizePercentile": 98,
+				"exclude": []
+			},
+			"dyeNote": "Cosmetic dye (docs/MAGE.md MG11, docs/COSMETICS.md): the robe, a dark slate blue (hue 180-250 degrees, luminance <= 110, HLS saturation < 0.7). The spell effects are the same hues but saturated (0.7-1) and bright, so satMax and lumMax keep them out; skin (hue ~25), the near-black hem and trousers (saturation ~0) and the baked shadow (alpha <= 240) never pass. Where an effect lights the robe (Attack1's swing, the Nova's whole-body glow) the lit pixels turn saturated and stay undyed, as the Knight's swing smears do. The Archer's opening and area cut (3 x 3, regrow 1, 20 px) drop the 1-2 px trim strokes; no exclusion rects.",
+			"pixelsPerTileFrom": "class.vanguard",
+			"resample": "Default",
+			"animations": {
+				"idle": { "folder": "Idle", "frames": [0, 1, 3, 5, 7, 9, 11, 13], "fps": 7, "loop": true },
+				"run": { "folder": "Run", "frames": [0, 1, 3, 5, 7, 9, 11, 13], "fps": 12, "loop": true },
+				"roll": { "folder": "Rolling", "frames": [0, 2, 4, 6, 8, 10, 12, 14], "fps": 14, "loop": false },
+				"hit": { "folder": "TakeDamage", "frames": [0, 2, 4, 6, 8, 11, 14, 17], "fps": 14, "loop": false },
+				"death": { "folder": "Die", "frames": [0, 2, 4, 6, 8, 10, 12, 14], "fps": 10, "loop": false },
+				"attack.1": { "folder": "Attack1", "frames": [1, 3, 5, 6, 7, 8, 10, 12], "fps": 20, "loop": false },
+				"attack.2": { "folder": "Attack3", "frames": [4, 7, 8, 9, 10, 11, 12, 14], "fps": 14, "loop": false }
+			},
+			"sheets": [
+				{ "name": "pyromancer-idle", "animations": ["idle"] },
+				{ "name": "pyromancer-run", "animations": ["run"] },
+				{ "name": "pyromancer-roll", "animations": ["roll"] },
+				{ "name": "pyromancer-hit", "animations": ["hit"] },
+				{ "name": "pyromancer-death", "animations": ["death"] },
+				{ "name": "pyromancer-attack1", "animations": ["attack.1"] },
+				{ "name": "pyromancer-attack2", "animations": ["attack.2"] }
+			]
+		},
 		"enemy.swarmer": {
 			"$comment": [
 				"Lords of Pain skeleton: one 256x256 PNG per frame, <folder>/<facing>/<folder>_<facing>_<angle>_<frame>.png.",
