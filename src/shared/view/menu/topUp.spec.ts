@@ -4,7 +4,7 @@
 // confirm; the tutorial outro shows no button. The existing armory / cosmetics / characterLock specs run untouched
 // (`shopOn` defaults to false).
 import { describe, expect, it } from "@rbxts/jest-globals";
-import { CHARACTER_IDS, SHOWN_CHARACTERS } from "shared/characters";
+import { CHARACTER_IDS } from "shared/characters";
 import { COSMETIC_ITEMS, isPrismaticItem } from "shared/cosmetics";
 import { PLACEHOLDER_MANIFEST, ThemePack, type StringVars } from "shared/theme";
 import {
@@ -304,9 +304,9 @@ describe("the packs a top-up may offer here (TU5: topUpPacks)", () => {
 });
 
 describe("the character screen's top-up room (TU5: characterTopUpRoom)", () => {
-	// The screen's cards (offeredCharacters: SHOWN_CHARACTERS; docs/MAGE.md MG6: not the Mage before MG7).
+	// The screen's cards (offeredCharacters: every character, the Mage's 1,200 card too since docs/MAGE.md MG7).
 	const locks = (status: WalletStatus, shopOn: boolean) =>
-		SHOWN_CHARACTERS.map((id) => characterLockState(id, status, shopOn));
+		CHARACTER_IDS.map((id) => characterLockState(id, status, shopOn));
 
 	it("a card short with the shop on keeps the room; the shop off (or the outro) and an affordable card do not", () => {
 		expect(characterTopUpRoom(locks(fake("160"), true), false)).toBe(true);
@@ -314,8 +314,11 @@ describe("the character screen's top-up room (TU5: characterTopUpRoom)", () => {
 		expect(
 			characterTopUpRoom(locks(fake("160"), topUpShopOn(fake("160")) && characterTopUpShown("outro")), false),
 		).toBe(false);
-		expect(characterTopUpRoom(locks(fake("500"), true), false)).toBe(false);
-		expect(characterTopUpRoom(locks(fake("0;character.archer:1"), true), false)).toBe(false);
+		// 500 covers the Archer (300) but not the Mage (1,200): her card keeps the room; 1,500 covers both
+		expect(characterTopUpRoom(locks(fake("500"), true), false)).toBe(true);
+		expect(characterTopUpRoom(locks(fake("1500"), true), false)).toBe(false);
+		expect(characterTopUpRoom(locks(fake("0;character.archer:1"), true), false)).toBe(true);
+		expect(characterTopUpRoom(locks(fake("0;character.archer:1;character.mage:1"), true), false)).toBe(false);
 		expect(characterTopUpRoom(locks({ loaded: false }, true), false)).toBe(false);
 	});
 

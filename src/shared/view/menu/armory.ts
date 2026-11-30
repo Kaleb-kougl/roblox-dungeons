@@ -22,14 +22,12 @@
  */
 import {
 	CHARACTER_IDS,
-	SHOWN_CHARACTERS,
 	NO_UPGRADES,
 	characterDef,
 	upgradeTraits,
 	type CharacterId,
 	type UpgradeLevels,
 } from "shared/characters";
-import { dyeSlotOf } from "shared/cosmetics";
 import { SILVER } from "shared/silver";
 import { playerStartArmorMax, playerStartFlaskMax, playerStartHalfHearts } from "shared/sim";
 import { ARMORY_KEYS, CHARACTER_LOCK_KEYS, COSMETIC_KEYS, armoryItemDescKey, type StringVars } from "shared/theme";
@@ -221,19 +219,6 @@ export function armoryRow(
 	};
 }
 
-/**
- * docs/MAGE.md MG6: whether the Armory lists catalogue item `it`. A character the menus do not show yet
- * (shared/characters SHOWN_CHARACTERS: the Mage until MG7) has her unlock and her dyes sold by the server but left out
- * of the tabs and the badge, so the Armory is exactly as before; every other item is listed.
- */
-export function armoryItemShown(it: Readonly<ArmoryItem>): boolean {
-	for (const c of CHARACTER_IDS) {
-		if (SHOWN_CHARACTERS.includes(c)) continue;
-		if (it.character === c || it.slot === dyeSlotOf(c)) return false;
-	}
-	return true;
-}
-
 /** A tab's rows, sorted by the tier they would buy next (maxed last), ties in catalogue order. */
 export function armoryRows(
 	tab: ArmoryTab,
@@ -245,7 +230,7 @@ export function armoryRows(
 	const rows: { row: ArmoryRow; key: number; index: number }[] = [];
 	for (let index = 0; index < catalog.size(); index++) {
 		const it = catalog[index];
-		if (it.kind !== TAB_KIND[tab] || !armoryItemShown(it)) continue;
+		if (it.kind !== TAB_KIND[tab]) continue;
 		const row = armoryRow(it, status, dearest, goals);
 		const top = it.tiers[it.tiers.size() - 1] ?? 0;
 		// Maxed / owned items after every buyable one.
@@ -293,8 +278,7 @@ export function armoryEffectLines(itemId: string, level: number, maxLevel: numbe
 		);
 	const nextLevel = level < maxLevel ? level + 1 : undefined;
 	if (itemId === UPGRADE_ITEM.vigor) {
-		// docs/MAGE.md MG1: the shown characters (SHOWN_CHARACTERS: not the Mage before MG7).
-		for (const id of SHOWN_CHARACTERS) {
+		for (const id of CHARACTER_IDS) {
 			const at = (l: number) => playerStartHalfHearts(upgradeTraits(id, withLevel(NO_UPGRADES, "vigor", l)));
 			line(
 				s(characterNameKey(id)),
@@ -423,7 +407,6 @@ export function affordableKeys(
 	if (walletShown(status) !== "loaded") return out;
 	const balance = statusBalance(status);
 	for (const it of catalog) {
-		if (!armoryItemShown(it)) continue;
 		const level = statusLevel(status, it.id) + 1;
 		// Robux-only items have no Silver price: never in the badge.
 		const price = itemSilverPrice(it, level);

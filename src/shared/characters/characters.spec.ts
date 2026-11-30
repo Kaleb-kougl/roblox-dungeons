@@ -43,7 +43,6 @@ import {
 	ARCHER_HEARTS_MAX_DELTA,
 	KNIGHT_HEARTS_MAX_DELTA,
 	MAGE_HEARTS_MAX_DELTA,
-	SHOWN_CHARACTERS,
 	STARTER_CHARACTERS,
 	ARCHER_ROLL_DASH_PERCENT,
 	ARCHER_ROLL_IFRAME_PERCENT,
@@ -137,8 +136,6 @@ describe("characters", () => {
 			characterTraits("knight").rollIframePercent,
 		]);
 		expect([...STARTER_CHARACTERS]).toEqual(["knight"]);
-		// the menus do not show her before MG7 (the three-card screen)
-		expect([...SHOWN_CHARACTERS]).toEqual(["knight", "archer"]);
 		for (const id of DEFAULT_LOADOUT) expect(id).never.toBe(WAND_WEAPON_ID);
 	});
 

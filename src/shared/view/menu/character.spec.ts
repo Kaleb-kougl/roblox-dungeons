@@ -2,7 +2,7 @@
 // the lobby room's member picks and the pick sent when the room opens (lobby.ts).
 import { cosmeticItemsOf } from "shared/cosmetics";
 import { describe, expect, it } from "@rbxts/jest-globals";
-import { CHARACTER_IDS, DEFAULT_CHARACTER, SHOWN_CHARACTERS } from "shared/characters";
+import { CHARACTER_IDS, DEFAULT_CHARACTER } from "shared/characters";
 import type { LobbyView } from "shared/network";
 import { CHARACTER_SCREEN_STRINGS, PLACEHOLDER_MANIFEST, characterLineKey, type SpriteFacings } from "shared/theme";
 import {
@@ -30,6 +30,7 @@ import {
 	characterArrangement,
 	characterBackAction,
 	characterCards,
+	characterColumnScroll,
 	characterConfirmKey,
 	characterConfirmPlan,
 	characterContentHeight,
@@ -66,16 +67,21 @@ import {
 const STRINGS = PLACEHOLDER_MANIFEST.strings as unknown as Record<string, string | undefined>;
 
 describe("the character screen's cards (AR7)", () => {
-	it("one card per shown character in SHOWN_CHARACTERS order, each with its visual, name and two summary lines", () => {
+	it("one card per character in CHARACTER_IDS order, each with its visual, name and two summary lines", () => {
 		const cards = characterCards();
-		// docs/MAGE.md MG1: the Mage is a character but not on the screen before MG7 (the three-card screen)
-		expect(cards.map((c) => c.id)).toEqual([...SHOWN_CHARACTERS]);
-		expect(CHARACTER_IDS.filter((c) => !SHOWN_CHARACTERS.includes(c))).toEqual(["mage"]);
-		expect(cards.map((c) => c.visualId)).toEqual(["class.vanguard", "class.ranger"]);
-		expect(cards.map((c) => c.role)).toEqual(["class.vanguard", "class.ranger"]);
-		expect(cards.map((c) => c.nameKey)).toEqual(["class.vanguard.name", "class.ranger.name"]);
+		// docs/MAGE.md MG7: three cards, the Mage's last
+		expect(cards.map((c) => c.id)).toEqual([...CHARACTER_IDS]);
+		expect(cards.map((c) => c.id)).toEqual(["knight", "archer", "mage"]);
+		expect(cards.map((c) => c.visualId)).toEqual(["class.vanguard", "class.ranger", "class.pyromancer"]);
+		expect(cards.map((c) => c.role)).toEqual(["class.vanguard", "class.ranger", "class.pyromancer"]);
+		expect(cards.map((c) => c.nameKey)).toEqual([
+			"class.vanguard.name",
+			"class.ranger.name",
+			"class.pyromancer.name",
+		]);
 		expect(cards[0].lineKeys).toEqual([characterLineKey("knight", 1), characterLineKey("knight", 2)]);
 		expect(cards[1].lineKeys).toEqual(["character.archer.line.1", "character.archer.line.2"]);
+		expect(cards[2].lineKeys).toEqual(["character.mage.line.1", "character.mage.line.2"]);
 	});
 
 	it("every string the screen and the Character button read is in the placeholder pack", () => {
@@ -113,17 +119,22 @@ describe("focus: the last pick, the order, the keys (AR7)", () => {
 		}
 	});
 
-	it("focus order is left to right (top to bottom in portrait), held at the ends", () => {
+	it("focus order is left to right (top to bottom in portrait): Knight, Archer, Mage, held at the ends", () => {
 		expect(characterFocusIndex("knight")).toBe(0);
 		expect(characterFocusIndex("archer")).toBe(1);
+		expect(characterFocusIndex("mage")).toBe(2);
 		expect(characterFocusIndex("nobody")).toBe(0);
 		expect(characterFocusStep("knight", 1)).toBe("archer");
-		expect(characterFocusStep("archer", 1)).toBe("archer");
+		expect(characterFocusStep("archer", 1)).toBe("mage");
+		expect(characterFocusStep("mage", 1)).toBe("mage");
+		expect(characterFocusStep("mage", -1)).toBe("archer");
 		expect(characterFocusStep("archer", -1)).toBe("knight");
 		expect(characterFocusStep("knight", -1)).toBe("knight");
 		expect(characterFocusStep("archer", 0)).toBe("archer");
+		expect(characterInitialFocus("mage")).toBe("mage");
 		// A big step is one card (a key press is one move).
 		expect(characterFocusStep("knight", 5)).toBe("archer");
+		expect(characterFocusStep("mage", -5)).toBe("archer");
 	});
 
 	it("arrows and A / D (and W / S) move, Enter / Space confirm, nothing else is the screen's", () => {
@@ -225,6 +236,11 @@ describe("the lobby room's picks (AR8)", () => {
 		// A missing or unknown entry draws no icon.
 		const short = lobbyRoomModel(lobby({ characters: ["archer", "wizard" as never] }), 1, (id) => `P${id}`, 0);
 		expect(short.members.map((r) => r.character)).toEqual(["archer", undefined, undefined]);
+		// docs/MAGE.md MG7: a Mage pick on every row (duplicates allowed), and in a mixed party
+		const mages = lobbyRoomModel(lobby({ characters: ["mage", "mage", "mage"] }), 1, (id) => `P${id}`, 0);
+		expect(mages.members.map((r) => r.character)).toEqual(["mage", "mage", "mage"]);
+		const mixed = lobbyRoomModel(lobby({ characters: ["knight", "archer", "mage"] }), 3, (id) => `P${id}`, 0);
+		expect(mixed.members.map((r) => r.character)).toEqual(["knight", "archer", "mage"]);
 	});
 
 	it("each member row carries the dye they wear (docs/COSMETICS.md CS7), read from LobbyView.looks by index", () => {
@@ -441,10 +457,12 @@ function fitOn(s: Screen, u: number, touch: boolean, tenFoot: boolean, hintLine:
 }
 
 describe("the character screen fits (AR7)", () => {
-	it("the layouts: two cards side by side (a column in portrait), the cards filling the panel's inner width", () => {
+	it("the layouts: three cards side by side (a column in portrait), the cards filling the panel's inner width", () => {
 		const row = characterLayout("row");
 		const v = CHARACTER_VIEW;
-		expect(row.panelW).toBe(2 * v.cardWidth.row + v.cardGap + 2 * v.panelPad);
+		expect(characterCards().size()).toBe(3);
+		expect(row.panelW).toBe(3 * v.cardWidth.row + 2 * v.cardGap + 2 * v.panelPad);
+		expect(characterLayout("compact").panelW).toBe(3 * v.cardWidth.compact + 2 * v.cardGap + 2 * v.panelPad);
 		expect(characterLayout("column").panelW).toBe(v.cardWidth.column + 2 * v.panelPad);
 		expect(characterLayout("compact").cardH).toBeLessThan(row.cardH);
 		expect(characterArrangement(false, false)).toBe("row");
@@ -565,5 +583,65 @@ describe("the character screen with the Silver top-up's room (docs/SILVER_TOPUP.
 			const r = fitOn(s, u, false, true, true, true);
 			expect([s.name, r.arrangement, r.fit.overflow, r.fit.factor]).toEqual([s.name, "row", false, 1]);
 		}
+	});
+});
+
+describe("three cards in the portrait column (docs/MAGE.md MG7)", () => {
+	const v = CHARACTER_VIEW;
+	it("without the top-up's room the column shows every card (no scroll)", () => {
+		const l = characterLayout("column");
+		expect(l.stackH).toBe(3 * l.cardH + 2 * v.cardGap);
+		expect(l.viewH).toBe(l.stackH);
+		for (let i = 0; i < 3; i++) expect(characterColumnScroll(0, i, l)).toBe(0);
+		// the rows never scroll: their cards are one row
+		for (const a of ["row", "compact"] as const) {
+			for (const topUp of [false, true]) {
+				const r = characterLayout(a, topUp);
+				expect([a, topUp, r.stackH, r.viewH]).toEqual([a, topUp, r.cardH, r.cardH]);
+				expect(characterColumnScroll(40, 2, r)).toBe(0);
+			}
+		}
+	});
+
+	it("with the top-up's room it shows the plain cards' stack and scrolls the rest, the focused card always whole", () => {
+		const plain = characterLayout("column");
+		const l = characterLayout("column", true);
+		expect(l.stackH).toBe(3 * l.cardH + 2 * v.cardGap);
+		expect(l.viewH).toBe(plain.stackH);
+		expect(l.viewH).toBeLessThan(l.stackH);
+		// So the panel is exactly as tall as without the room.
+		expect(characterContentHeight("column", false, true)).toBe(characterContentHeight("column", false));
+		const maxY = l.stackH - l.viewH;
+		for (const start of [0, maxY / 2, maxY]) {
+			for (let i = 0; i < 3; i++) {
+				const y = characterColumnScroll(start, i, l);
+				const top = i * (l.cardH + v.cardGap);
+				expect([start, i, y >= 0 && y <= maxY]).toEqual([start, i, true]);
+				expect([start, i, top >= y && top + l.cardH <= y + l.viewH]).toEqual([start, i, true]);
+			}
+		}
+		// The Knight at the top, the Mage at the end; a card already in view moves nothing.
+		expect(characterColumnScroll(maxY, 0, l)).toBe(0);
+		expect(characterColumnScroll(0, 2, l)).toBe(maxY);
+		expect(characterColumnScroll(0, 0, l)).toBe(0);
+	});
+
+	it("prints the fit numbers of three cards on every portrait phone", () => {
+		for (const topUp of [false, true]) {
+			for (const s of PORTRAITS) {
+				for (const percent of [70, 100, 125]) {
+					const u = computeHudScale(s.x, s.y, false, percent, true);
+					const r = fitOn(s, u, true, false, false, topUp);
+					print(
+						`[character MG7] ${s.name} ${percent}% topUp ${topUp}: scale ${"%.3f".format(
+							u,
+						)} x ${"%.3f".format(r.fit.factor)} = ${"%.3f".format(u * r.fit.factor)} (floor ${"%.3f".format(
+							math.min(u, MENU_FIT.minScale),
+						)})`,
+					);
+				}
+			}
+		}
+		expect(PORTRAITS.size()).toBe(3);
 	});
 });

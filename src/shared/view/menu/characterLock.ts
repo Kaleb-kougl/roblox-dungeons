@@ -16,7 +16,7 @@
  *
  * @module
  */
-import { DEFAULT_CHARACTER, SHOWN_CHARACTERS, type CharacterId } from "shared/characters";
+import { CHARACTER_IDS, DEFAULT_CHARACTER, type CharacterId } from "shared/characters";
 import type { RecordsStatus } from "shared/records";
 import { SILVER_PACKS, characterUnlock, itemPrice, type SilverPack, type WalletStatus } from "shared/wallet";
 import { statusBalance, statusOwns, walletShown } from "shared/view/silver";
@@ -93,10 +93,9 @@ export function characterTopUpRoom(locks: ReadonlyArray<CharacterLockState>, rea
 
 /** The characters the screen offers: every one with a loaded wallet; else the Knight alone (`Characters unavailable`). */
 export function offeredCharacters(status: Readonly<WalletStatus> | undefined): ReadonlyArray<CharacterId> {
-	// docs/MAGE.md MG1: the shown characters (SHOWN_CHARACTERS: not the Mage before MG7).
-	if (walletShown(status) === "loaded") return SHOWN_CHARACTERS;
+	if (walletShown(status) === "loaded") return CHARACTER_IDS;
 	const out: CharacterId[] = [];
-	for (const id of SHOWN_CHARACTERS) if (statusOwns(status, id)) out.push(id);
+	for (const id of CHARACTER_IDS) if (statusOwns(status, id)) out.push(id);
 	return out;
 }
 

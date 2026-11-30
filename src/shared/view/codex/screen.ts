@@ -19,7 +19,7 @@
  *
  * @module
  */
-import { SHOWN_CHARACTERS, type CharacterId } from "shared/characters";
+import type { CharacterId } from "shared/characters";
 import {
 	CODEX_TABS,
 	CODEX_TAB_GROUPS,
@@ -509,13 +509,12 @@ function kindLine(entry: CodexEntry, doc: Readonly<CodexDoc> | undefined, s: Cod
 }
 
 /**
- * The tag of a gate (R7): its characters the menus show (shared/characters SHOWN_CHARACTERS; docs/MAGE.md MG1: Riposte
- * reads `Knight only` until MG7 shows the Mage, then `Knight and Mage only`), or undefined for no gate.
+ * The tag of a gate (R7): its characters (codexRequiresKey: Riposte and Mirror Cloak read `Knight and Mage only`,
+ * docs/MAGE.md MG7), or undefined for no gate.
  */
 function codexRequiresText(requires: ReadonlyArray<CharacterId> | undefined, s: CodexStr): string | undefined {
-	if (requires === undefined) return undefined;
-	const shown = requires.filter((c) => SHOWN_CHARACTERS.includes(c));
-	return shown.size() > 0 ? s(codexRequiresKey(shown)) : undefined;
+	if (requires === undefined || requires.size() === 0) return undefined;
+	return s(codexRequiresKey(requires));
 }
 
 /** The detail panel for entry `id` (undefined for an unknown id). */

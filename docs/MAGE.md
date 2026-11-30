@@ -1089,3 +1089,65 @@ payouts), `sim/determinism`, `sim/combat.determinism`, `sim/hash`, `sim/constant
 `run/secrets`, `view/secrets`, `play/secretsView`, `silver/earn`: 39 suites, 499 tests passed. eslint / prettier on
 every changed file, `typecheck`, `check:docs`, `docs:check`, `check:locals` (none at or above 185), `check:kvnames`,
 `facts:check` (up to date). **Not run**: the full suite / `npm run verify` (16 h here, per the brief).
+
+## MG7 (as built)
+
+**Built** (2026-11-30): the Mage on every menu. Presentation and client only (no sim, dungeon, lockstep, hash, wallet,
+server or string change).
+
+- **The filter is gone.** `SHOWN_CHARACTERS` (MG1) and `armoryItemShown` (MG6) are deleted; every reader reads
+  `CHARACTER_IDS`: the character screen's cards, focus order and layout count (`view/menu/character.ts`), the offered
+  picks (`characterLock.ts offeredCharacters`), the Armory's Vigor lines, rows and badge (`armory.ts`), the Cosmetics
+  tab (`cosmetics.ts`, the `Mage dye` group), the Codex tag (`view/codex/screen.ts`: Riposte and Mirror Cloak read
+  `Knight and Mage only`) and the client's `SilverShopController.topUpPricesWanted`.
+- **Three cards, focus Knight, Archer, Mage** (CHARACTER_IDS order). The row and the compact row (752 px panel) were
+  already inside the fit (MG0); nothing changed there.
+- **The portrait column** (MG0 (9): 0.591 against the 0.6 floor; 0.507 against 0.525 with the top-up's room):
+  - `CHARACTER_VIEW.previewPx.column` and `topUpPreviewPx.column` **96 -> 84**: three plain cards stack 846 px, and the
+    shortest portrait phone (375 x 667, 100 % / 125 %) fits at 0.613 / 0.615 effective scale (floor 0.6).
+  - With the top-up's room (cards 336 px tall, a 1,032 px stack) the column **scrolls**: `CharacterLayout` gained
+    `stackH` (every card, the gaps between) and `viewH` (drawn: the column shows at most the plain cards' stack, 846 px;
+    the rows `cardH`), `characterContentHeight` measures `viewH`, so the panel with the room is exactly as tall as
+    without it. `characterColumnScroll(canvasY, focusIndex, layout)` (menu focus `scrollToShow`, no margin) gives the
+    canvas Y that shows the focused card whole, moving as little as possible; 0 for a row or a column that fits.
+  - Client `CharacterScreen.tsx`: the cards sit in a new `CardsFrame`: the old auto-sized frame for a row or a column
+    that fits; a `ScrollingFrame` (`cardW` x `viewH`, canvas `stackH`, Y only, `MENU_VIEW.scrollBarThickness`) when the
+    column scrolls, whose effect sets `CanvasPosition` from `characterColumnScroll` on every focus change (keyboard,
+    tap). The pad's selection is also followed by FocusController (GM5). `CanvasPosition` is written in reference px,
+    FocusController's convention (Studio item 1 checks it at a UIScale other than 1).
+  - Fit numbers (character.spec prints them, `[character MG7]`), effective scale (floor): 390 x 844 at 70 / 100 / 125 %
+    0.525 (0.525) / 0.750 / 0.763; 375 x 667 0.525 (0.525) / 0.613 / 0.615; 430 x 932 0.525 (0.525) / 0.750 / 0.855;
+    identical with the top-up's room (it scrolls instead of growing). 360 x 780 (the top-up spec's extra phone) passes.
+- **Lobby rows**: already generic (`lobbyRoomModel` carries `LobbyView.characters` by index, `characterIcon` by id):
+  a Mage pick on every row and a Knight + Archer + Mage party are specced; no code change.
+- **Lock row and top-up**: generic since MG6; the Mage's card reads `Unlock 1200` / `Need N more` and offers the
+  Silver top-up (a Chest at 500, the Hoard at 0) like the Archer's.
+
+Specs changed: `view/menu/character.spec` (three cards with their visuals, names and line keys; focus Knight -> Archer
+-> Mage held at the ends; the row / compact panel widths for three; a new "three cards in the portrait column" block:
+no scroll without the room, the rows never scroll, with the room `viewH` = the plain stack < `stackH`, the focused card
+whole from any start, the content height unchanged by the room; the fit numbers printed; the lobby's Mage picks; every
+landscape / portrait / console / desktop fit case passes with three cards, with and without the room),
+`view/menu/characterLock.spec` (all three offered; the Mage locked at 1,200 for every wallet that does not own her,
+affordable at 1,200, open once bought, owning the Archer does not open her), `view/menu/armory.spec` (the Mage's
+unlock row after the Archer's / before an owned Archer; Vigor's three lines; every cosmetic listed; the badge with her
+tier-2 dyes), `view/menu/cosmetics.spec` (every cosmetic; the `Mage dye` group listed and badged),
+`view/menu/topUp.spec` (the room over three cards: 500 keeps it for the Mage), `view/codex/screen.spec` (Riposte and
+Mirror Cloak `Knight and Mage only`), `characters.spec` (the `SHOWN_CHARACTERS` pin removed).
+
+**Studio (owner), items 1-2:** (1) Main menu > Play solo on a 1280 x 720 window, then the device emulator at iPhone SE
+landscape (667 x 375), the 693 x 320 phone, iPhone 14 portrait (390 x 844) and iPhone SE portrait (375 x 667), and a
+console 1080p: three cards, the Mage's last with `Unlock 1200` (or `Need N more`) and her capsule (her art once
+uploaded); arrows / D-pad / taps move Knight -> Archer -> Mage and back, held at the ends. With `KV_FakeShop` on and a
+`KV_FakeWallet` of `500`, the Mage's card shows `Get N Silver`; in portrait the column then scrolls: press Down twice
+and the Mage's card scrolls fully into view (if it scrolls the wrong distance at a HUD scale other than 1, the
+`CanvasPosition` units are the screen's px: multiply by the frame's `AbsoluteWindowSize.Y / viewH` in `CardsFrame`).
+Drag-scroll by touch works. The Armory lists `The Mage` under Unlocks and the `Mage dye` group under Cosmetics; the
+Codex's Riposte reads `Knight and Mage only`. (2) A three-player lobby: each member picks the Mage; every row shows her
+icon (the pyromancer square until `ui.character.mage` art exists); a member without her is refused at Ready
+(`Unlock that character first`).
+
+**Ran** (build of the final tree): `shared/characters`, `view/menu`, `view/codex`, `view/cosmetics`: 35 suites, 491
+tests (the 3 failures of the first run fixed: the specs still expected two characters); then `view/menu`,
+`view/hud/archerHud`, `view/silver` 403 / 403 passed. `tsc --noEmit`, eslint and prettier on every changed file,
+`check:docs`, `check:locals` (none at or above 185): clean.

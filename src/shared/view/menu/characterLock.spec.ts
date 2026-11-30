@@ -33,12 +33,46 @@ describe("character lock: the cards", () => {
 		expect(characterLockState(DEFAULT_CHARACTER, undefined)).toEqual({ kind: "open" });
 	});
 
+	it("docs/MAGE.md MG7: the Mage's card is locked at 1,200 until bought; owning the Archer does not open it", () => {
+		const MAGE_PRICE = ARMORY_TIERS[5];
+		expect(MAGE_PRICE).toBe(1200);
+		for (const [st, balance] of [
+			[poor, 160],
+			[rich, 500],
+			[owned, 0],
+		] as const) {
+			const l = characterLockState("mage", st);
+			expect(l).toEqual({
+				kind: "locked",
+				itemId: "character.mage",
+				price: MAGE_PRICE,
+				canBuy: false,
+				need: MAGE_PRICE - balance,
+			});
+			expect(characterPickAllowed("mage", st)).toBe(false);
+		}
+		const affordable: WalletStatus = { loaded: true, balance: 1200, earned: 1200 };
+		const a = characterLockState("mage", affordable);
+		expect(a.kind === "locked" && a.canBuy && a.need === 0).toBe(true);
+		const bought: WalletStatus = {
+			loaded: true,
+			balance: 0,
+			earned: 1200,
+			own: [{ itemId: "character.mage", level: 1 }],
+		};
+		expect(characterLockState("mage", bought)).toEqual({ kind: "open" });
+		expect(characterPickAllowed("mage", bought)).toBe(true);
+		expect(ownedCharacterOr(poor, "mage")).toBe(DEFAULT_CHARACTER);
+	});
+
 	it("an unknown or pending wallet: the Archer unavailable and only the Knight offered", () => {
 		expect(characterLockState("archer", { loaded: false })).toEqual({ kind: "unavailable" });
 		expect(characterLockState("archer", undefined)).toEqual({ kind: "unavailable" });
 		expect([...offeredCharacters({ loaded: false })]).toEqual([DEFAULT_CHARACTER]);
 		expect([...offeredCharacters(undefined)]).toEqual([DEFAULT_CHARACTER]);
-		expect([...offeredCharacters(poor)]).toEqual(["knight", "archer"]);
+		// docs/MAGE.md MG7: a loaded wallet offers all three (the locked ones show their lock row)
+		expect([...offeredCharacters(poor)]).toEqual(["knight", "archer", "mage"]);
+		expect(characterLockState("mage", { loaded: false })).toEqual({ kind: "unavailable" });
 	});
 
 	it("Confirm only for an owned pick; a stored locked pick reads as the Knight; buying allows it at once", () => {

@@ -4,7 +4,7 @@ import { MarketplaceService, Players, RunService } from "@rbxts/services";
 import { clientLogger, logInfo, logWarn } from "client/log";
 import { Events } from "client/network";
 import { clientStore, shownTopUpTargets, type ClientState } from "client/store";
-import { SHOWN_CHARACTERS } from "shared/characters";
+import { CHARACTER_IDS } from "shared/characters";
 import { SFX } from "shared/view/audio";
 import {
 	MENU_VIEW,
@@ -272,8 +272,8 @@ export class SilverShopController implements OnStart {
 		const ch = st.menu.character;
 		if (ch === undefined || !characterTopUpShown(ch.origin)) return undefined;
 		const packs = topUpPacks(status, game.GameId);
-		// The screen's cards only (docs/MAGE.md MG6: SHOWN_CHARACTERS, not the Mage before MG7).
-		for (const id of SHOWN_CHARACTERS) {
+		// The screen's cards: every character (docs/MAGE.md MG7).
+		for (const id of CHARACTER_IDS) {
 			const lock = characterLockState(id, status, true, packs);
 			if (lock.kind === "locked" && lock.topUp !== undefined) return "characterCard";
 		}
