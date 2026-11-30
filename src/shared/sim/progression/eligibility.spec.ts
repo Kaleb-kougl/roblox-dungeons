@@ -20,6 +20,7 @@ import {
 	Relic,
 	Rng,
 	SWORD_WEAPON_ID,
+	WAND_WEAPON_ID,
 	boonMaxLevel,
 	buildPlayer,
 	cardBoon,
@@ -52,6 +53,8 @@ function maskOf(loadout: ReadonlyArray<string | undefined> | undefined): boolean
 const BOTH = maskOf(DEFAULT_LOADOUT);
 const SWORD_ONLY = maskOf([SWORD_WEAPON_ID]);
 const BOW_ONLY = maskOf([BOW_WEAPON_ID]);
+/** docs/MAGE.md MG1: the wand alone (the Mage): the sword's mask (Riposte and Mirror Cloak are any-of sword / wand). */
+const WAND_ONLY = maskOf([WAND_WEAPON_ID]);
 
 /** A random build for deal `k`: levels (about 40 % of the boons owned, at any level), taken duos, floor, guarantee. */
 interface Deal {
@@ -189,17 +192,23 @@ describe("eligibility masks: the state paths pass the player's mask", () => {
 		}
 	});
 
-	it("a sword-only player's state draws are never Piercing Arrows, Ballista or their duos; a bow-only never Riposte", () => {
-		const banned: { [K in "sword" | "bow"]: { boons: number[]; duos: number[] } } = {
+	it("a sword-only (or wand-only) player's state draws are never Piercing Arrows, Ballista or their duos; a bow-only never Riposte", () => {
+		const banned: { [K in "sword" | "bow" | "wand"]: { boons: number[]; duos: number[] } } = {
 			sword: {
 				boons: [Boon.PIERCING_ARROWS, Boon.BALLISTA],
 				duos: [Duo.FIRE_ARROWS, Duo.CONDUCTOR, Duo.SKEWER, Duo.DRAGON_BOLT],
 			},
 			bow: { boons: [Boon.RIPOSTE], duos: [Duo.THUNDER_GUARD, Duo.STILLWATER, Duo.REBUKE] },
+			// docs/MAGE.md MG1: the wand is dealt the sword's pool
+			wand: {
+				boons: [Boon.PIERCING_ARROWS, Boon.BALLISTA],
+				duos: [Duo.FIRE_ARROWS, Duo.CONDUCTOR, Duo.SKEWER, Duo.DRAGON_BOLT],
+			},
 		};
 		for (const [which, loadout] of [
 			["sword", [SWORD_WEAPON_ID]],
 			["bow", [BOW_WEAPON_ID]],
+			["wand", [WAND_WEAPON_ID]],
 		] as const) {
 			const s = buildsState(loadout);
 			const bp = buildPlayer(s, 0)!;
@@ -216,6 +225,7 @@ describe("eligibility masks: the state paths pass the player's mask", () => {
 		}
 		expect(SWORD_ONLY[Boon.PIERCING_ARROWS]).toBe(false);
 		expect(BOW_ONLY[Boon.RIPOSTE]).toBe(false);
+		expect(WAND_ONLY).toEqual(SWORD_ONLY);
 		expect(DUOS.size()).toBe(DUO_COUNT);
 	});
 
@@ -242,10 +252,11 @@ describe("eligibility masks: the state paths pass the player's mask", () => {
 		}
 	});
 
-	it("relics: a bow-only player is never offered Mirror Cloak; a sword-only player every relic", () => {
+	it("relics: a bow-only player is never offered Mirror Cloak; a sword-only (or wand-only) player every relic", () => {
 		for (const [loadout, mirror] of [
 			[[BOW_WEAPON_ID], false],
 			[[SWORD_WEAPON_ID], true],
+			[[WAND_WEAPON_ID], true],
 		] as const) {
 			const s = createSimState(1, 0, 0, { loadout });
 			s.run = createRunState(undefined, 1);

@@ -9,7 +9,8 @@ export { hasWeapon, registerWeapon, weaponAt, weaponIds, weaponIndex } from "./r
 export { sweepArc, sweepGooErased } from "./melee";
 export type { ArcActorHit } from "./melee";
 export { activeWeaponSlot, weaponMoveMultiplier, weaponSpacingActive } from "./weapons";
-export { BOW_WEAPON_ID, DEFAULT_LOADOUT, SWORD_WEAPON_ID } from "./loadout";
+export { BOW_WEAPON_ID, DEFAULT_LOADOUT, PORT_WEAPON_IDS, SWORD_WEAPON_ID, WAND_WEAPON_ID } from "./loadout";
+export { WAND } from "./defs/wand";
 export {
 	BOW,
 	BOW_DATA,

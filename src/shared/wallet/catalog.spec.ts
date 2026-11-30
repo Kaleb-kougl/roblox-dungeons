@@ -177,6 +177,11 @@ describe("ARMORY_CATALOG (Catalogue v1)", () => {
 		expect(characterUnlock(DEFAULT_CHARACTER)).toBe(undefined);
 		for (const c of CHARACTER_IDS) {
 			if (c === DEFAULT_CHARACTER) continue;
+			// docs/MAGE.md MG1: the Mage has no unlock row until MG6 (`character.mage`, tier 6): until then nobody owns her.
+			if (c === "mage") {
+				expect(characterUnlock(c)).toBe(undefined);
+				continue;
+			}
 			expect(characterUnlock(c)?.id).toBe(characterUnlockId(c));
 		}
 		expect(itemPrice("character.archer", 1)).toBe(300);

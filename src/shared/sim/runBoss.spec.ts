@@ -15,6 +15,7 @@ import {
 import runBoss from "shared/fixtures-generated/run-boss-1337";
 import runBossDumps from "shared/fixtures-generated/run-boss-1337_dumps";
 import {
+	PORT_WEAPON_IDS,
 	DEFAULT_SIM_CONFIG,
 	PLAYER_RADIUS,
 	archetypeAt,
@@ -68,7 +69,8 @@ describe("run-boss-1337.json parity", () => {
 
 	it("uses the web build's archetype and weapon index tables", () => {
 		expect([...webArchetypeIds()]).toEqual([...runBoss.archetypeIds]);
-		expect([...weaponIds()]).toEqual([...runBoss.weaponIds]);
+		// docs/MAGE.md MG1: the port's weapons (PORT_WEAPON_IDS, weapon.wand) sort after the web's, whose indices stay put.
+		expect([...weaponIds()]).toEqual([...runBoss.weaponIds, ...PORT_WEAPON_IDS]);
 	});
 
 	it(`matches the hash after every tick (0..${runBoss.ticks})`, () => {

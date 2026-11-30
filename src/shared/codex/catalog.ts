@@ -26,8 +26,9 @@
  * group's end. Removing an entry drops it from every doc on the next decode (unknown ids decode away).
  *
  * Not in v1 (decision R5): the power pellet, pacts, vault tiers, characters, weapons, turrets, the training dummy and
- * the bosses' summoned adds (plain swarmers). `requires` (R7) is the character a weapon-gated entry needs (a duo or an
- * evolution inherits its boons' gate); gated entries count toward 100 %.
+ * the bosses' summoned adds (plain swarmers). `requires` (R7) is the characters a weapon-gated entry can be found by
+ * (docs/MAGE.md MG1: a list, CHARACTERS order; Riposte and Mirror Cloak the Knight and the Mage; a duo or an evolution
+ * inherits its boons' gate, a duo the characters both boons allow); gated entries count toward 100 %.
  *
  * Descriptions (R6): the existing line where one exists (the draft text, the evolution text, `bestiary.<id>`), else a
  * codex-only key `codex.desc.<category>.<key>` (codexDescKeys lists them; the theme adds the strings, CX5).
@@ -202,8 +203,11 @@ export interface CodexEntry {
 	readonly descKey: string;
 	readonly artRef: CodexArtRef;
 	readonly hint: CodexHint;
-	/** The character this entry needs (a weapon-gated boon / relic / duo / evolution); absent: any character. */
-	readonly requires?: CharacterId;
+	/**
+	 * The characters who can find this entry (a weapon-gated boon / relic / duo / evolution), CHARACTERS order; absent:
+	 * any character. Never empty.
+	 */
+	readonly requires?: ReadonlyArray<CharacterId>;
 }
 
 /**
@@ -262,24 +266,31 @@ function codexDescKey(category: string, key: string): string {
 }
 
 /** The character whose loadout carries `weapon` (undefined for no gate). Throws when no single character does. */
-function characterFor(weapon: string | undefined): CharacterId | undefined {
-	if (weapon === undefined) return undefined;
-	let found: CharacterId | undefined;
+function characterFor(weapons: ReadonlyArray<string> | undefined): ReadonlyArray<CharacterId> | undefined {
+	if (weapons === undefined) return undefined;
+	const found: CharacterId[] = [];
 	for (const c of CHARACTERS) {
 		let carries = false;
-		for (const w of c.loadout) if (w === weapon) carries = true;
-		if (!carries) continue;
-		if (found !== undefined) error(`codex: weapon '${weapon}' is carried by more than one character`, 0);
-		found = c.id;
+		for (const w of c.loadout) if (w !== undefined && weapons.includes(w)) carries = true;
+		if (carries) found.push(c.id);
 	}
-	if (found === undefined) error(`codex: no character carries weapon '${weapon}'`, 0);
+	if (found.size() === 0) error(`codex: no character carries any of '${weapons.join(", ")}'`, 0);
 	return found;
 }
 
-/** Both boons' gate (a duo or an evolution). Throws when they need different characters (no one could find it). */
-function joinGates(a: CharacterId | undefined, b: CharacterId | undefined): CharacterId | undefined {
-	if (a !== undefined && b !== undefined && a !== b) error(`codex: an entry needs both ${a} and ${b}`, 0);
-	return a ?? b;
+/**
+ * Both boons' gate (a duo): the characters both allow (CHARACTERS order). Throws when no character can have both (no one
+ * could find it).
+ */
+function joinGates(
+	a: ReadonlyArray<CharacterId> | undefined,
+	b: ReadonlyArray<CharacterId> | undefined,
+): ReadonlyArray<CharacterId> | undefined {
+	if (a === undefined) return b;
+	if (b === undefined) return a;
+	const both = a.filter((c) => b.includes(c));
+	if (both.size() === 0) error(`codex: an entry needs both ${a.join(", ")} and ${b.join(", ")}`, 0);
+	return both;
 }
 
 const NO_HINT: CodexHint = table.freeze({ kind: "none" });
@@ -330,7 +341,7 @@ function buildRows(): Rows {
 	const rows: Row[] = [];
 	const appended: Row[] = [];
 	const C = CODEX_ID_CATEGORY;
-	const boonGates: (CharacterId | undefined)[] = [];
+	const boonGates: (ReadonlyArray<CharacterId> | undefined)[] = [];
 	for (let i = 0; i < BOONS.size(); i++) {
 		const def = BOONS[i];
 		const id = codexId(C.boon, themeKey(def.id));

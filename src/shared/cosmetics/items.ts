@@ -14,8 +14,11 @@
  */
 import type { CharacterId } from "shared/characters";
 
-/** A cosmetic slot (the wallet's `eq` key): one item per slot. */
-export type CosmeticSlot = "dye.knight" | "dye.archer" | "outline" | "trail" | "spark";
+/**
+ * A cosmetic slot (the wallet's `eq` key): one item per slot. `dye.mage` (docs/MAGE.md MG1) is the Mage's dye slot
+ * (DYE_SLOTS); it has no items and is not in COSMETIC_SLOTS until MG11 adds her dyes.
+ */
+export type CosmeticSlot = "dye.knight" | "dye.archer" | "dye.mage" | "outline" | "trail" | "spark";
 
 /** Every slot, in the Armory's order (the Cosmetics tab's groups). */
 export const COSMETIC_SLOTS: ReadonlyArray<CosmeticSlot> = table.freeze([
@@ -30,6 +33,7 @@ export const COSMETIC_SLOTS: ReadonlyArray<CosmeticSlot> = table.freeze([
 export const DYE_SLOTS: Readonly<Record<CharacterId, CosmeticSlot>> = table.freeze({
 	knight: "dye.knight",
 	archer: "dye.archer",
+	mage: "dye.mage",
 });
 
 /** The dye slot of `character` (DYE_SLOTS). */

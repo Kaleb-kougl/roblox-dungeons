@@ -601,6 +601,14 @@
 		"note": "Character screen: the second summary line on the Archer's card. The Archer's dodge roll goes farther and protects a little longer than the Knight's (\"better agility\"), but it has one heart less (\"less sturdy\"). One short sentence.",
 		"max": 40
 	},
+	"character.mage.line.1": {
+		"note": "Character screen: the first of two summary lines on the Mage's card, under the name. The Mage's wand fires slow magic missiles that curve toward the nearest enemy and burst in a small splash when they hit; keep \"Wand\" as the weapon's name. One short sentence. Placeholder wording (docs/MAGE.md MG9 refines it).",
+		"max": 56
+	},
+	"character.mage.line.2": {
+		"note": "Character screen: the second summary line on the Mage's card. \"Arcane Nova\" is the name of her alternate attack: a magic ring around her on a cooldown that erases the enemy bullets inside it. One short sentence. Placeholder wording (docs/MAGE.md MG9 refines it).",
+		"max": 48
+	},
 	"character.knight.line.1": {
 		"note": "Character screen: the first of two summary lines on the Knight's card, under the name. The Knight fights with a sword whose combo is three swings; keep \"Sword\" as the weapon's name. One short sentence.",
 		"max": 40
@@ -621,7 +629,7 @@
 		"note": "Character class name: a sword-fighter who uses curses. Title case. Reserved: required by the theme contract inherited from the original web build, but not shown in the current Roblox build; translate it as a plain name anyway."
 	},
 	"class.pyromancer.name": {
-		"note": "Character class name: a fire mage. Title case. Reserved: required by the theme contract inherited from the original web build, but not shown in the current Roblox build; translate it as a plain name anyway."
+		"note": "Name of the Mage, a playable character (docs/MAGE.md): a spellcaster with a wand who fires homing magic missiles and casts an arcane nova. Shown on the character screen's card, in the lobby and on the run-over panel. Title case; one word."
 	},
 	"class.ranger.name": {
 		"note": "Name of the Archer, a playable character: a scout with a bow and a longer dodge roll. Shown on the character screen's card, in the lobby and on the run-over panel. Title case; one word."
@@ -779,6 +787,14 @@
 	},
 	"codex.requires.knight": {
 		"note": "Codex screen (the Codex (a collection book on the main menu listing every boon, evolution, duo, relic, curse, boost, enemy, champion affix and boss; each entry starts unknown, becomes seen when it first shows up and found when the player first takes, picks up or defeats it)), detail panel: tag on an entry only the Knight (the sword character, character.knight.*) can find. \"Only for the Knight.\"",
+		"max": 18
+	},
+	"codex.requires.knight.mage": {
+		"note": "Codex screen (the Codex (a collection book on the main menu listing every boon, evolution, duo, relic, curse, boost, enemy, champion affix and boss; each entry starts unknown, becomes seen when it first shows up and found when the player first takes, picks up or defeats it)), detail panel: tag on an entry only the Knight (the sword character) and the Mage (the wand character) can find, not the Archer. \"Only for the Knight and the Mage.\"",
+		"max": 24
+	},
+	"codex.requires.mage": {
+		"note": "Codex screen (the Codex (a collection book on the main menu listing every boon, evolution, duo, relic, curse, boost, enemy, champion affix and boss; each entry starts unknown, becomes seen when it first shows up and found when the player first takes, picks up or defeats it)), detail panel: tag on an entry only the Mage (the wand character, character.mage.*) can find. \"Only for the Mage.\"",
 		"max": 18
 	},
 	"codex.state.found": {

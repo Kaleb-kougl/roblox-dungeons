@@ -618,3 +618,76 @@ dead); the Jackal check runs in the actors phase before all of this (see the Jac
 - The builds novas (Overflowing / Bulwark, evolutions.ts:243) erase without the sink, points or braces.
 - `shieldStopsMelee(ctx, a, finisher)` uses `ctx.player`'s position for the front test: in co-op the Nova must run with
   the caster bound (the weapons phase already binds each player).
+
+## MG1 (as built)
+
+**Built** (2026-11-30): the Mage's row, the wand's id, `requires` as an any-of list; the Mage exists for the sim, the
+run configs, the server's checks, the analytics catalogue and the theme, and is **not shown or pickable** yet.
+
+- `sim/combat/weapons/loadout.ts`: `WAND_WEAPON_ID = "weapon.wand"` and `PORT_WEAPON_IDS = [WAND_WEAPON_ID]` (the port's
+  own weapons, sorted after every web id). **Deviation: the wand is registered now**, as a stub
+  `weapons/defs/wand.ts` (`WAND`: ranged, `cooldownTicks` 0, `damage` 2, `fire` returns false, no `step`), imported last
+  in `defs/index.ts`: the Mage's loadout must resolve wherever a state is built from it (the per-character eligibility
+  specs, `characterOfWeapons`, predictMotion's and the stage specs' loops over CHARACTER_IDS). **MG2 fills it** (keep the
+  export name `WAND` and the file). Indices: bow 0, sword 1, test 2, test.melee 3, **wand 4** (characters.spec pins all
+  five). The golden specs (`sim/runPlayer|runBoss|runBullets|runFull.spec.ts`, `sim/constants.spec.ts`) now check the
+  registry is the fixture's `weaponIds` followed by `PORT_WEAPON_IDS` (the web indices unchanged).
+- `shared/characters`: `CharacterId = "knight" | "archer" | "mage"`; `MAGE_HEARTS_MAX_DELTA` -3; the row `{ id: "mage",
+  visualId: "class.pyromancer", loadout: [WAND_WEAPON_ID], traits: { ...NEUTRAL_TRAITS, heartsMaxDelta: -3 } }` (the
+  Knight's roll); `STARTER_CHARACTERS` unchanged (the Knight). New **`SHOWN_CHARACTERS`** (CHARACTER_IDS without the
+  Mage): what the menus show (see below).
+- `requires: ReadonlyArray<string>` on BoonDef / RelicDef, read as any of (`eligibility.ts` `carriesAnyWeapon`, used by
+  boonEligible / relicEligible / eligibleBoonMask). `REQUIRES_BOW` = [bow] (Piercing Arrows, Ballista), `REQUIRES_GUARD`
+  = [sword, wand] (Riposte, Mirror Cloak) in progressionData.ts.
+- Pools: Knight 18 boons (11 classic) / 16 duos / 4 relics, Archer 19 (12) / 17 / 3 (unchanged), **Mage 18 (11) / 16 /
+  4** (the plan's count; the Knight's pool exactly).
+- **Codex** (forced: it read `requires` as one weapon and threw for a weapon two characters carry): `CodexEntry.requires`
+  is now the list of characters who can find the entry (CHARACTERS order; a duo the characters both boons allow);
+  `codexRequiresKey(characters)` gives `codex.requires.<c>` or `codex.requires.<a>.<b>`; `CODEX_REQUIRES_CHARACTERS` +
+  "mage", `CODEX_REQUIRES_GATES` = [[knight, mage]]; two new required strings `codex.requires.mage` ("Mage only") and
+  `codex.requires.knight.mage` ("Knight and Mage only") with l10n context. The detail panel's tag shows only the
+  SHOWN_CHARACTERS of a gate, so Riposte still reads `Knight only` until MG7.
+- **Records over CharacterId** (forced by the union): `cosmetics/items.ts` `DYE_SLOTS.mage = "dye.mage"` (a new
+  `CosmeticSlot`, NOT in `COSMETIC_SLOTS` and with no items until MG11), `theme/cosmetics.ts`
+  `COSMETIC_DYE_SETS.mage = "class.pyromancer"`; `run/testing/characterTune.ts` `fighterModeOf("mage")` throws (MG12
+  adds her fighter).
+- **Theme (placeholder wording, MG9 refines)**: `class.pyromancer.name` "Mage"; `character.mage.line.1` "Wand: slow
+  missiles that seek their target and burst.", `.2` "Arcane Nova clears the bullets around you." (required, in
+  REQUIRED_STRING_KEYS); `THEME_CHARACTER_IDS` + "mage"; l10n/context.json notes for the four new keys and the
+  pyromancer name's note rewritten.
+- **Kept off the menus (deviation, minimal UI)**: with the Mage in CHARACTERS the character screen grew a third card
+  (an `unavailable` one: no unlock row) and its portrait fit failed (MG0 numbers), the Armory listed her Vigor line and
+  the Codex tagged Riposte `Knight and Mage only`. `SHOWN_CHARACTERS` now feeds `view/menu/character.ts` (cards, focus,
+  layout count), `characterLock.ts offeredCharacters`, `armory.ts` (Vigor's lines) and `view/codex/screen.ts` (the tag),
+  so every menu is exactly as before. **MG7 drops the filter** (SHOWN_CHARACTERS = CHARACTER_IDS, or removes it) with the
+  three-card refit; `characters.spec` pins `SHOWN_CHARACTERS` = [knight, archer] and `character.spec` the cards.
+- **Locked**: no `character.mage` catalogue row (MG6 adds it): `characterUnlock("mage")` is undefined, so
+  `statusOwns` / `ownsCharacter` refuse her (run starts, Readies); `wallet/catalog.spec.ts` asserts exactly that (MG6
+  replaces the assertion).
+- **Analytics** (derived from CHARACTER_IDS): RunRecap field03 13 -> 17 values (7 x 11 x 17 = 1,309), RunDuration
+  field01 3 -> 4; the 8,000 total still holds (analyticsCatalog.spec). MG6 need not recount these.
+
+Specs changed: `characters.spec` (the table for three, the Mage's row, the wand's index 4, the any-of tags,
+`carriesAnyWeapon`, the pools of all three, a three-character party), `run/characterOffers.spec` (the Mage over 2,000
+runs per policy: never a bow item), `sim/progression/eligibility.spec` (a wand-only player: the sword's pool and Mirror
+Cloak), `codex/catalog.spec` (gates as lists, every gate's tag a codex string), `theme/codex.spec` (59 strings, the
+gates' keys), `theme/characters.spec` (the Mage's lines and name), `theme/cosmetics.spec` (dye measurements for
+characters with dyes: not the Mage), `cosmetics.spec` (the Mage's slot empty), `wallet/catalog.spec` (no Mage unlock
+before MG6), `onboarding/analyticsCatalog.spec` (the recounts), `view/menu/character.spec` (cards = SHOWN_CHARACTERS),
+the five golden weapon-list checks.
+
+`docs/FACTS.md` regenerated: analytics combinations 6,052 -> 6,361 of 8,000, REQUIRED_STRING_KEYS 698 -> 702.
+
+**Ran** (after MG1, build of the final tree): `run/mageLock` 9 / 9 (**no hash moved**); `sim/golden` (golden, goldenVault,
+payouts), `sim/determinism`, `sim/combat.determinism`, `sim/hash`, `sim/constants`, `sim/progression` (eligibility,
+progression, progression.party), `sim/oneWeapon`, `sim/weapons`, `sim/runPlayer` / `runPlayerDungeon` / `runBoss` /
+`runBullets` / `runFull`, `sim/drops/boosts`, `run/characterOffers`, `run/characterRuns`, `shared/characters`,
+`lockstep/predictMotion`: 26 suites, 288 tests passed. `shared/theme`, `shared/view`, `shared/codex`,
+`shared/cosmetics`, `shared/wallet`, `shared/onboarding`: 333 suites, 4,199 tests passed. `sim/builds`, `run/tutorial`,
+`sim/tutorial`, `run/buildsPool`, `run/buildsOffers`, `run/legendariesOffers`: 24 suites, 312 tests passed. Also
+`shared/lobby`, `shared/settings`, `run/archerUnlock`, `run/looks`, `run/runSessions`, `run/upgrades`,
+`run/recapAnalytics`, `run/dailyAnalytics`, `run/stageInput`: passed. `typecheck`, eslint and prettier on every changed
+file, `check:docs`, `docs:check`, `check:locals` (none at or above 185), `check:kvnames`, `check-asset-ids`,
+`facts:check` (after `npm run facts`), `test:l10n` (36), `l10n:check` (0 errors): clean. **Not run**: the full suite /
+`npm run verify` (16 h here, per the brief), the AR13 census specs (`sim/archer.*`, `run/archer.*`; they iterate
+TUNE_CHARACTERS, which MG1 does not change).

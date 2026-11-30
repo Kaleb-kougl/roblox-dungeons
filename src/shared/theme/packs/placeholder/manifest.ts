@@ -659,7 +659,8 @@ export const PLACEHOLDER_MANIFEST: ThemeManifest = {
 		// docs/ARCHER.md AR11 (owner answer 11): the Knight is class.vanguard, the Archer class.ranger (ARD1).
 		"class.vanguard.name": "Knight",
 		"class.ranger.name": "Archer",
-		"class.pyromancer.name": "Pyromancer",
+		// docs/MAGE.md MGD1: the Mage draws as class.pyromancer (MG9 refines the strings).
+		"class.pyromancer.name": "Mage",
 		"class.tinkerer.name": "Tinkerer",
 		"class.hexblade.name": "Hexblade",
 		// docs/ARCHER.md AR11: the character screen (theme characters.ts; working text, owner answer 11).
@@ -670,6 +671,9 @@ export const PLACEHOLDER_MANIFEST: ThemeManifest = {
 		"character.knight.line.2": "Guard blocks bullets.",
 		"character.archer.line.1": "Bow: pew, pew. Hold to charge.",
 		"character.archer.line.2": "Better agility but less sturdy.",
+		// docs/MAGE.md MG1 (placeholder wording; MG9 refines)
+		"character.mage.line.1": "Wand: slow missiles that seek their target and burst.",
+		"character.mage.line.2": "Arcane Nova clears the bullets around you.",
 		"enemy.swarmer.name": "Swarmer",
 		"enemy.sprayer.name": "Sprayer",
 		"enemy.sniper.name": "Sniper",
@@ -1645,6 +1649,9 @@ export const PLACEHOLDER_MANIFEST: ThemeManifest = {
 		"codex.hint.duoLocked": "Combine two boons",
 		"codex.requires.knight": "Knight only",
 		"codex.requires.archer": "Archer only",
+		// docs/MAGE.md MG1 (placeholder wording; MG9 refines): the Mage's tag and the Knight's and Mage's shared gate
+		"codex.requires.mage": "Mage only",
+		"codex.requires.knight.mage": "Knight and Mage only",
 		"codex.kind.boon": "{rarity} boon",
 		"codex.kind.evolution": "Evolution of {boon}",
 		"codex.kind.duo": "Duo",

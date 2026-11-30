@@ -13,7 +13,7 @@ import { secondsToTicks } from "../playerData";
 import { TILE_SIZE } from "../units";
 import { AXIS_MAX, Button } from "../input";
 import { COMBO_WINDOW_SECONDS } from "../score/scoreData";
-import { BOW_WEAPON_ID, SWORD_WEAPON_ID } from "../combat/weapons/loadout";
+import { BOW_WEAPON_ID, SWORD_WEAPON_ID, WAND_WEAPON_ID } from "../combat/weapons/loadout";
 
 // --- Rarities ------------------------------------------------------------------------------------------
 
@@ -123,18 +123,27 @@ export interface BoonDef {
 	/** Design grouping only (offense / defense / score); no rule reads it. */
 	readonly category: BoonCategory;
 	/**
-	 * The weapon id a player must carry (in any set) to be dealt this boon (docs/ARCHER.md ARD4: Piercing Arrows and
-	 * Ballista the bow, Riposte the sword); absent: every player. Read only where the pools are built (./eligibility.ts);
-	 * a duo is eligible when both its boons are. A player carrying both weapons is dealt everything, as before.
+	 * The weapon ids a player must carry ANY of (in any set) to be dealt this boon (docs/ARCHER.md ARD4, docs/MAGE.md
+	 * MGD8: Piercing Arrows and Ballista the bow; Riposte the sword or the wand); absent: every player. Read only where the
+	 * pools are built (./eligibility.ts); a duo is eligible when both its boons are. A player carrying both weapons is
+	 * dealt everything, as before.
 	 */
-	readonly requires?: string;
+	readonly requires?: ReadonlyArray<string>;
 }
+
+/** `requires` of the bow's items (Piercing Arrows, Ballista; docs/ARCHER.md ARD4). */
+export const REQUIRES_BOW: ReadonlyArray<string> = [BOW_WEAPON_ID];
+/**
+ * `requires` of the guard-side items (Riposte, Mirror Cloak): the sword's guard or the wand's Nova (docs/MAGE.md MGD8,
+ * owner answer 6).
+ */
+export const REQUIRES_GUARD: ReadonlyArray<string> = [SWORD_WEAPON_ID, WAND_WEAPON_ID];
 
 /** Every boon, by Boon index. */
 export const BOONS: ReadonlyArray<BoonDef> = [
 	{ id: "boon.sharpened", rarity: Rarity.RARE, category: "offense" },
 	{ id: "boon.swiftStrikes", rarity: Rarity.COMMON, category: "offense" },
-	{ id: "boon.piercingArrows", rarity: Rarity.COMMON, category: "offense", requires: BOW_WEAPON_ID },
+	{ id: "boon.piercingArrows", rarity: Rarity.COMMON, category: "offense", requires: REQUIRES_BOW },
 	{ id: "boon.emberWake", rarity: Rarity.LEGENDARY, category: "offense" },
 	{ id: "boon.hearty", rarity: Rarity.RARE, category: "defense" },
 	{ id: "boon.slippery", rarity: Rarity.COMMON, category: "defense" },
@@ -149,8 +158,8 @@ export const BOONS: ReadonlyArray<BoonDef> = [
 	{ id: "boon.soulShards", rarity: Rarity.RARE, category: "offense" },
 	{ id: "boon.overkill", rarity: Rarity.LEGENDARY, category: "offense" },
 	{ id: "boon.bastion", rarity: Rarity.LEGENDARY, category: "defense" },
-	{ id: "boon.riposte", rarity: Rarity.RARE, category: "offense", requires: SWORD_WEAPON_ID },
-	{ id: "boon.ballista", rarity: Rarity.RARE, category: "offense", requires: BOW_WEAPON_ID },
+	{ id: "boon.riposte", rarity: Rarity.RARE, category: "offense", requires: REQUIRES_GUARD },
+	{ id: "boon.ballista", rarity: Rarity.RARE, category: "offense", requires: REQUIRES_BOW },
 	{ id: "boon.wrecker", rarity: Rarity.COMMON, category: "offense" },
 ];
 /** Number of boons, builds-only ones included (`CLASSIC_BOON_COUNT` is the classic draft's pool). */
@@ -295,13 +304,16 @@ export type RelicId = (typeof Relic)[keyof typeof Relic];
 export interface RelicDef {
 	/** Theme string keys `<id>.name`, `<id>.desc`, `<id>.icon`. */
 	readonly id: string;
-	/** The weapon id a player must carry to be offered this relic (BoonDef.requires; Mirror Cloak the sword). */
-	readonly requires?: string;
+	/**
+	 * The weapon ids a player must carry any of to be offered this relic (BoonDef.requires; Mirror Cloak the sword or the
+	 * wand, docs/MAGE.md MGD8).
+	 */
+	readonly requires?: ReadonlyArray<string>;
 }
 
 /** Every relic, by Relic index. Append only: the indices are stored in the run state and hashed. */
 export const RELICS: ReadonlyArray<RelicDef> = [
-	{ id: "relic.mirrorCloak", requires: SWORD_WEAPON_ID },
+	{ id: "relic.mirrorCloak", requires: REQUIRES_GUARD },
 	{ id: "relic.hourglass" },
 	{ id: "relic.vampireFang" },
 	{ id: "relic.secondWind" },

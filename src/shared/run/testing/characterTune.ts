@@ -123,6 +123,8 @@ export type FighterMode = "knight" | "archer" | "archer-stream" | "both";
  * shots). `archer-stream` is never returned; a spec asks for it by name.
  */
 export function fighterModeOf(who: TuneCharacter): FighterMode {
+	// docs/MAGE.md MG12 adds the Mage's fighter; until then no tuning harness plays her.
+	if (who === "mage") return error("fighterModeOf: no Mage fighter yet (docs/MAGE.md MG12)", 0);
 	return who;
 }
 

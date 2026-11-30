@@ -5,7 +5,7 @@
 // in docs/COSMETICS.md "As built: theme (CS3)"), on the dye means art:build measured (the vale layout).
 import { describe, expect, it } from "@rbxts/jest-globals";
 import { CHARACTER_IDS, characterDef, type CharacterId } from "shared/characters";
-import { COSMETIC_ITEMS, COSMETIC_SLOTS, isPrismaticItem } from "shared/cosmetics";
+import { COSMETIC_ITEMS, COSMETIC_SLOTS, dyeSlotOf, isPrismaticItem } from "shared/cosmetics";
 import { colorDifference as colorDifferenceOf, contrastRatio, parseHex, toHex, type Rgb } from "./color";
 import { REQUIRED_STRING_KEYS } from "./contract";
 import {
@@ -39,10 +39,19 @@ import {
 import type { HexColor } from "./types";
 import { deepClone, sortedKeys, type Obj } from "./util";
 
-/** Each character's dye mean: the atlas pipeline's measurement in the generated layout (required: no fallback). */
+/**
+ * The characters with dyes: their dye slot is one of COSMETIC_SLOTS. docs/MAGE.md MG1: not the Mage yet (her art, MG10,
+ * and her dyes, MG11, come later; her slot is `dye.mage`, out of COSMETIC_SLOTS until then).
+ */
+const DYED_CHARACTERS: ReadonlyArray<CharacterId> = CHARACTER_IDS.filter((c) => COSMETIC_SLOTS.includes(dyeSlotOf(c)));
+
+/**
+ * Each dyed character's dye mean: the atlas pipeline's measurement in the generated layout (required: no fallback).
+ * Only DYED_CHARACTERS' entries are set.
+ */
 function dyeMeans(): Record<CharacterId, number> {
 	const out = {} as Record<CharacterId, number>;
-	for (const c of CHARACTER_IDS) {
+	for (const c of DYED_CHARACTERS) {
 		const mean = valeDyeMeanValue(COSMETIC_DYE_SETS[c]);
 		if (mean === undefined) error(`${COSMETIC_DYE_SETS[c]} has no dyeMeanValue in the vale layout (art:build)`, 0);
 		out[c] = mean;
@@ -53,7 +62,7 @@ function dyeMeans(): Record<CharacterId, number> {
 /** Each character's undyed region mean colour (rule 3's baseline): the generated layout's (required: no fallback). */
 function dyeSources(): Record<CharacterId, HexColor> {
 	const out = {} as Record<CharacterId, HexColor>;
-	for (const c of CHARACTER_IDS) {
+	for (const c of DYED_CHARACTERS) {
 		const source = valeDyeSourceMean(COSMETIC_DYE_SETS[c]);
 		if (source === undefined)
 			error(`${COSMETIC_DYE_SETS[c]} has no dyeSourceMean in the vale layout (art:build)`, 0);
@@ -187,7 +196,8 @@ describe("cosmetics: cosmeticReport (readability rules 1-5)", () => {
 	it("the shipped catalogue passes every rule on every bundled pack (every item's worst margins printed)", () => {
 		const means = dyeMeans();
 		const sources = dyeSources();
-		for (const c of CHARACTER_IDS) {
+		expect([...DYED_CHARACTERS]).toEqual(["knight", "archer"]);
+		for (const c of DYED_CHARACTERS) {
 			print(`[cosmetics] ${c} dye mean ${fixed(means[c], 4)}, undyed ${sources[c]} (vale layout)`);
 		}
 		for (const p of sortedKeys(THEME_PACKS)) {

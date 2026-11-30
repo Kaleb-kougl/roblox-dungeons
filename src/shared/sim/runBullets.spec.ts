@@ -5,6 +5,7 @@ import { afterAll, describe, expect, it } from "@rbxts/jest-globals";
 import { PlayerMover, SwordSpacing, setPlayerMover, setSwordSpacing } from "shared/run";
 import runBullets from "shared/fixtures-generated/run-bullets";
 import {
+	PORT_WEAPON_IDS,
 	DEFAULT_BOUNDS,
 	SIM_EVENT_FIELDS,
 	checkRunFixture,
@@ -68,7 +69,8 @@ describe("run-bullets.json parity", () => {
 	it("uses the documented config", () => {
 		expect(runBullets.config.stress.bullets).toBe(200);
 		expect([runBullets.config.stress.x, runBullets.config.stress.z]).toEqual([0, 0]);
-		expect([...weaponIds()]).toEqual([...runBullets.weaponIds]);
+		// docs/MAGE.md MG1: the port's weapons (PORT_WEAPON_IDS, weapon.wand) sort after the web's, whose indices stay put.
+		expect([...weaponIds()]).toEqual([...runBullets.weaponIds, ...PORT_WEAPON_IDS]);
 	});
 
 	it(`matches the hash after every tick (0..${runBullets.ticks})`, () => {

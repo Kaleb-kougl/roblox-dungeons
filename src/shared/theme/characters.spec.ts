@@ -31,6 +31,8 @@ describe("character strings (docs/ARCHER.md AR11)", () => {
 		const p = quiet("placeholder");
 		expect(p.str(`${characterDef("knight").visualId}.name`)).toBe("Knight");
 		expect(p.str(`${characterDef("archer").visualId}.name`)).toBe("Archer");
+		// docs/MAGE.md MGD1: the Mage is class.pyromancer 'Mage'
+		expect(p.str(`${characterDef("mage").visualId}.name`)).toBe("Mage");
 	});
 
 	it("the screen's keys are required (written out in REQUIRED_STRING_KEYS) and every pack has them", () => {
@@ -43,6 +45,8 @@ describe("character strings (docs/ARCHER.md AR11)", () => {
 			"character.knight.line.2",
 			"character.archer.line.1",
 			"character.archer.line.2",
+			"character.mage.line.1",
+			"character.mage.line.2",
 		]);
 		expect(CHARACTER_SCREEN_STRINGS.runOverCharacter).toBe("run.over.character");
 		expect(CHARACTER_SUMMARY_LINES).toBe(2);
@@ -65,6 +69,11 @@ describe("character strings (docs/ARCHER.md AR11)", () => {
 		expect([s[characterLineKey("archer", 1)], s[characterLineKey("archer", 2)]]).toEqual([
 			"Bow: pew, pew. Hold to charge.",
 			"Better agility but less sturdy.",
+		]);
+		// docs/MAGE.md MG1: placeholder lines (MG9 refines)
+		expect([s[characterLineKey("mage", 1)], s[characterLineKey("mage", 2)]]).toEqual([
+			"Wand: slow missiles that seek their target and burst.",
+			"Arcane Nova clears the bullets around you.",
 		]);
 	});
 

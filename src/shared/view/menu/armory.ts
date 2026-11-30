@@ -22,6 +22,7 @@
  */
 import {
 	CHARACTER_IDS,
+	SHOWN_CHARACTERS,
 	NO_UPGRADES,
 	characterDef,
 	upgradeTraits,
@@ -278,7 +279,8 @@ export function armoryEffectLines(itemId: string, level: number, maxLevel: numbe
 		);
 	const nextLevel = level < maxLevel ? level + 1 : undefined;
 	if (itemId === UPGRADE_ITEM.vigor) {
-		for (const id of CHARACTER_IDS) {
+		// docs/MAGE.md MG1: the shown characters (SHOWN_CHARACTERS: not the Mage before MG7).
+		for (const id of SHOWN_CHARACTERS) {
 			const at = (l: number) => playerStartHalfHearts(upgradeTraits(id, withLevel(NO_UPGRADES, "vigor", l)));
 			line(
 				s(characterNameKey(id)),

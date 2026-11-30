@@ -40,6 +40,11 @@ describe("COSMETIC_ITEMS", () => {
 			const slot = dyeSlotOf(c);
 			expect(DYE_SLOTS[c]).toBe(slot);
 			const dyes = cosmeticItemsOf(slot);
+			// docs/MAGE.md MG1: the Mage's slot exists, empty and out of COSMETIC_SLOTS until MG11 adds her dyes.
+			if (c === "mage") {
+				expect([slot, dyes.size(), COSMETIC_SLOTS.includes(slot)]).toEqual(["dye.mage", 0, false]);
+				continue;
+			}
 			const prismatic = dyes.filter((d) => isPrismaticItem(d.id));
 			expect(prismatic.map((d) => d.id)).toEqual([`${slot}.prismatic`]);
 			expect(dyes[dyes.size() - 1].id).toBe(`${slot}.prismatic`);

@@ -1,7 +1,8 @@
 // docs/ARCHER.md AR2: over 2,000 simulated builds runs per character (shared/run/testing buildOffers.ts, the real
 // drawCardOffers / drawLegendaryOffers with the character's boon mask, to floor 21: drafts, boss double drafts and a
 // Greed deal per checkpoint), a Knight is never dealt Piercing Arrows, Ballista or their duos, an Archer never Riposte
-// or its duos; both weapons (no mask) deal every boon. Printed: the per-character New-card offer counts.
+// or its duos, a Mage (docs/MAGE.md MG1: the wand) never the bow's; both weapons (no mask) deal every boon. Printed: the
+// per-character New-card offer counts.
 import { describe, expect, it } from "@rbxts/jest-globals";
 import { BOONS, BOON_COUNT, Boon, DUOS, DUO_COUNT, Duo, createSimState, eligibleBoonMask } from "shared/sim";
 import { characterLoadout, type CharacterId } from "shared/characters";
@@ -16,6 +17,10 @@ const NEVER: { readonly [K in CharacterId]: { boons: number[]; duos: number[] } 
 		duos: [Duo.FIRE_ARROWS, Duo.CONDUCTOR, Duo.SKEWER, Duo.DRAGON_BOLT],
 	},
 	archer: { boons: [Boon.RIPOSTE], duos: [Duo.THUNDER_GUARD, Duo.STILLWATER, Duo.REBUKE] },
+	mage: {
+		boons: [Boon.PIERCING_ARROWS, Boon.BALLISTA],
+		duos: [Duo.FIRE_ARROWS, Duo.CONDUCTOR, Duo.SKEWER, Duo.DRAGON_BOLT],
+	},
 };
 
 function maskOf(id: CharacterId): boolean[] {
@@ -27,7 +32,7 @@ function last(checkpoints: ReadonlyArray<OfferCheckpoint>): OfferCheckpoint {
 }
 
 describe(`character offers: ${RUNS} simulated builds runs per character (to floor 21)`, () => {
-	for (const id of ["knight", "archer"] as const) {
+	for (const id of ["knight", "archer", "mage"] as const) {
 		it(`${id}: never dealt its other weapon's boons or their duos; every other boon is dealt`, () => {
 			for (const policy of ["greedy", "random"] as const) {
 				const st = simulateOffers(policy, RUNS, CHECKPOINTS, undefined, maskOf(id));

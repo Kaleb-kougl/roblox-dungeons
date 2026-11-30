@@ -35,6 +35,7 @@ import type { HexColor } from "./types";
 export const COSMETIC_DYE_SETS: Readonly<Record<CharacterId, string>> = table.freeze({
 	knight: "class.vanguard",
 	archer: "class.ranger",
+	mage: "class.pyromancer",
 });
 
 /**

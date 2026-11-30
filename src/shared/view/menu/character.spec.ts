@@ -2,7 +2,7 @@
 // the lobby room's member picks and the pick sent when the room opens (lobby.ts).
 import { cosmeticItemsOf } from "shared/cosmetics";
 import { describe, expect, it } from "@rbxts/jest-globals";
-import { CHARACTER_IDS, DEFAULT_CHARACTER } from "shared/characters";
+import { CHARACTER_IDS, DEFAULT_CHARACTER, SHOWN_CHARACTERS } from "shared/characters";
 import type { LobbyView } from "shared/network";
 import { CHARACTER_SCREEN_STRINGS, PLACEHOLDER_MANIFEST, characterLineKey, type SpriteFacings } from "shared/theme";
 import {
@@ -66,9 +66,11 @@ import {
 const STRINGS = PLACEHOLDER_MANIFEST.strings as unknown as Record<string, string | undefined>;
 
 describe("the character screen's cards (AR7)", () => {
-	it("one card per character in CHARACTER_IDS order, each with its visual, name and two summary lines", () => {
+	it("one card per shown character in SHOWN_CHARACTERS order, each with its visual, name and two summary lines", () => {
 		const cards = characterCards();
-		expect(cards.map((c) => c.id)).toEqual([...CHARACTER_IDS]);
+		// docs/MAGE.md MG1: the Mage is a character but not on the screen before MG7 (the three-card screen)
+		expect(cards.map((c) => c.id)).toEqual([...SHOWN_CHARACTERS]);
+		expect(CHARACTER_IDS.filter((c) => !SHOWN_CHARACTERS.includes(c))).toEqual(["mage"]);
 		expect(cards.map((c) => c.visualId)).toEqual(["class.vanguard", "class.ranger"]);
 		expect(cards.map((c) => c.role)).toEqual(["class.vanguard", "class.ranger"]);
 		expect(cards.map((c) => c.nameKey)).toEqual(["class.vanguard.name", "class.ranger.name"]);

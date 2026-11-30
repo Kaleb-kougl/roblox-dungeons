@@ -1,6 +1,6 @@
 /**
  * The character screen (docs/ARCHER.md AR7 / AR8, "The character screen"; owner answers 2 and 8), pure: the cards (one
- * per character, in CHARACTER_IDS order: left to right, top to bottom in portrait), which card is focused (the last
+ * per shown character, in SHOWN_CHARACTERS order: left to right, top to bottom in portrait; docs/MAGE.md MG7 adds the Mage), which card is focused (the last
  * pick, the remembered DisplaySettings.character) and how keys move it, what Confirm does and where Back goes for each
  * screen that opens it, the layout per arrangement (row / compact row / column) for MenuFit, the idle preview's facing
  * and frame, and the run-over panel's Character button and its exits rows. client/ui/menu CharacterScreen draws it;
@@ -19,7 +19,7 @@
  *
  * @module
  */
-import { CHARACTER_IDS, DEFAULT_CHARACTER, characterDef, isCharacterId, type CharacterId } from "shared/characters";
+import { DEFAULT_CHARACTER, SHOWN_CHARACTERS, characterDef, isCharacterId, type CharacterId } from "shared/characters";
 import {
 	CHARACTER_SCREEN_STRINGS,
 	CHARACTER_SUMMARY_LINES,
@@ -68,9 +68,9 @@ function cardOf(id: CharacterId): CharacterCard {
 	return { id, visualId, role: visualId as ColorRole, nameKey: `${visualId}.name`, lineKeys };
 }
 
-/** The cards in focus order (CHARACTER_IDS: the Knight, then the Archer). */
+/** The cards in focus order (SHOWN_CHARACTERS: the Knight, then the Archer). */
 export function characterCards(): ReadonlyArray<CharacterCard> {
-	return CHARACTER_IDS.map((id) => cardOf(id));
+	return SHOWN_CHARACTERS.map((id) => cardOf(id));
 }
 
 /** The card focused when the screen opens: the last pick (an untrusted stored value), else the default character. */
@@ -80,15 +80,15 @@ export function characterInitialFocus(lastPick: unknown): CharacterId {
 
 /** `focus`'s index in the focus order (an unknown id: the first card). */
 export function characterFocusIndex(focus: unknown): number {
-	const i = isCharacterId(focus) ? CHARACTER_IDS.indexOf(focus) : -1;
+	const i = isCharacterId(focus) ? SHOWN_CHARACTERS.indexOf(focus) : -1;
 	return i < 0 ? 0 : i;
 }
 
 /** The card `delta` steps from `focus` in the focus order, held at the ends (no wrap: two cards, a press is a choice). */
 export function characterFocusStep(focus: unknown, delta: number): CharacterId {
-	const n = CHARACTER_IDS.size();
+	const n = SHOWN_CHARACTERS.size();
 	const i = math.clamp(characterFocusIndex(focus) + (delta > 0 ? 1 : delta < 0 ? -1 : 0), 0, n - 1);
-	return CHARACTER_IDS[i];
+	return SHOWN_CHARACTERS[i];
 }
 
 /** A keyboard press on the screen: the previous / next card, or Confirm with the focused one. */
@@ -271,7 +271,7 @@ export function characterCardHeight(previewPx: number, topUp = false): number {
 export function characterLayout(arrangement: CharacterArrangement, topUp = false): CharacterLayout {
 	const v = CHARACTER_VIEW;
 	const previewPx = (topUp ? v.topUpPreviewPx : v.previewPx)[arrangement];
-	const n = CHARACTER_IDS.size();
+	const n = SHOWN_CHARACTERS.size();
 	const cardW = v.cardWidth[arrangement];
 	const cards = arrangement === "column" ? cardW : n * cardW + (n - 1) * v.cardGap;
 	return {
@@ -290,7 +290,7 @@ export function characterLayout(arrangement: CharacterArrangement, topUp = false
  */
 export function characterContentHeight(arrangement: CharacterArrangement, hintLine: boolean, topUp = false): number {
 	const l = characterLayout(arrangement, topUp);
-	const n = CHARACTER_IDS.size();
+	const n = SHOWN_CHARACTERS.size();
 	const cards = arrangement === "column" ? n * l.cardH + (n - 1) * CHARACTER_VIEW.cardGap : l.cardH;
 	// docs/SILVER.md SV18: the balance (or `Characters unavailable`) sits beside the title, in its row.
 	const rows = [line(HUD_VIEW.titleText), cards, CHARACTER_VIEW.startButton.y];

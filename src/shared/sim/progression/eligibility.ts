@@ -1,8 +1,8 @@
 /**
  * Eligibility (docs/ARCHER.md "Eligibility", AR1; a Roblox-port feature, no web source): what a player may be dealt,
- * derived from the weapons they carry. A boon or relic with `requires` (a weapon id: BoonDef / RelicDef in
- * ./progressionData.ts) is eligible only for a player whose weapon sets hold that weapon; a duo is eligible when both
- * its boons are. The pools apply it where they are built (builds/cards.ts drawCardOffers / legendaryPool /
+ * derived from the weapons they carry. A boon or relic with `requires` (weapon ids: BoonDef / RelicDef in
+ * ./progressionData.ts) is eligible only for a player whose weapon sets hold ANY of them (docs/MAGE.md MGD8: Riposte and
+ * Mirror Cloak the sword or the wand); a duo is eligible when both its boons are. The pools apply it where they are built (builds/cards.ts drawCardOffers / legendaryPool /
  * drawLegendaryOffers, ./progression.ts drawBoonOffers / unownedRelics, pacts' classic Greed pool), never after a draw.
  *
  * No state of its own and nothing hashed: a pure function of the hashed weapon sets. A player carrying both weapons (M1,
@@ -23,18 +23,31 @@ export function carriesWeapon(weapons: Readonly<WeaponsState>, id: string): bool
 	return false;
 }
 
-/** True when player `playerIndex` may be dealt boon `boon` (no `requires`, or they carry it). False for no boon. */
+/**
+ * True when `weapons` meet `requires` (BoonDef / RelicDef.requires): no list, or any of its weapon ids is carried
+ * (docs/MAGE.md MGD8).
+ */
+export function carriesAnyWeapon(
+	weapons: Readonly<WeaponsState>,
+	requires: ReadonlyArray<string> | undefined,
+): boolean {
+	if (requires === undefined) return true;
+	for (const id of requires) if (carriesWeapon(weapons, id)) return true;
+	return false;
+}
+
+/** True when player `playerIndex` may be dealt boon `boon` (no `requires`, or they carry any of it). False for no boon. */
 export function boonEligible(state: Readonly<SimState>, playerIndex: number, boon: number): boolean {
 	const def = BOONS[boon];
 	if (def === undefined) return false;
-	return def.requires === undefined || carriesWeapon(weaponsAt(state, playerIndex), def.requires);
+	return carriesAnyWeapon(weaponsAt(state, playerIndex), def.requires);
 }
 
 /** True when player `playerIndex` may be offered relic `relic` (RelicDef.requires). False for no relic. */
 export function relicEligible(state: Readonly<SimState>, playerIndex: number, relic: number): boolean {
 	const def = RELICS[relic];
 	if (def === undefined) return false;
-	return def.requires === undefined || carriesWeapon(weaponsAt(state, playerIndex), def.requires);
+	return carriesAnyWeapon(weaponsAt(state, playerIndex), def.requires);
 }
 
 /**
@@ -43,10 +56,7 @@ export function relicEligible(state: Readonly<SimState>, playerIndex: number, re
  */
 export function eligibleBoonMask(state: Readonly<SimState>, playerIndex: number, out: boolean[]): boolean[] {
 	const weapons = weaponsAt(state, playerIndex);
-	for (let b = 0; b < BOON_COUNT; b++) {
-		const req = BOONS[b].requires;
-		out[b] = req === undefined || carriesWeapon(weapons, req);
-	}
+	for (let b = 0; b < BOON_COUNT; b++) out[b] = carriesAnyWeapon(weapons, BOONS[b].requires);
 	return out;
 }
 

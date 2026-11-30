@@ -2,6 +2,7 @@
 import { describe, expect, it } from "@rbxts/jest-globals";
 import runPlayer from "shared/fixtures-generated/run-player";
 import {
+	PORT_WEAPON_IDS,
 	DEFAULT_SIM_CONFIG,
 	checkRunFixture,
 	countActors,
@@ -69,7 +70,8 @@ describe("run-player.json parity", () => {
 	});
 
 	it("uses the web build's weapon and archetype index tables", () => {
-		expect([...weaponIds()]).toEqual([...runPlayer.weaponIds]);
+		// docs/MAGE.md MG1: the port's weapons (PORT_WEAPON_IDS, weapon.wand) sort after the web's, whose indices stay put.
+		expect([...weaponIds()]).toEqual([...runPlayer.weaponIds, ...PORT_WEAPON_IDS]);
 		expect([...webArchetypeIds()]).toEqual([...runPlayer.archetypeIds]);
 	});
 
