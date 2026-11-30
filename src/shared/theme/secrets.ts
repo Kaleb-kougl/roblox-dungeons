@@ -9,7 +9,7 @@
  *
  * The first-time card's line `bestiary.secret.crack` is variants.ts BESTIARY_STRING_KEYS' last (shared/onboarding
  * sighting id `secret.crack`, the two lists kept equal by a spec); its Archer override `bestiary.secret.crack.archer`
- * is characters.ts CHARACTER_OVERRIDE_KEYS' last (optional, never required). The Codex entry's kind line, tab label
+ * is in characters.ts CHARACTER_OVERRIDE_KEYS (optional, never required). The Codex entry's kind line, tab label
  * and codex-only description follow docs/CODEX.md's key scheme in codex.ts CODEX_STRING_KEYS (`codex.tab.secrets`,
  * `codex.kind.secret`, `codex.desc.secret.room`); its name is here (SECRET_CODEX_NAME_KEY).
  *

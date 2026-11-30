@@ -12,8 +12,9 @@
  *   duos             duo indices, in the order taken
  *   grazes / kills / arrows / bigHits   counters for the evolutions and duos that count: BU5 grazes (Thrill
  *                    Seeker: grazes toward the next ring), kills (Jackpot: kills toward the next pay), arrows (Flurry:
- *                    stream arrows toward the next triple); each counts only while its boon is evolved. bigHits (BU6,
- *                    Storm Blade): arrow hits toward the next spark, counts only while the duo is owned
+ *                    stream arrows or wand missiles toward the next triple); each counts only while its boon is
+ *                    evolved. bigHits (BU6, Storm Blade): arrow or missile hits toward the next spark, counts only
+ *                    while the duo is owned (docs/MAGE.md MG4: the wand reuses both counters, no new field)
  *   bulwarkPending   (BU5, appended) armor pips broken whose Bulwark nova has not been released yet
  *   closeGrazes      (BU6, appended) Close Call: grazes toward the next shard, counts only while the duo is owned
  *   braceCount       (docs/LEGENDARIES.md LG1, appended) Bastion: enemy bullets stopped by the current guard or roll
@@ -88,13 +89,13 @@ export interface BuildPlayerState {
 	 */
 	kills: number;
 	/**
-	 * Flurry (Swift Strikes III): bow stream arrows fired toward the next triple, 0 .. FLURRY_ARROW_EVERY - 1 between
-	 * shots. Counts only while the boon is evolved.
+	 * Flurry (Swift Strikes III): bow stream arrows (or wand missiles, docs/MAGE.md MG4) fired toward the next triple,
+	 * 0 .. FLURRY_ARROW_EVERY - 1 between shots. Counts only while the boon is evolved.
 	 */
 	arrows: number;
 	/**
-	 * Storm Blade (BU6): bow arrow hits toward the next spark, 0 .. STORM_BLADE_ARROW_HITS - 1 between hits. Counts
-	 * only while the duo is owned.
+	 * Storm Blade (BU6): bow arrow (or wand missile, docs/MAGE.md MG4) hits toward the next spark, 0 ..
+	 * STORM_BLADE_ARROW_HITS - 1 between hits. Counts only while the duo is owned.
 	 */
 	bigHits: number;
 	/** Deals left in the open draft (the one on screen included); 0 while no draft is open. */

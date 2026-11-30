@@ -132,7 +132,7 @@ export const BESTIARY_STRING_KEYS: ReadonlyArray<string> = [
 	// `golden.rumour`)
 	"bestiary.golden.rumour",
 	// docs/SECRET_ROOMS.md SR10 (SRD5): the first knock on a secret room's crack (secrets.ts SECRET_BESTIARY_KEY; sighting
-	// `secret.crack`; its Archer override is characters.ts CHARACTER_OVERRIDE_KEYS')
+	// `secret.crack`; its Archer override is in characters.ts CHARACTER_OVERRIDE_KEYS)
 	"bestiary.secret.crack",
 ];
 

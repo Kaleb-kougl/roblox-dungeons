@@ -990,3 +990,106 @@ payouts), `sim/determinism`, `sim/combat.determinism`, `sim/hash`, `sim/constant
 `run/secrets`, `view/secrets`, `play/secretsView`, `silver/earn`: 39 suites, 499 tests passed. eslint / prettier on
 every changed file, `typecheck`, `check:docs`, `docs:check`, `check:locals` (none at or above 185), `check:kvnames`,
 `facts:check` (up to date). **Not run**: the full suite / `npm run verify` (16 h here, per the brief).
+
+## MG4 (as built)
+
+**Built** (2026-11-30): the builds for the Mage. Gameplay for the Mage only; the replay lock, every golden fixture and
+the Knight's / Archer's own build specs unchanged.
+
+- **The guard-side items off the Nova** (MG3 wired them; MG4 specs them, no code change): the Nova calls the guard's
+  three hooks as a guard that starts and ends on its cast tick, so **Riposte** sends its wave on the cast tick (count =
+  that Nova's erases, the cap 6 / 10, nothing for a Nova that erased nothing, each Nova its own count), **Counterstrike**
+  its ring and returns at 5+ (4: the crescent), **Thunder Guard** one spark per erased bullet from where it was, **at
+  most THUNDER_GUARD_MAX (8) a cast** (the guard's cap is per guard tick and the Nova is one tick: a Knight's 18-tick
+  guard can spark more; kept, the same rule; MG12 measures), **Rebuke** the full ring instead of the forward wave when
+  the Nova braced (and at once on a Mage's roll brace, weapon-free as before), **Mirror Cloak** one reflection per
+  erased bullet at its own speed the opposite way with the wand's source, never a missile (the Knight's guard gives the
+  same reflections with the sword's source). `builds/riposte.ts`'s file comment now says so.
+- **Stillwater (read)**: the window is measured from the recorded cut (`stillTick`), not from a guard's start or length,
+  and the restore needs one guard tick with cancels >= 1 inside it: a one-tick guard satisfies it as designed, **no
+  adaptation**. The one interaction: the Nova's 240-tick cooldown is longer than the 180-tick window, so a Nova cast in
+  the 59 ticks before a hit cannot come back in time (a Nova cast 60+ ticks before is ready on the window's last tick at
+  the latest; specced at 60 / 59). The Knight's guard (60-tick cooldown) never meets this. Recorded for MG12.
+- **Flurry** (`wand.ts` `fire`): with builds, `buildsFlurryArrow(ctx)` counts every missile in the player's **existing
+  `arrows` counter** (the bow's; no loadout carries both, and only the wand's `fire` adds to it for a Mage, so no Knight /
+  Archer count or hash moves) and every FLURRY_ARROW_EVERY-th (6th) missile is **`WAND_FLURRY_MISSILES`** (new,
+  `wandData.ts`: WAND_MISSILE as FLURRY_ARROW_COUNT @ FLURRY_ARROW_SPREAD, 3 @ 0.12). `arcTrig(3, 0.12)` resolves to
+  the web table's `weapon.test` volley row: **no `arcTablePort.ts` row** (specced). The three are missiles (speed 9,
+  the wand's source): they home and burst like any. The event: `buildsFlurryArrowsFired(ctx, x, z, n, kind)` gained a
+  `kind` parameter (default ARROWS: the bow's call unchanged) and `FlurryKind.MISSILES` (2) is new (the view draws every
+  kind alike).
+- **Storm Blade** (`duos.ts` `buildsOnArrowHit`): a hit that is not a bow arrow but `isWandMissile` counts in the
+  **existing `bigHits`** (every 5th sparks; the body moved into `stormBladeHit`, shared with the arrows). Reused, not a
+  `WAND_V_HITS` scratch slot: `bigHits` is per player and already hashed, only a wand carrier's missiles reach the new
+  branch (a Knight's or Archer's player bullets never carry the wand's source), so every existing count and hash is as
+  before, and no weapon scratch slot is spent (the plan's `WAND_V_HITS` is not added). Conductor stays the bow's
+  (missiles never pierce). A Mirror Cloak reflection off the Nova (wand source, its own speed) is not a missile and
+  never counts (specced).
+- **Full Heart** (`wand.ts` `castNova`): after the sweep and the guard hooks, `fullHeartBeam(ctx, p.faceX, p.faceZ)`:
+  every cast at full hearts strikes the beam along the facing for the sword's finisherDamage x Sharpened (as the
+  Knight's and the Archer's); none below full hearts, none for a press on cooldown (no cast).
+- **Bastion**: the pick's +1 pip is weapon-free (specced for the Mage); Novas and rolls add up in the room's
+  `braceTotal` (a Nova of 4, one of 3 and a roll through 3 brace). No full-ring guard: Bastion never widens the Nova.
+  **`braceCount` restarting with every Nova matches the guard's semantics**: `buildsOnGuardCancels(..., starting =
+  true)` restarts it on every guard's first tick, and a Nova is a whole guard; `braceCount` is read only by Rebuke's
+  ROLL ring (the guard / Nova ring uses `riposteCount`) and a roll's start resets it again, so the restart has no
+  effect beyond the hashed field. Documented in `hooks.ts`.
+- **Citadel / Stone Heart** from a Nova's brace (specced): Citadel's no-once-per-room and its 300-tick cooldown (the
+  Nova's 240 comes back first: a Nova's bullets during the cooldown count toward the next brace), Stone Heart's half
+  heart at full armor.
+- **Text overrides** `<key>.mage` (placeholder wording, "Arcane Nova" per MGD14) in the placeholder manifest (vale
+  reads it) and `l10n/context.json` (a per-character note in the Archer's pattern, the base's note and `max` carried),
+  appended to `CHARACTER_OVERRIDE_KEYS`:
+
+  | Key | Text |
+  |---|---|
+  | `boon.swiftStrikes.evo.desc.mage` | 40% faster; missiles fly in threes |
+  | `boon.bastion.desc.mage` | +1 armor pip; stop 10 bullets in a room with Arcane Novas or rolls: +1 pip |
+  | `boon.riposte.desc.mage` | Bullets your Arcane Nova erases fire a counter-wave: 1 damage per bullet, up to 6 |
+  | `boon.riposte.evo.desc.mage` | An Arcane Nova that erases 5+ fires projectiles back |
+  | `duo.stormBlade.desc.mage` | Every 5th missile hit sparks |
+  | `duo.fullHeart.desc.mage` | At full hearts, the Arcane Nova fires a beam |
+  | `duo.citadel.desc.mage` | Every 10 bullets your Arcane Novas and rolls stop restore a pip |
+  | `duo.thunderGuard.desc.mage` | Every bullet your Arcane Nova erases sparks to an enemy |
+  | `duo.stillwater.desc.mage` | An Arcane Nova that erases a bullet within 3 s of a hit gives back the combo it cut |
+  | `relic.mirrorCloak.desc.mage` | Bullets your Arcane Nova erases fly back at your foes |
+
+  `duo.rebuke.desc` names no weapon: no override (specced undefined). `bestiary.secret.crack.mage` (the first-knock
+  card naming the Nova) is left to MG9, as MG3 said.
+
+**Deviations.** (1) Two override lines differ from the plan's table to keep the base line's facts:
+`boon.riposte.desc.mage` keeps "1 damage per bullet, up to 6", and `boon.riposte.evo.desc.mage` says "erases 5+ fires
+projectiles back" (the base's rule: Counterstrike needs 5 erased and adds the returns; the plan's "the counter-wave is
+a full ring" dropped both). (2) No `WAND_V_HITS` (Storm Blade reuses `bigHits`, above). (3) `theme/secrets.spec.ts`
+pinned the Archer's first-knock override as `CHARACTER_OVERRIDE_KEYS`' **last** entry, against CLAUDE.md's "never pin a
+position from a list's end"; appending the Mage's overrides broke it, so it now asserts membership (and the comments in
+`secrets.ts` / `variants.ts` that said "last" now say "in").
+
+Specs: **`sim/builds/mage.spec.ts`** (26): Riposte off the Nova (the wave on the cast tick, 4 to an enemy 6 ahead and
+none behind; nothing for 0 erased; the cap 6 / 10; each Nova its own count; none without the boon); Counterstrike (5:
+ring + 5 returns, the enemy behind struck; 4: the crescent); Thunder Guard (8 sparks of 10 erased from the sink's
+positions; none without the duo); Stillwater (within 3 s, once; not after; not from a Nova that erased nothing; the
+cooldown against the window at 60 / 59); Rebuke (a braced Nova's ring instead of the crescent; a Mage's roll brace);
+Mirror Cloak (6 reflections like the Knight's guard, the wand's source, flying back at speed 6, never missiles; none
+without the relic); Flurry (the arc-table lookup; every 6th missile three with a MISSILES event, none at level II; a
+triple homing onto two enemies off the facing, three hits and three bursts); Storm Blade (every 5th missile hit sparks
+Chain Spark I's 2 at gen 0, `bigHits` the rest; none without the duo; a reflection's hit never counts); Full Heart (the
+beam at full hearts along the facing for the finisher's damage x Sharpened, none below full, none on cooldown);
+Bastion (the pip; Novas and a roll adding up; `braceCount` per Nova; the Nova's reach not widened); Citadel and Stone
+Heart; a co-op Mage room with all of it hashing alike over 600 ticks. **`run/characterOffers.spec`**: the Knight and
+the Mage ARE dealt Thunder Guard, Stillwater and Rebuke over the 2,000 runs (greedy and random); a new case, 2,000
+first-pedestal draws (`unownedRelics` + the pedestal's `rngInt`) per character: Mirror Cloak drawn 511 times for the
+Knight and the Mage, 0 for the Archer, every other relic for all three (Riposte was already "every other boon is
+dealt"). **`theme/characters.spec`**: the ten Mage rows, 11 base keys, Rebuke's Mage override absent.
+
+**Ran** (build of the final tree): `run/mageLock` 9 / 9 (**no hash moved**); `sim/golden` (golden, goldenVault,
+payouts), `sim/determinism`, `sim/combat.determinism`, `sim/hash`, `sim/constants`, `sim/wand`, `sim/nova`,
+`sim/oneWeapon`: 10 suites, 113 tests; `sim/builds` (every builds spec, the ttk censuses, `mage` 26), `sim/progression`,
+`sim/runPlayer` / `runPlayerDungeon` / `runBoss` / `runBullets` / `runFull`: 28 suites, 373 tests; `run/characterOffers`
+5, `run/buildsOffers`, `lockstep/predictMotion`, `shared/characters`, `view/fx/buildFxRules`: 8 suites, 90 tests;
+`shared/theme`, `view/hud/archerHud`, `view/hud/characterText`: 72 suites, 847 tests. All passed (one first run of
+`characterOffers` failed on the new relic case's harness, a state without run state: fixed with `createRunState`, as
+`eligibility.spec` does; one of `theme/secrets.spec`, deviation 3). `typecheck`, eslint and prettier on every changed
+file, `check:docs`, `docs:check`, `check:locals` (none at or above 185; `combat.luau` still 151, not touched),
+`check:kvnames`, `check-asset-ids`, `facts:check`, `test:l10n` (36), `l10n:check` (0 errors, 0 warnings). **Not
+run**: the full suite / `npm run verify` (16 h here, per the brief).

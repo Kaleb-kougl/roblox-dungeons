@@ -3,7 +3,8 @@
  * Mage's one weapon. `weapon.wand` sorts after every web id, so it takes index 4 and no existing index moves (MGD2).
  *
  *   FIRE held  an arcane missile every missileTicks (the first on the press tick; Swift Strikes / Frenzy scale it through
- *              the generic trigger's attackTicks), launched along the facing from the muzzle at missileSpeed. It homes
+ *              the generic trigger's attackTicks), launched along the facing from the muzzle at missileSpeed (with
+ *              Flurry, Swift Strikes III, every FLURRY_ARROW_EVERY-th is three: WAND_FLURRY_MISSILES; MG4). It homes
  *              (combat/steer.ts, Soul Swarm's rule: missileTurn a tick toward the nearest living enemy within
  *              missileSeekRange of it) and expires after missileLife; no pierce. On an enemy hit it deals `damage` and
  *              bursts: every OTHER living enemy within splashRadius of the struck one takes splashDamage. A wall, a piece
@@ -32,7 +33,8 @@
  *                builds     as a guard that starts and ends on the cast tick (docs/MAGE.md MG0 finding 4):
  *                           buildsOnGuardCancels(..., starting = true) (Bastion's brace count, Citadel, Stone Heart),
  *                           buildsOnRiposteGuard (Riposte's count, Rebuke's mark, Thunder Guard, Stillwater) and at
- *                           once buildsOnGuardEnd (the counter-wave). MG4 specs those for the Mage.
+ *                           once buildsOnGuardEnd (the counter-wave); then Full Heart's beam along the facing
+ *                           (builds/fullHeart.ts fullHeartBeam: at full hearts, every cast; MG4).
  *              Co-op: the weapons phase binds each player in index order, so a Nova erases only in its caster's reach,
  *              and a bullet two Novas reach the same tick is erased (and counted) by the first.
  *
@@ -51,13 +53,21 @@ import { jackalNovaStop } from "../../actors/archetypes/jackal";
 import { scoreGuardCancels } from "../../../score/score";
 import { tutorialOnGuardCancels } from "../../../tutorial/tutorial";
 import { playerHitDamage, runMods } from "../../../progression/runMods";
-import { buildsOnGuardCancels } from "../../../builds/hooks";
+import { buildsFlurryArrow, buildsFlurryArrowsFired, buildsOnGuardCancels } from "../../../builds/hooks";
 import { buildsOnGuardEnd, buildsOnRiposteGuard } from "../../../builds/riposte";
-import { NOVA_HALF_ANGLE_COS } from "../../../builds/effectsData";
+import { fullHeartBeam } from "../../../builds/fullHeart";
+import { FlurryKind, NOVA_HALF_ANGLE_COS } from "../../../builds/effectsData";
 import { SecretHow } from "../../../secrets/secretsData";
 import type { SimCtx } from "../../ctx";
 import type { WeaponSlotState } from "../types";
-import { WAND_DATA, WAND_MISSILE, WAND_V_NOVA_CD, WAND_V_NOVA_TICK, type WandData } from "./wandData";
+import {
+	WAND_DATA,
+	WAND_FLURRY_MISSILES,
+	WAND_MISSILE,
+	WAND_V_NOVA_CD,
+	WAND_V_NOVA_TICK,
+	type WandData,
+} from "./wandData";
 
 // The Nova's per-actor callback (module level: no closure per cast; see the file comment, "actors").
 const hitNova: ArcActorHit = (ctx, actor) => {
@@ -125,6 +135,8 @@ function castNova(ctx: SimCtx, slot: WeaponSlotState): void {
 		const braced = builds.events.bracePlayer.size() > braces;
 		buildsOnRiposteGuard(ctx, cancels, true, guardFrom, braced);
 		buildsOnGuardEnd(ctx);
+		// Full Heart (docs/MAGE.md MG4): at full hearts the cast also strikes the beam along the facing.
+		fullHeartBeam(ctx, p.faceX, p.faceZ);
 	}
 }
 
@@ -147,7 +159,11 @@ export const WAND = registerWeapon<WandData>({
 		const p = ctx.player;
 		const fx = p.faceX;
 		const fz = p.faceZ;
-		ctx.firePlayer(slot, p.x + fx * PLAYER_MUZZLE_OFFSET, p.z + fz * PLAYER_MUZZLE_OFFSET, fx, fz, WAND_MISSILE);
+		// Builds (docs/MAGE.md MG4, opt-in): Flurry makes every 6th missile a triple (the bow's count, `arrows`).
+		const flurry = ctx.state.builds !== undefined && buildsFlurryArrow(ctx);
+		const spec = flurry ? WAND_FLURRY_MISSILES : WAND_MISSILE;
+		const n = ctx.firePlayer(slot, p.x + fx * PLAYER_MUZZLE_OFFSET, p.z + fz * PLAYER_MUZZLE_OFFSET, fx, fz, spec);
+		if (flurry) buildsFlurryArrowsFired(ctx, p.x, p.z, n, FlurryKind.MISSILES);
 		return true;
 	},
 });

@@ -114,7 +114,8 @@ describe("secret rooms: strings", () => {
 		expect(has(REQUIRED_STRING_KEYS, SECRET_BESTIARY_KEY)).toBe(true);
 		expect(has(THEME_CHARACTER_IDS, "archer")).toBe(true);
 		expect(characterOverrideKey(SECRET_BESTIARY_KEY, "archer")).toBe(SECRET_BESTIARY_ARCHER_KEY);
-		expect(CHARACTER_OVERRIDE_KEYS[CHARACTER_OVERRIDE_KEYS.size() - 1]).toBe(SECRET_BESTIARY_ARCHER_KEY);
+		// In the list, never pinned to its end (docs/MAGE.md MG4 appended the Mage's overrides after it).
+		expect(has(CHARACTER_OVERRIDE_KEYS, SECRET_BESTIARY_ARCHER_KEY)).toBe(true);
 		expect(has(REQUIRED_STRING_KEYS, SECRET_BESTIARY_ARCHER_KEY)).toBe(false);
 		const s = PLACEHOLDER_MANIFEST.strings;
 		expect(s[SECRET_BESTIARY_KEY]).toBe(

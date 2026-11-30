@@ -280,7 +280,10 @@ export const FLURRY_CRESCENT: BurstSpec = {
 	damage: FLURRY_DAMAGE,
 	kind: BulletKind.SPARK_BOLT,
 };
-/** Flurry: every FLURRY_ARROW_EVERY-th stream arrow of the bow is FLURRY_ARROW_COUNT arrows @ FLURRY_ARROW_SPREAD (3 @ 0.12, a web shape). */
+/**
+ * Flurry: every FLURRY_ARROW_EVERY-th stream arrow of the bow (and missile of the wand, docs/MAGE.md MG4) is
+ * FLURRY_ARROW_COUNT bullets @ FLURRY_ARROW_SPREAD (3 @ 0.12, a web shape).
+ */
 export const FLURRY_ARROW_EVERY = 6;
 /** Flurry: arrows a triple stream shot fires. */
 export const FLURRY_ARROW_COUNT = 3;
@@ -350,6 +353,8 @@ export const FlurryKind = {
 	CRESCENT: 0,
 	/** A stream arrow fired as 3. */
 	ARROWS: 1,
+	/** A wand missile fired as 3 (docs/MAGE.md MG4: the Mage's Flurry, the bow's rule). */
+	MISSILES: 2,
 } as const;
 
 /** The bullet kinds of build effects (BU3: the per-player effect budget counts live player bullets of these kinds). */

@@ -77,7 +77,7 @@ describe("character strings (docs/ARCHER.md AR11)", () => {
 		]);
 	});
 
-	it("the five overridden items (the plan's table) and the secret room's first-knock card, in both packs, never required", () => {
+	it("the overridden items (the plans' tables) and the secret room's first-knock card, in both packs, never required", () => {
 		const s = PLACEHOLDER_MANIFEST.strings;
 		const rows: ReadonlyArray<[string, string, string]> = [
 			["boon.swiftStrikes.evo.desc", "archer", "40% faster; arrows fly in threes"],
@@ -93,6 +93,25 @@ describe("character strings (docs/ARCHER.md AR11)", () => {
 				"archer",
 				"A hollow wall. A charged arrow, a Charger's charge or a Wrecker roll could break through.",
 			],
+			// docs/MAGE.md MG4: the Mage's (the wand's missiles and the Arcane Nova; placeholder wording, MGD14)
+			["boon.swiftStrikes.evo.desc", "mage", "40% faster; missiles fly in threes"],
+			["boon.bastion.desc", "mage", "+1 armor pip; stop 10 bullets in a room with Arcane Novas or rolls: +1 pip"],
+			[
+				"boon.riposte.desc",
+				"mage",
+				"Bullets your Arcane Nova erases fire a counter-wave: 1 damage per bullet, up to 6",
+			],
+			["boon.riposte.evo.desc", "mage", "An Arcane Nova that erases 5+ fires projectiles back"],
+			["duo.stormBlade.desc", "mage", "Every 5th missile hit sparks"],
+			["duo.fullHeart.desc", "mage", "At full hearts, the Arcane Nova fires a beam"],
+			["duo.citadel.desc", "mage", "Every 10 bullets your Arcane Novas and rolls stop restore a pip"],
+			["duo.thunderGuard.desc", "mage", "Every bullet your Arcane Nova erases sparks to an enemy"],
+			[
+				"duo.stillwater.desc",
+				"mage",
+				"An Arcane Nova that erases a bullet within 3 s of a hit gives back the combo it cut",
+			],
+			["relic.mirrorCloak.desc", "mage", "Bullets your Arcane Nova erases fly back at your foes"],
 		];
 		expect(rows.map(([k, c]) => characterOverrideKey(k, c))).toEqual([...CHARACTER_OVERRIDE_KEYS]);
 		for (const [key, character, text] of rows) {
@@ -102,11 +121,13 @@ describe("character strings (docs/ARCHER.md AR11)", () => {
 		}
 		const bases = new Set<string>();
 		for (const [key] of rows) bases.add(key);
-		expect(bases.size()).toBe(6);
+		expect(bases.size()).toBe(11);
 		// The Knight's Swift Strikes evolution, Bastion and Citadel lines are the base keys (unchanged).
 		expect(s["boon.swiftStrikes.evo.desc.knight"]).toBe(undefined);
 		expect(s["boon.bastion.desc.knight"]).toBe(undefined);
 		expect(s["duo.citadel.desc.knight"]).toBe(undefined);
+		// Rebuke names no weapon (docs/MAGE.md MG0 finding 10): the Mage reads its base line.
+		expect(s["duo.rebuke.desc.mage"]).toBe(undefined);
 		for (const key of CHARACTER_OVERRIDE_KEYS)
 			expect([key, REQUIRED_STRING_KEYS.includes(key)]).toEqual([key, false]);
 		for (const id of sortedKeys(THEME_PACKS)) {

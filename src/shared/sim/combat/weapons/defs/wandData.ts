@@ -14,7 +14,7 @@
 import { secondsToTicks } from "../../../playerData";
 import { TILE_SIZE } from "../../../units";
 import { BulletKind, BulletPayload, type BurstSpec } from "../../patterns";
-import { ARROW_SPEED_TOLERANCE } from "../../../builds/effectsData";
+import { ARROW_SPEED_TOLERANCE, FLURRY_ARROW_COUNT, FLURRY_ARROW_SPREAD } from "../../../builds/effectsData";
 import { BREAKABLE_HP } from "../../../breakables/breakablesData";
 import { weaponIndex } from "../registry";
 import { WAND_WEAPON_ID } from "../loadout";
@@ -96,6 +96,17 @@ export const WAND_MISSILE: BurstSpec = {
 	life: WAND_DATA.missileLife,
 	damage: WAND_DATA.damage,
 	kind: BulletKind.PLAYER,
+};
+
+/**
+ * Flurry's missiles in threes (docs/MAGE.md MG4, Swift Strikes III: the bow's rule, every FLURRY_ARROW_EVERY-th missile):
+ * WAND_MISSILE fired as FLURRY_ARROW_COUNT @ FLURRY_ARROW_SPREAD (3 @ 0.12, the web arc table's `weapon.test` volley
+ * shape, so no arc-table row). Each is a missile (the same speed and source): it homes and bursts like any.
+ */
+export const WAND_FLURRY_MISSILES: BurstSpec = {
+	...WAND_MISSILE,
+	count: FLURRY_ARROW_COUNT,
+	spread: FLURRY_ARROW_SPREAD,
 };
 
 /** The squared missile speed (the missile test's reference). */
