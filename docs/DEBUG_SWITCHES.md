@@ -5,7 +5,7 @@ fails when this file is stale, when the code holds a `KV_*` string the registry 
 no longer used (`scripts/check-kv-names.js`). To add a name: use it in the code, add its entry to the registry, run
 the command above.
 
-175 names: debug switches 75, attributes the game sets 1, datastores 5, instance names 77, render steps and input actions 16, spec-only names 1.
+176 names: debug switches 75, attributes the game sets 1, datastores 5, instance names 78, render steps and input actions 16, spec-only names 1.
 
 What a switch can reach: a Workspace attribute set on the server (Studio's Explorer or command bar, a server
 script) replicates to every client; one set by a client stays on that client. The server reads only its own copy,
