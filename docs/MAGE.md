@@ -41,20 +41,20 @@ Paths under `src/shared/` unless noted.
 | Fact | Where | Consequence |
 |---|---|---|
 | A character is `{ id, visualId, loadout, traits }` in `CHARACTERS` (append only); `CharacterId` is `"knight" \| "archer"`; `STARTER_CHARACTERS` = Knight; Knight hearts delta -2, Archer -3 with roll 140 % / i-frames 125 % | `characters/characters.ts` | The Mage is a third row: `"mage"`, one weapon, the Knight's roll, `heartsMaxDelta` -3 (MGD3) |
-| **Weapon indices are the position among registered ids in code-unit order** (`registry.ts`, `compareIds`): today `weapon.bow` 0, `weapon.sword` 1, `weapon.test` 2, `weapon.test.melee` 3. The index is hashed (`writeWeaponsHash`) and is a player bullet's payload `source` - 1 | `sim/combat/weapons/registry.ts`, `weapons.ts` | **`weapon.staff` would sort between bow and sword and move the sword's index in every hash, golden fixtures included.** The id must sort last: **`weapon.wand`** (index 4; MGD2). A spec pins the four existing indices |
+| **Weapon indices are the position among registered ids in code-unit order** (`registry.ts`, `compareIds`): today `weapon.bow` 0, `weapon.sword` 1, `weapon.test` 2, `weapon.test.melee` 3. The index is hashed (`writeWeaponsHash`) and is a player bullet's payload `source` - 1 | `sim/combat/weapons/registry.ts`, `weapons.ts` | **`weapon.staff` would sort between bow and sword and move the sword's index in every hash, golden fixtures included.** The id must sort last: **`weapon.wand`** (index 4; MGD2). A spec pins the four existing indices. **MG0:** the golden run specs (`runPlayer` / `runBoss` / `runBullets` / `runFull` `.spec.ts` and `constants.spec.ts`) pinned the WHOLE `weaponIds()` list to the web fixture: registering any weapon failed them (not a hash). MG1 changes them to the fixture's ids followed by `PORT_WEAPON_IDS` (`loadout.ts`) |
 | A weapon is a `WeaponDef` (data, `trigger` hold / press / custom, `fire`, optional `step`, `moveMultiplier`, `spacing`); scratch `slot.v` has 8 slots, hashed with the slot | `weapons/types.ts` | The wand is one def file `defs/wand.ts`; the Nova's cooldown lives in a scratch slot: **no new hash group, no new `SimConfig` field** |
 | **Homing exists:** Soul Swarm's steering turns live shards toward the nearest living enemy within range, `v' = \|v\| x normalize(v/\|v\| + TURN x d)`, sqrt only, `BulletSimulation.setVelocity`, at most atan(`SOUL_SWARM_TURN` 0.25) a tick | `sim/builds/evolutions.ts` (`steerVisit`), `builds/effectsData.ts` | The missiles reuse that rule through a shared helper (MG2). The refactor must keep Soul Swarm's replays identical |
 | **Novas exist:** Overflowing (Deep Flask III) and Bulwark (Warding III) fire `sweepArc` around the player, full circle (`NOVA_HALF_ANGLE_COS`), enemy bullets only, goo erased quietly, `STRIKE` not erased, no erase sink (no parry feed), no guard points | `sim/builds/evolutions.ts`, `sim/combat/weapons/melee.ts` | Flame Nova is the same sweep with damage, fired by the wand on ALT, and unlike the builds novas it feeds the parry feed and the braces (owner answer 7) |
-| The sword's guard reach is 1.9; its erases go to the guard's erase sink (`ScoreEvents.guardX / guardZ`: parry sparks, PARRY!, the contribution's parries), to `buildsOnGuardCancels` (braces) and to `buildsOnRiposteGuard` (Riposte's `riposteCount`, Thunder Guard's sparks, Stillwater, Rebuke's mark); Mirror Cloak reflects through `sweepArc`'s `reflectSource` | `weapons/defs/sword.ts`, `builds/hooks.ts`, `builds/riposte.ts` | The Nova calls the same three hooks as a one-tick guard (MG3 / MG4); Mirror Cloak comes nearly free because the Nova is a `sweepArc` |
-| Weapon tags: `BoonDef.requires` / `RelicDef.requires` (one weapon id): Piercing Arrows, Ballista (bow), Riposte, Mirror Cloak (sword). 20 boons, 20 duos, 4 relics | `sim/progression/progressionData.ts`, `eligibility.ts` | `requires` becomes a list read as **any of** (MGD8): Riposte and Mirror Cloak `[sword, wand]`. **Mage pool: 18 boons (11 of 12 classic), 16 duos, 4 relics** (MG1 recounts). Knight's and Archer's pools unchanged |
+| The sword's guard reach is 1.9; its erases go to the guard's erase sink (`ScoreEvents.guardX / guardZ`: parry sparks, PARRY!, the contribution's parries), to `buildsOnGuardCancels` (braces) and to `buildsOnRiposteGuard` (Riposte's `riposteCount`, Thunder Guard's sparks, Stillwater, Rebuke's mark); Mirror Cloak reflects through `sweepArc`'s `reflectSource`. **MG0:** the guard tick also pushes one `ScoreEvents.guardPlayer` per erase, calls `scoreGuardCancels` (**GUARD points**, hashed, one award per bullet) and `tutorialOnGuardCancels` (sword.ts:355-361); `buildsOnGuardEnd` fires the counter-wave | `weapons/defs/sword.ts`, `builds/hooks.ts`, `builds/riposte.ts` | The Nova calls the same three hooks as a one-tick guard (MG3 / MG4); Mirror Cloak comes nearly free because the Nova is a `sweepArc`. MG3 decides whether the Nova's erases score GUARD points (MG0 recommends yes: the guard's whole block, so MGD6 holds everywhere) |
+| Weapon tags: `BoonDef.requires` / `RelicDef.requires` (one weapon id): Piercing Arrows, Ballista (bow), Riposte, Mirror Cloak (sword). 20 boons, 20 duos, 4 relics | `sim/progression/progressionData.ts`, `eligibility.ts` | `requires` becomes a list read as **any of** (MGD8): Riposte and Mirror Cloak `[sword, wand]`. **Mage pool: 18 boons (11 of 12 classic), 16 duos, 4 relics** (MG1 recounts: confirmed, the Knight's pool exactly). Knight's and Archer's pools unchanged. **MG0:** the Codex reads `requires` too (`codex/catalog.ts` characterFor / joinGates: one character per gate, and it threw for a weapon two characters carry) |
 | Items wired into a weapon's own file: Swift Strikes' evolution Flurry (sword crescent / bow arrows in threes, `buildsFlurryArrow`), Storm Blade (finisher / every 5th arrow hit), Full Heart (finisher / charged arrow beam), Bastion's full-ring guard | `builds/hooks.ts`, `duos.ts`, `fullHeart.ts`, `weapons/defs/*.ts` | Each needs a wand version (MG4) or it is a dead card for the Mage |
-| The heavy hit is recognised by speed (`isHeavyArrow`) or the `finisher` flag: Shieldwall's guard break (`shield.ts`), the secret wall's `HEAVY` opener (`secrets/open.ts`) | `sim/combat/shield.ts`, `sim/secrets/open.ts` | The Nova is the Mage's heavy hit: it breaks a Shieldwall guard in reach and opens a crack in reach (MG3). Missiles knock |
-| A new burst shape needs an arc-table row (`combat/arcTablePort.ts` for port-only shapes) | CLAUDE.md | Flurry's missiles in threes is a new shape (MG4) |
+| The heavy hit is recognised by speed (`isHeavyArrow`) or the `finisher` flag: Shieldwall's guard break (`shield.ts`), the secret wall's `HEAVY` opener (`secrets/open.ts`) | `sim/combat/shield.ts`, `sim/secrets/open.ts` | The Nova is the Mage's heavy hit: it breaks a Shieldwall guard in reach and opens a crack in reach (MG3). Missiles knock. **MG0:** `sweepArc(..., finisher = true)` opens a crack as **`SecretHow.FINISHER`** (breakables.ts meleeHitBreakables), not HEAVY: MG3 either accepts FINISHER (the recap / codex read it as the finisher) or adds a `how` |
+| A new burst shape needs an arc-table row (`combat/arcTablePort.ts` for port-only shapes) | CLAUDE.md | ~~Flurry's missiles in threes is a new shape (MG4)~~ **MG0:** the arc table is keyed by (count, spread) only; the bow's Flurry triple (FLURRY_ARROW_COUNT 3, FLURRY_ARROW_SPREAD 0.12) is the web table's `weapon.test` volley shape (3, 0.12), so a wand triple with the same two constants needs no row |
 | The prediction mirror looks up the sword's and bow's indices and mirrors their motion | `lockstep/predictMotion.ts` | The wand never slows the walk; the mirror must still know it (MG5) |
 | `BulletKind` 14-15 are free; player bullets are `PLAYER` told apart by `source` | `combat/patterns.ts` | Missiles stay `PLAYER` with the wand's source: no new kind |
 | The theme reserves `class.pyromancer` (placeholder colour `#d9784a`, name "Pyromancer") | `theme/contract/ids.ts`, `packs/placeholder/manifest.ts` | The Mage draws as `class.pyromancer` (MGD1); only its `.name` changes |
 | The Knight (`class.vanguard`, free edition sheets) and the Archer (`class.ranger`, paid edition `2Archer`, `naming: "smallscale"`, AR12) are both SmallScaleInt's "HD Character Pack 1". (The Dungeon TD fork reskinned its Archer with KayKit's Ranger; Roblox Dungeons did not.) | `art/atlases.json`, `THIRD_PARTY_NOTICES.md` | `6Mage` is the same pack and format: the Mage matches both (MGD13) |
-| The character screen lays cards in a row: 232 wide, 12 apart (`CHARACTER_VIEW`); compact (landscape phone) keeps 232 | `view/menu/character.ts` | **Three cards are 720 wide: more than the 693 x 320 phone.** MG7 refits the compact row and the portrait column |
+| The character screen lays cards in a row: 232 wide, 12 apart (`CHARACTER_VIEW`); compact (landscape phone) keeps 232 | `view/menu/character.ts` | **Three cards are 720 wide: more than the 693 x 320 phone.** MG7 refits the compact row and the portrait column. **MG0 measured (character.spec with three cards):** the landscape compact row (752 wide panel, 262 tall cards) and the desktop / console rows FIT; the **portrait column fails** (0.591 effective scale against the 0.6 floor; 0.507 against 0.525 with the top-up's room). MG1 keeps the Mage off the screen (`SHOWN_CHARACTERS`) until MG7 |
 | The Silver ladder puts "the next character" at tier 6 (1,200); catalogue rows `characterUnlockId(id)` with `character` | docs/SILVER.md, `wallet/catalog.ts` | `character.mage` at tier 6 (owner answer 5) |
 | Cosmetics: dye sheets per character (`dye.knight` plate, `dye.archer` leathers: 8 colours, tiers 2-6, + Prismatic) | docs/COSMETICS.md | `dye.mage` (the robe) the same way (MG11) |
 | `DAILY.ruleset` 26 | docs/FACTS.md | 26 -> 27 once (MGD10) |
@@ -123,13 +123,18 @@ tick after the last Nova (render flash, like the bow's `V_HEAVY_TICK`), `WAND_V_
 
 **Homing.** The steering moves out of `evolutions.ts` into one shared helper (`combat/steer.ts`, `steerToward(ctx, i,
 pos, turn, range2, exclude)`). Soul Swarm calls it with its own constants; the missiles call it in a **new phase that
-runs only for wand-source bullets**, placed in `stepCombat` right after the player bullet walk. A run without a wand
+runs only for wand-source bullets** (**MG0:** the wand's source alone is not a missile: Mirror Cloak's reflections off
+the Nova carry `slot.weapon + 1` and the roll ring (`rollRing`, weapons.ts:123) fires from the slot in hand; tell
+missiles by kind PLAYER + the wand's source + `missileSpeed`, as `bowArrowLife` tells arrows, or give the Nova's
+reflections another source), placed in `stepCombat` right after the player bullet walk. A run without a wand
 has no such bullet, so every existing replay steps exactly as before (asserted, MG2).
 
 **Splash.** The player bullet walk reports a wand missile's hit point; the burst runs after the walk, in the hit
 order, over the actors in index order, never the struck enemy. MG0 looks for an existing area-damage helper (Volatile's,
-Supernova's, Powder Keg's) to reuse; the burst has no bullet of its own, erases nothing and does not count as a heavy
-hit. Kills from it are the missile's (on-kill builds proc at the same generation).
+Supernova's, Powder Keg's) to reuse (**MG0: there is none**: Volatile / Supernova / Powder Keg fire bullets; the one
+radial damage loop is Siege Bolt's shockwave, inline in `builds/siege.ts` slam: centre distance <= radius, slot order,
+never the struck actor, skips `spawnTick === tick`, `shieldStopsSlam` for a guarding Shieldwall; MG2 mirrors it); the
+burst has no bullet of its own, erases nothing and does not count as a heavy hit. Kills from it are the missile's (on-kill builds proc at the same generation).
 
 ### Flame Nova's rules (MG3)
 
@@ -137,12 +142,12 @@ hit. Kills from it are the missile's (on-kill builds proc at the same generation
 |---|---|---|
 | Enemy bullets in reach | Erased; goo quietly; `STRIKE` not erased; a `HOOK` erased as a parry | the guard |
 | The parry feed | **Fed** through the guard's erase sink (sparks, PARRY! flash, the contribution's parries) (answer 7) | the guard (builds novas skip it) |
-| Braces | **A brace source** through `buildsOnGuardCancels`: 8+ bullets erased by one Nova is a brace (Bastion, Citadel, Stone Heart) (answer 7) | the guard |
+| Braces | **A brace source** through `buildsOnGuardCancels`: ~~8+ bullets erased by one Nova is a brace~~ **MG0:** its erases count toward the room's brace total (`braceTotal`: BASTION_BRACE_BULLETS = **10** stopped by guards, rolls and Novas, once per room; Citadel every 10 with its cooldown) (Bastion, Citadel, Stone Heart) (answer 7) | the guard |
 | Riposte and its duos | Through `buildsOnRiposteGuard` as a guard that starts and ends on the cast tick (answer 6; MG4) | the guard |
 | Mirror Cloak | Erased bullets come back as player bullets (`sweepArc`'s `reflectSource`) (answer 6) | the guard |
 | Shieldwall (`bulwark`) | In reach, breaks its guard (`shieldStopsMelee(..., finisher = true)`) | the finisher, heavy arrow, Siege slam |
-| Jackal lunge | In reach, stops it as a parry | the sword guard |
-| Secret wall crack | A crack cell in reach opens (`HEAVY`); a missile knocks | the finisher / heavy arrow |
+| Jackal lunge | In reach, stops it as a parry. **MG0:** `jackalGuardStops` (jackal.ts:296) runs in the ACTORS phase, before the weapons phase, and reads the sword slot's `SWORD_V_GUARD`: a Nova cast this tick is not seen. MG3 staggers lunging Jackals in reach from the Nova itself (export jackal.ts `stagger`'s rule) | the sword guard |
+| Secret wall crack | A crack cell in reach opens (~~`HEAVY`~~ **MG0:** `FINISHER` through sweepArc's flag, unless MG3 adds a `how`); a missile knocks | the finisher / heavy arrow |
 | Breakables | In reach break, paying Silver and drops as any break | Wrecker's smash |
 | Mender beam | Any hit cuts it (a missile does too) | |
 | Goldling's barrel | Broken by the Nova like any player break | |
@@ -159,10 +164,10 @@ hit. Kills from it are the missile's (on-kill builds proc at the same generation
 | Stillwater (Composure + Riposte) | K, **M** | a Nova that erases at least one bullet counts as the guard tick that restores (MG0 reads its window) |
 | Rebuke (Bastion + Riposte) | K, **M** | a Nova or roll brace marks the next counter-wave |
 | Mirror Cloak (relic) | K, **M** | tag `[sword, wand]`: the Nova's erased bullets reflect |
-| Swift Strikes | all | scales `missileTicks` (not the Nova's cooldown). **Flurry**: missiles in threes (a new arc-table shape) |
+| Swift Strikes | all | scales `missileTicks` (not the Nova's cooldown). **Flurry**: missiles in threes (~~a new arc-table shape~~ **MG0:** the bow's rule is every FLURRY_ARROW_EVERY-th (6th) arrow a triple, `buildsFlurryArrow`; the (3, 0.12) shape is already in the table) |
 | Storm Blade | all | every 5th missile hit sparks (`WAND_V_HITS`) |
 | Full Heart | all | at full hearts a Nova also fires Full Heart's beam along the facing |
-| Bastion | all | +1 pip; Nova and roll braces (no full-ring guard: the Nova already is one) |
+| Bastion | all | +1 pip; Nova and roll braces (no full-ring guard: the Nova already is one) (**MG0:** 10 bullets a room, see "Flame Nova's rules") |
 | Citadel, Stone Heart | all | any brace, the Nova included |
 | Ember Wake | all | fires from the slot in hand |
 | Everything weapon-free | all | unchanged |
@@ -172,14 +177,14 @@ Text overrides `<key>.mage` (docs/ARCHER.md AR10's lookup; placeholder wording f
 | Key | Mage |
 |---|---|
 | `boon.swiftStrikes.evo.desc.mage` | 40% faster; missiles fly in threes |
-| `boon.bastion.desc.mage` | +1 armor pip; a Nova or roll through 8 bullets: +1 pip |
+| `boon.bastion.desc.mage` | ~~+1 armor pip; a Nova or roll through 8 bullets: +1 pip~~ **MG0:** +1 armor pip; stop 10 bullets in a room with Novas or rolls: +1 pip (base `+1 armor pip; omni-guard; stop 10 bullets in a room: +1 pip`) |
 | `boon.riposte.desc.mage` | Bullets your Nova erases return as a counter-wave |
 | `boon.riposte.evo.desc.mage` | The Nova's counter-wave is a full ring |
 | `duo.stormBlade.desc.mage` | Every 5th missile hit sparks |
 | `duo.fullHeart.desc.mage` | At full hearts, the Nova fires a beam |
-| `duo.citadel.desc.mage` | Every Nova or roll through 8 bullets restores a pip |
+| `duo.citadel.desc.mage` | ~~Every Nova or roll through 8 bullets restores a pip~~ **MG0:** Every 10 bullets your Novas and rolls stop restore a pip (base `Every 10 bullets you stop restore a pip`; the Archer's `.archer` says "roll through") |
 | `duo.thunderGuard.desc.mage` | Every bullet your Nova erases sparks |
-| `duo.stillwater.desc.mage`, `duo.rebuke.desc.mage` | MG0 reads the base lines; the Mage's say "Nova" for "guard" |
+| `duo.stillwater.desc.mage`, `duo.rebuke.desc.mage` | MG0 reads the base lines; the Mage's say "Nova" for "guard". **MG0:** base `duo.stillwater.desc` "Blocking a bullet within 3 s of a hit gives back the combo it cut" (-> "A Nova that erases a bullet within 3 s of a hit gives back the combo it cut"); base `duo.rebuke.desc` "A brace fires Riposte's counter-wave as a full ring" (names no weapon: no override needed) |
 | `relic.mirrorCloak.desc.mage` | Bullets your Nova erases fly back |
 
 MG10's text pass (`l10n/context.json`) checks the exact base keys; any override with no base key is dropped.
@@ -407,3 +412,209 @@ Mirror Cloak's reflections after a Nova; 7. no bow item in her drafts, pedestals
 - Mage-only boons or relics.
 - A tutorial for the Mage.
 - The Knight's reskin; the other reserved classes (Tinkerer, Hexblade).
+
+## MG0 (as built): findings
+
+Read on the branch's base (`mage` @ `1a1c0632`: `continue-silver-topup` @ `8f4a5657` + this plan). Paths under
+`src/shared/` unless noted; line numbers at that commit. The plan's tables above are corrected in place where the code
+disagreed (marked **MG0**).
+
+### The replay lock (MGD12)
+
+**Run it after every sim change: `npm run test:only -- run/mageLock`** (about 45 s headless; 9 cases).
+
+- Spec `run/mageLock.spec.ts`; harness `run/testing/replayLock.ts` (`LOCK_CASES`, `playLockCase`). Each case records
+  the state hash at the ticks of `LOCK_CHECKPOINT_TICKS` (600, 3000, 6000, 12000, 24000, 48000) it reaches and the final
+  tick, floor and hash; the spec pins them (`PINNED`, by label) and prints paste-ready rows plus a coverage line.
+  Recorded on the base before any Mage code; **never re-pin a moved hash: find the drift.**
+- Cases: `knight.101` / `.202` / `.303` and `archer.101` / `.202` / `.303`: solo endless (`buildEndlessRunConfig(seed, 1,
+  { characters })`), AR13's survival bot (`survivalBot.ts`: rooms fought by the AR13 fighter, greedy drafts, the first
+  boss) until death or past floor 5, honest (no god mode); builds and relics granted before tick 0 by grantCard /
+  grantRelic: Counterstrike + Mirror Cloak (`knight.101`), Riposte + Thunder Guard + Stillwater + Mirror Cloak
+  (`knight.202`), Bastion + Rebuke, Flurry, Storm Blade, Full Heart and Soul Swarm (`knight.303`), nothing
+  (`archer.101`), Flurry arrows, Storm Blade, Full Heart (`archer.202`), Soul Swarm, Volatile, Citadel (`archer.303`).
+  `party.404`: a Knight + Archer party (`recordPartyRun`: floor 1 walked, the floor 5 boss), the Knight granted
+  Counterstrike, Bastion, Rebuke and Mirror Cloak, the Archer Soul Swarm. `daily.knight` / `daily.archer`: the `daily`
+  world's setup (`buildWorldSetup`) on `LOCK_DAILY_SEED` 20261130, floors 1-3, the survival bot with hearts topped up
+  (the Driver's `immortal`) so both reach floor 4.
+- Coverage printed on the base: the Knights' guards erased 182 / 297 / 164 bullets (Riposte waves 11 / 43 / 10, Thunder
+  Guard sparks, Mirror Cloak reflections), Flurry, Full Heart beams (27 Knight / 167 Archer), Soul Swarm shards (78 /
+  117). No brace fired in any case (10 bullets a room is rarely reached by the bot): Rebuke's and Citadel's brace paths
+  are NOT covered; the party bot never guards.
+- Bots changed (additive, every existing caller unchanged): `SurvivalOptions.setup` / `.prepare`,
+  `PartyRunScript.prepare` / `.onStep`, `PartyDriver.onStep`. The lock depends on these bots: **a task must not change
+  what the survival, party or endless bots do for a Knight or an Archer** (MG12's Mage fighter is a new mode).
+- Ran on the base: `run/mageLock` 9 / 9 passed (47 s).
+
+### 1. Readers of CharacterId / CHARACTER_IDS / "archer" / class.ranger (outside data tables)
+
+Typed generically (no change needed but the union): `run/runSessions.ts`, `run/characters.ts`, `run/worlds.ts`,
+`run/validate.ts`, `run/silverAccess.ts`, `run/telemetry.ts`, `run/recapAnalytics.ts`, `lobby/lobbies.ts`,
+`network.ts`, `settings/display.ts` (the remembered pick, `isCharacterId`), `view/characters.ts` (visual per player:
+reads `characterDef(id).visualId`), `view/hud/characterIcon.ts` (by id), `leaderboard/posting.ts`, client
+`SimController`, `MenuController`, `LobbyController`, `HudController`, `RecapController`, `SettingsController`,
+`store/wallet.ts`, server `SilverAccessService.ts`, `WalletService.ts`.
+
+What assumes two characters (or names the Archer):
+- **The character screen** `view/menu/character.ts`: cards, focus order and layout from `CHARACTER_IDS` (`characterCards`
+  :73, `characterFocusIndex` :83, `characterFocusStep` :89, `characterLayout` :274 and `characterContentHeight` :293 take
+  `n = CHARACTER_IDS.size()`); `character.spec.ts` asserts "two cards side by side" (`2 * cardWidth + gap`). Fit
+  numbers with three cards in "What the code gives us" (the portrait column fails).
+- **Offered picks** `view/menu/characterLock.ts:95` `offeredCharacters` (a loaded wallet offers every id). The lock row
+  (`characterLockState`) reads `characterUnlock(id)` and `itemPrice`: a character with no catalogue row is
+  `unavailable` (never buyable, never pickable). Its doc and `characterTopUpShown` say "the Archer card".
+- **Armory** `view/menu/armory.ts:281`: Vigor's effect lines, one per character.
+- **Wallet** `wallet/catalog.ts:103`: the Archer's unlock row (`character.archer`, tier 4); `catalog.spec.ts` asserts
+  every non-starter character has one. `view/silver/wallet.ts:44` `statusOwns` (unlock level >= 1).
+  `view/menu/topUp.ts:33` finds a character by its unlock id; client `SilverShopController.ts:275` loops CHARACTER_IDS.
+- **Analytics** `onboarding/analyticsCatalog.ts:220 / :265`: RunRecap field03 and RunDuration field01 enumerate
+  CHARACTER_IDS (the spec pins 2 characters, 7 x 11 x 13 and 3 combinations).
+- **Cosmetics**: `cosmetics/items.ts` `CosmeticSlot` (`dye.knight`, `dye.archer`), `DYE_SLOTS: Record<CharacterId, ...>`;
+  `theme/cosmetics.ts` `COSMETIC_DYE_SETS: Record<CharacterId, ...>` (both forced by the union);
+  `view/cosmetics/looks.ts:72`; `theme/cosmetics.spec.ts` measures every character's dye set in the vale layout
+  (fails for a set with no art); `cosmetics.spec.ts` wants one Prismatic dye per character.
+- **Codex** `codex/catalog.ts:265` characterFor / joinGates and `theme/codex.ts` (`CODEX_REQUIRES_CHARACTERS`,
+  `codex.requires.<c>`), `view/codex/screen.ts:519` (the tag).
+- **Secret rooms' first-knock card**: `theme/secrets.ts:66` `SECRET_BESTIARY_ARCHER_KEY`
+  (`bestiary.secret.crack.archer`, "A charged arrow, ..."); the base names "a finishing blow": the Mage needs
+  `bestiary.secret.crack.mage` (the Nova) (MG9).
+- **Theme**: `theme/testing/features.ts` `THEME_CHARACTER_IDS` (kept equal to CHARACTER_IDS), `contract/strings.ts:130`
+  (the summary lines written out), `theme/characters.ts` `CHARACTER_OVERRIDE_KEYS`; `view/minimap/config.ts:88`
+  (`class.pyromancer` is already a teammate dot role); `theme/minimap.spec.ts:145` pins `class.pyromancer` orange as
+  the nearest class colour (42.5): **MGD14's blue role moves it (MG9)**.
+- **Sprites**: `view/sprites/player.ts:322` `playerSpriteInputFor` switches on the Archer's visual, else the Knight's
+  sword input (a Mage would draw as the Knight's input); `view/config.ts:107` `ARCHER_SPRITE`.
+- **Harnesses**: `run/testing/characterTune.ts` `TuneCharacter` / `fighterModeOf` (returns the character id as the
+  mode: forced by the union), `legendaryTune.ts`, `snagCensus.ts`, `partyBot.ts`.
+
+### 2. Readers of the weapon ids and weaponIndex
+
+- `lockstep/predictMotion.ts:236` mirrors the sword and the bow only; any other weapon "keeps its slot" (its merged
+  moveMultiplier held). The wand (moveMultiplier 1) needs no mirror for the body; MG5 checks it.
+- `view/sprites/player.ts:113 / :268` (swordSwing / bowShot by index), `view/fx/fxCues.ts:351` (sword swing and guard
+  shield cues), client `WeaponViewController.ts:48` (swing fan, guard sector, charge ring: sword / bow only),
+  `PlayerViews.ts:486 / :494`.
+- Sim: `combat/actors/archetypes/jackal.ts:286` (the sword's guard stops a lunge), `builds/fullHeart.ts:33`
+  (`FULL_HEART_WEAPON_ID` = sword: the beam's damage is the finisher's), `builds/duos.ts:131` (`DUO_ARROW_WEAPON_ID` =
+  bow: Storm Blade / Conductor count arrows by bow source + speed), `builds/evolutions.ts:141` (`RICOCHET_WEAPON_ID`).
+- **Golden specs**: `sim/runPlayer|runBoss|runBullets|runFull.spec.ts:71` and `sim/constants.spec.ts:168` pinned the
+  whole `weaponIds()` list / count to the web fixture (MG1 changes them: fixture ids + `PORT_WEAPON_IDS`).
+- `sim/drops/boosts.spec.ts:140` adds every registered weapon's `data.damage` to its damage list (the stub's 2 is
+  harmless). Telemetry counts swaps only (no weapon id).
+
+### 3. Readers of `requires`
+
+`sim/progression/eligibility.ts` (boonEligible :30, relicEligible :37, eligibleBoonMask :47; every pool goes through
+these: drawCardOffers, legendaryPool, drawBoonOffers, unownedRelics, Greed) and `codex/catalog.ts:337 / :391` (one
+character per gate; threw for a weapon carried by two characters). Nothing else (view and server read the codex's gate
+or eligibility, never `requires`).
+
+### 4. The guard's three hooks (sword.ts `step`, :313-373)
+
+Order in a guard tick: ALT press edge off `slot.cooldown` -> `SWORD_V_GUARD = swordGuardTicks` (18; Bastion 27),
+`slot.cooldown = 60`, `starting = true`; every guard tick: `guardFrom = score.events.guardX.size()`, sweepArc (guard
+reach 1.9, sweep cos -0.2 / Bastion full ring, no actor hit, erase, record false, `reflectSource` = `slot.weapon + 1`
+with Mirror Cloak, the sink, goo erased) -> `cancels` = bulletsDeleted delta -> `guardPlayer` pushes, `scoreGuardCancels`
+(GUARD points), tutorial hook -> builds only: `buildsOnGuardCancels(state, i, cancels, starting)` -> `braced` (a brace
+pushed this call) -> `buildsOnRiposteGuard(ctx, cancels, starting, guardFrom, braced)` -> when the counter reached 0:
+`buildsOnGuardEnd(ctx)`.
+- **Erase sink** (melee.ts ArcEraseSink): x / z of each erased non-goo bullet, pushed in walk order; presentation only.
+  Thunder Guard reads `guardX[guardFrom + k]`, so the sink must be pointed at the score events before the sweep.
+- **buildsOnGuardCancels** (hooks.ts:291): Bastion owners only; `starting` resets `braceCount` (the current guard's
+  count, Rebuke's damage); `addBraceCount` adds to `braceTotal` while `braceReady` (or always with Citadel) and braces at
+  BASTION_BRACE_BULLETS **10** (the room's total; re-armed when a room's enemies spawn). Expects nothing of the end.
+- **buildsOnRiposteGuard** (riposte.ts:182): Riposte owners; `starting` zeroes `riposteCount` and Rebuke's mark;
+  adds `cancels`; `braced` + Rebuke -> `rebukePending = GUARD`; Thunder Guard: min(cancels, THUNDER_GUARD_MAX 8) sparks
+  from the sink's positions; **Stillwater**: an owner's guard tick with cancels >= 1 within STILLWATER_TICKS (180) of
+  the recorded combo cut (`stillTick`, recorded in stepScore) restores the combo once.
+- **Riposte's wave timing** (`buildsOnGuardEnd`, riposte.ts:221): only on the tick the guard counter reaches 0 (a roll
+  or a swap zeroes the counter without it and discards the count: buildsOnRollStart / buildsOnSwap); count >=
+  RIPOSTE_MIN_ERASED (1); damage min(count, RIPOSTE_MAX_COUNT[level]); Counterstrike (III) with count >= 5 a ring + the
+  returns; **Rebuke's mark** turns it into the full ring (WaveKind.REBUKE). The wave is spawned in the weapons phase and
+  first stepped in stepBuilds the same tick.
+- **For the Nova** (one tick): call them in the same order with `starting = true` and then `buildsOnGuardEnd` at once:
+  count, Rebuke's mark (a brace during the Nova), Thunder Guard, Stillwater and the wave all work unchanged. A roll
+  cannot interleave (the cast needs rollTicks 0).
+
+### 5. sweepArc (melee.ts:124)
+
+`sweepArc(ctx, x, z, dirX, dirZ, radius, halfAngleCos, onActor?, deleteEnemyBullets, record = true, reflectSource?,
+breakableDamage?, eraseSink?, eraseGoo = false, finisher = false): number` (actors hit). Order: actors (slot order; body
+circle within radius + a.radius and in the cone, or the origin inside the body) -> `onActor(ctx, a)` (the damage path:
+the caller damages; the sword's callbacks call `shieldStopsMelee` first) -> breakables (`meleeHitBreakables` with
+`breakableDamage`; `finisher` opens a crack as SecretHow.FINISHER) -> enemy bullets (`bulletInArc`: centre within
+radius and in the cone; STRIKE never; goo only with eraseGoo, quietly; each erase counted into `events.bulletsDeleted`,
+pushed to the sink, and **reflected** with `reflectSource`: one player bullet back at its own speed,
+MIRROR_BULLET_DAMAGE 2, MIRROR_BULLET_LIFE, `ctx.weapons.emitterId`'s) -> `record` writes the swing fields (the view's
+swing fan) and `meleeSwings`. A full circle: `NOVA_HALF_ANGLE_COS` (-2). **There is no push path** (no knockback): the
+only "push" is the Shieldwall's `pushBlock` event inside shieldStopsMelee. Module scratch: never re-entered. For the
+Nova: `record = false` (else a sword fan is drawn), its own `onActor` (shieldStopsMelee(..., true), then damage).
+
+### 6. Area damage for the splash
+
+No helper (see "Splash"): the precedent is Siege Bolt's shockwave loop (builds/siege.ts:244 `slam`, :260-270).
+
+### 7. The guard under local prediction
+
+`predictMotion.ts` mirrors the guard's counters only for the walk (x 0.5). The guard is DRAWN from the merged weapon
+state on the drawn (predicted) body: `WeaponViewController.ts:128-201` (`getDrawnPlayer` for the position, the merged
+slot's `SWORD_V_GUARD` for the sector); its fx cue (`fx.guard.shield`) and the PARRY! / sparks come from the merged
+state's events (fxCues.ts:640-651, nearMissEvents.ts:109). So the Nova: ring centred on the drawn Mage from the merged
+`WAND_V_NOVA_TICK`, cues from the merged events, as late as the lead (MG5 / MG8).
+
+### 8. Flurry / Storm Blade / Full Heart call sites
+
+- Flurry: bow `bow.ts:306` `buildsFlurryArrow(ctx)` (every FLURRY_ARROW_EVERY = 6th stream arrow, `p.arrows`) and
+  :315 `buildsFlurryArrowsFired`; sword `evolutions.ts:116` `buildsOnFinisher` (the crescent).
+- Storm Blade: sword `duos.ts:207` `stormBladeFinisher` (from buildsOnFinisher); bow `duos.ts:218` `buildsOnArrowHit`,
+  called from combat.ts:585 (piercing) and :673 (plain) for EVERY player bullet hit, counting only bow arrows
+  (`bowArrowLife`: bow source + speed) into `p.bigHits` (5 -> a spark). A missile hit lands there and is ignored: MG4
+  either counts the wand's missiles there (reusing the hashed `bigHits`, no new slot) or uses `WAND_V_HITS`.
+- Full Heart: sword `evolutions.ts:121` (in buildsOnFinisher), bow `bow.ts:295` `fullHeartBeam(ctx, dirX, dirZ)`
+  (the heavy release). The wand calls `fullHeartBeam(ctx, p.faceX, p.faceZ)` on the Nova's cast (damage: the sword's
+  finisherDamage, 6).
+- Bastion's full-ring guard: `swordGuardTicks` / `swordGuardSweepCos` (sword only). Ember Wake / the roll ring:
+  weapons.ts:123 fires from the slot in hand (works for the wand as is).
+
+### 9. Character screen fit numbers (three cards)
+
+Card 232 wide (row / compact), 280 (column); gap 12; panel pad 16. Panel width: two cards 508, **three 752** (row and
+compact); column 312. Card heights (reference px): row 318, compact 262, column 286; with the top-up's room 352 / 288
+/ 348. Column stack: two 584 (top-up 708), **three 882 (top-up 1068)**. Measured with three cards in `character.spec`:
+landscape phones (693 x 320 included, 70-125 %) compact fits above the floor; consoles and desktops at full size;
+**portrait phones fail the floor** (0.591 < 0.6; with the top-up room 0.507 < 0.525). MG7's refit is the portrait
+column (smaller previews, two columns, or a scroll).
+
+### 10. Base keys of the text overrides
+
+All exist in the placeholder (`theme/packs/placeholder/manifest.ts`): `boon.swiftStrikes.evo.desc` (+ `.archer`),
+`boon.bastion.desc` (+ `.archer`), `boon.riposte.desc`, `boon.riposte.evo.desc`, `duo.stormBlade.desc` (+ `.knight`,
+`.archer`), `duo.fullHeart.desc` (+ `.knight`, `.archer`), `duo.citadel.desc` (+ `.archer`), `duo.thunderGuard.desc`,
+`duo.stillwater.desc`, `duo.rebuke.desc` (names no weapon: no Mage override needed), `relic.mirrorCloak.desc`; plus
+`bestiary.secret.crack` (+ `.archer`). `CHARACTER_OVERRIDE_KEYS` (theme/characters.ts) lists the shipped overrides;
+`l10n/context.json` needs a note per new key (MG9 / MG10).
+
+### 11. The Nova's ALT edge and cooldown in the weapon step order
+
+`stepWeapons` (weapons.ts:114): (1) every set's `slot.cooldown` -1 (dead players too); alive only: (2) the roll ring /
+`buildsOnRollStart` on a roll's first tick; (3) the SWAP edge; (4) the slot in hand's `def.step(ctx, slot)` (runs while
+rolling: the def must gate itself, as sword.ts:307 does); (5) the generic trigger: FIRE held ("hold") and
+`slot.cooldown === 0` and not rolling -> `def.fire`, then `slot.cooldown = attackTicks(cooldownTicks)` (Swift Strikes /
+Frenzy scale it); (6) `prevButtons = buttons`. The missiles use the generic "hold" trigger, so `slot.cooldown` is the
+missile interval and **the Nova's cooldown must be its own scratch slot** (`WAND_V_NOVA_CD`). Put the Nova in `step`:
+first count `WAND_V_NOVA_CD` down, then (not rolling, alive by construction) `altPressed(ctx)` (against
+`weapons.prevButtons`, set at step 6) and `WAND_V_NOVA_CD === 0` -> cast and set it to novaCooldownTicks. So a press on
+the tick the countdown reaches 0 casts (the plan's edge case), as the sword's guard reads `slot.cooldown` after step 1.
+The Nova then precedes a missile fired the same tick. Note the countdown runs only while alive (step is skipped for the
+dead); the Jackal check runs in the actors phase before all of this (see the Jackal row).
+
+### Other findings
+
+- Weapon `slot.v` has WEAPON_SCRATCH_SLOTS (8) slots, all hashed.
+- Phase order in stepCombat (combat.ts:704): actors -> affixes -> guard list -> weapons -> bullets move -> Siege pins ->
+  enemy bullet walk -> player bullet walk -> stepBuilds (procs, waves, Soul Swarm's steering in stepEvolutions) ->
+  contact damage. Soul Swarm's steering lives in stepBuilds (builds runs only); the missiles' phase (MG2) sits between
+  the player bullet walk and stepBuilds.
+- The builds novas (Overflowing / Bulwark, evolutions.ts:243) erase without the sink, points or braces.
+- `shieldStopsMelee(ctx, a, finisher)` uses `ctx.player`'s position for the front test: in co-op the Nova must run with
+  the caster bound (the weapons phase already binds each player).
