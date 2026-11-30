@@ -168,3 +168,23 @@ describe("class.ranger with the real packs on disk (docs/ARCHER.md AR12)", () =>
 		assert.equal(set.layout.pixelsPerTile, knight.layout.pixelsPerTile);
 	});
 });
+
+describe("class.pyromancer with the real packs on disk (docs/MAGE.md MG10)", () => {
+	const fs = require("fs");
+	const path = require("path");
+	const root = path.resolve(__dirname, "..", "..");
+	const mage = path.join(root, "art/vendor/smallscale-mage");
+	const here = fs.existsSync(path.join(mage, "Idle")) && fs.existsSync(path.join(root, "art/vendor/smallscale-knight"));
+	it("the committed layout.ts entry is what `--only class.pyromancer` builds, from the prepared Run set", { skip: here ? false : "art/vendor has no SmallScaleInt Mage / Knight" }, () => {
+		// The Run folder holds the V1.2 letter-named set under the angle names (scripts/art/prep-smallscale-letters.js)
+		const P = require("./prep-smallscale-letters.js");
+		for (const s of P.plan(mage, "Run")) assert.equal(s.same, true, `${s.dir}: run prep-smallscale-letters.js first`);
+		const config = JSON.parse(fs.readFileSync(path.join(root, "art/atlases.json"), "utf8"));
+		const { set, chain } = A.buildOneSpriteSet(config.spriteSets, "class.pyromancer");
+		assert.deepEqual(chain, ["class.vanguard", "class.pyromancer"]);
+		const text = fs.readFileSync(path.join(root, "src/shared/theme/packs/vale/layout.ts"), "utf8");
+		assert.equal(A.mergeSpriteLayout(text, "class.pyromancer", set.layout), text);
+		const knight = A.buildOneSpriteSet(config.spriteSets, "class.vanguard").set;
+		assert.equal(set.layout.pixelsPerTile, knight.layout.pixelsPerTile);
+	});
+});
