@@ -1257,3 +1257,43 @@ failures first: the two end-pinned bullet specs and the vale own-sheet spec, fix
 the missile 79.6 from the enemy bullet). **Not run**: the full suite / `npm run verify` (per the brief); the client
 code (CharacterScreen, WeaponPanel, TouchControlsController, WeaponViewController, PlayerViews, FxSpriteController,
 AudioController, HapticsController) runs only in Studio.
+
+## MG9 (as built)
+
+**Built** (2026-11-30): the Mage's strings and colour per MGD14 (arcane blue). Theme and text only.
+
+- **`class.pyromancer` is arcane blue `#4a8cff`** (the placeholder pack; vale spreads the placeholder's colours, so
+  both bundled packs; theme/minimap.spec checks both). The same role is the Mage's spell colour (MG8's
+  `MAGE_SPELL_ROLE`: the Nova ring, the placeholder missile) and her vale missile ramp's middle stop, so a switch to
+  fire (open call 1) is this one hex plus the ramp and the strings.
+- **Readability of the teammate dot** (the minimap colours teammates by player index, `class.vanguard / ranger /
+  pyromancer / tinkerer` for a party of four, hexblade past four; the pyromancer is the third player's dot), measured
+  and asserted in `theme/minimap.spec` ("the Mage's teammate dot"): on `minimap.floor` **3.84 : 1**, on `uiPanel`
+  **5.23 : 1** (bar 3); CIE76 from `minimap.self` 77.9, `minimap.enemy` 91.3, `minimap.boss` 114.2, `minimap.stairs`
+  52.5, `minimap.boost` 138.1, `class.vanguard` 95.8, `class.ranger` 103.9, `class.tinkerer` 53.6 (bar 40, the
+  enemy-dot rule's); `class.hexblade` 31.9 (the fifth dot, not in a party of four). The old orange `#d9784a` was 37.9
+  from the vanguard dot and 14.7 from the boss dot: the blue reads better. **MG0 (14)'s spec adapted honestly**: the
+  enemy dot's nearest class colour is now `class.hexblade` at 61.9 (was `class.pyromancer` 42.5); the pyromancer's own
+  distance (91.3) is pinned beside it. Known and accepted: the blue sits 15.4 from `enemy.sniper`'s placeholder
+  periwinkle (capsule colours only: the sniper draws its Lords of Pain art and enemies' minimap dots are pink).
+- **Strings** (placeholder pack; `l10n/context.json` notes rewritten without "placeholder wording"):
+  `character.mage.line.1` "Wand: arcane missiles that seek and burst." and `.line.2` "Arcane Nova clears nearby
+  bullets." (the Knight's "Sword: a three-hit combo." / "Guard blocks bullets." style; both shorter than before),
+  `armory.desc.character.mage` "Unlocks the Mage: arcane missiles and the Arcane Nova.", new **`weapon.wand.name`
+  "Wand"** (the weapon panel's slot read `weapon.wand` without it; context max 7), `class.pyromancer.name` "Mage"
+  (MG1, checked). The touch word `touch.alt.nova` "Nova" landed with MG8. `THEME_CHARACTER_IDS` has the Mage since MG1.
+- **Not done here (MG4 owns every `<key>.mage` override)**: `bestiary.secret.crack.mage` (the first-knock card naming
+  the Nova, MG0 (1) / (10)) is such an override (`characterOverrideKey(SECRET_BESTIARY_KEY, "mage")`), so it is left
+  to MG4 with the others.
+
+Specs changed: `theme/minimap.spec` (the nearest class colour, the pyromancer's distance, a new block: the blue in
+every pack, its contrast on the floor and the panel, its distance from every mark and the other teammate dots, the
+numbers printed), `theme/characters.spec` (the two lines). `docs/FACTS.md`: unchanged by MG9 (`facts:check` clean).
+
+**Ran** (build of the final tree, after MG7-MG9): `shared/view` 232 suites / 3,014 tests; `shared/theme` 71 / 836;
+`shared/characters`, `shared/cosmetics`, `shared/wallet`, `shared/codex`, `shared/play`, `shared/lobby`,
+`shared/onboarding` 61 / 747; `run/mageLock`, `sim/wand`, `sim/nova` 3 / 34 (**no hash moved**: MG7-MG9 touch no sim
+code). `tsc --noEmit`, eslint and prettier on every changed file, `check:docs`, `docs:check`, `check:locals` (none at
+or above 185, `contract.luau` and `validate.luau` included), `check:kvnames`, `check-asset-ids`, `check:autolocalize`,
+`test:l10n` (36), `l10n:check` (0 errors, 0 warnings), `facts:check`. **Not run**: the full suite / `npm run verify`
+(per the brief).

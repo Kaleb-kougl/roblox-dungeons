@@ -602,11 +602,11 @@
 		"max": 40
 	},
 	"character.mage.line.1": {
-		"note": "Character screen: the first of two summary lines on the Mage's card, under the name. The Mage's wand fires slow magic missiles that curve toward the nearest enemy and burst in a small splash when they hit; keep \"Wand\" as the weapon's name. One short sentence. Placeholder wording (docs/MAGE.md MG9 refines it).",
+		"note": "Character screen: the first of two summary lines on the Mage's card, under the name, in the style of the Knight's \"Sword: a three-hit combo.\". The Mage's wand fires slow arcane (blue magic) missiles that curve toward the nearest enemy and burst in a small splash when they hit; keep \"Wand\" as the weapon's name (weapon.wand.name) and \"arcane\" as the magic's kind. One short sentence.",
 		"max": 56
 	},
 	"character.mage.line.2": {
-		"note": "Character screen: the second summary line on the Mage's card. \"Arcane Nova\" is the name of her alternate attack: a magic ring around her on a cooldown that erases the enemy bullets inside it. One short sentence. Placeholder wording (docs/MAGE.md MG9 refines it).",
+		"note": "Character screen: the second summary line on the Mage's card, in the style of the Knight's \"Guard blocks bullets.\". \"Arcane Nova\" is the name of her alternate attack (the same name as touch.alt.nova's spell): a ring of arcane magic around her on a cooldown that erases the enemy bullets inside it. One short sentence.",
 		"max": 48
 	},
 	"character.knight.line.1": {
@@ -4930,6 +4930,10 @@
 		"note": "Weapon name, shown inside a compact weapon slot of the in-run weapon panel (bottom left, 108 x 30 px, small text). One short word.",
 		"max": 9
 	},
+	"weapon.wand.name": {
+		"note": "Weapon name, shown inside a compact weapon slot of the in-run weapon panel (bottom left, 108 x 30 px, small text; an ALT key box sits at the slot's right end): the Mage's wand, a short magic stick that fires arcane missiles. Same word as in character.mage.line.1. One short word.",
+		"max": 7
+	},
 	"silver.pop": {
 		"note": "In a run: a small number that rises from a broken barrel or crate holding Silver (a currency kept between runs: earned by playing, spent in the Armory, a main-menu shop of permanent upgrades and unlocks; not the run's score, which is gold), and the one beside the Silver counter when it grows. {silver} is a whole number. Keep the plus sign.",
 		"max": 8,
@@ -5030,7 +5034,7 @@
 		"max": 64
 	},
 	"armory.desc.character.mage": {
-		"note": "Armory screen (the Armory: a main-menu shop where the player spends Silver, a currency kept between runs, on permanent upgrades and unlocks): what unlocking the Mage gives (a playable character whose wand fires slow missiles that curve toward enemies, and who casts the Arcane Nova, a ring of magic around her that clears enemy bullets). Keep \"Arcane Nova\" as the spell's name. Brief.",
+		"note": "Armory screen (the Armory: a main-menu shop where the player spends Silver, a currency kept between runs, on permanent upgrades and unlocks): what unlocking the Mage gives (a playable character whose wand fires slow arcane missiles that curve toward enemies, and who casts the Arcane Nova, a ring of arcane magic around her that clears enemy bullets). Keep \"arcane missiles\" and \"Arcane Nova\" as in character.mage.line.1 / .2. Brief.",
 		"max": 64
 	},
 	"armory.title": {

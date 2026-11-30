@@ -59,7 +59,8 @@ export const PLACEHOLDER_MANIFEST: ThemeManifest = {
 		"rarity.glyphword": "#d8c48a",
 		"class.vanguard": "#c9b37e",
 		"class.ranger": "#7fae6a",
-		"class.pyromancer": "#d9784a",
+		// docs/MAGE.md MG9 (MGD14): the Mage's arcane blue (her spells' colour too, theme mage.ts MAGE_SPELL_ROLE)
+		"class.pyromancer": "#4a8cff",
 		"class.tinkerer": "#8a9bb0",
 		"class.hexblade": "#8e6fb8",
 		"enemy.swarmer": "#9fb84a",
@@ -666,7 +667,7 @@ export const PLACEHOLDER_MANIFEST: ThemeManifest = {
 		// docs/ARCHER.md AR11 (owner answer 11): the Knight is class.vanguard, the Archer class.ranger (ARD1).
 		"class.vanguard.name": "Knight",
 		"class.ranger.name": "Archer",
-		// docs/MAGE.md MGD1: the Mage draws as class.pyromancer (MG9 refines the strings).
+		// docs/MAGE.md MGD1: the Mage draws as class.pyromancer (its name checked in MG9).
 		"class.pyromancer.name": "Mage",
 		"class.tinkerer.name": "Tinkerer",
 		"class.hexblade.name": "Hexblade",
@@ -678,9 +679,9 @@ export const PLACEHOLDER_MANIFEST: ThemeManifest = {
 		"character.knight.line.2": "Guard blocks bullets.",
 		"character.archer.line.1": "Bow: pew, pew. Hold to charge.",
 		"character.archer.line.2": "Better agility but less sturdy.",
-		// docs/MAGE.md MG1 (placeholder wording; MG9 refines)
-		"character.mage.line.1": "Wand: slow missiles that seek their target and burst.",
-		"character.mage.line.2": "Arcane Nova clears the bullets around you.",
+		// docs/MAGE.md MG9 (MGD14: arcane missiles, the Arcane Nova)
+		"character.mage.line.1": "Wand: arcane missiles that seek and burst.",
+		"character.mage.line.2": "Arcane Nova clears nearby bullets.",
 		"enemy.swarmer.name": "Swarmer",
 		"enemy.sprayer.name": "Sprayer",
 		"enemy.sniper.name": "Sniper",
@@ -745,6 +746,8 @@ export const PLACEHOLDER_MANIFEST: ThemeManifest = {
 		"hud.weaponSwap": "{key} swap",
 		"weapon.sword.name": "Sword",
 		"weapon.bow.name": "Bow",
+		// docs/MAGE.md MG9 (MGD2): the weapon panel's slot
+		"weapon.wand.name": "Wand",
 		"menu.play": "Play",
 		"menu.options": "Options",
 		"menu.quit": "Quit",
@@ -1995,7 +1998,7 @@ export const PLACEHOLDER_MANIFEST: ThemeManifest = {
 		"armory.desc.plating": "Start with 1 armor pip, refilled at checkpoints.",
 		"armory.desc.prospector": "+{percent} % Silver on every run's amount, per level.",
 		"armory.desc.character.archer": "Unlocks the Archer: the bow and a longer roll.",
-		"armory.desc.character.mage": "Unlocks the Mage: seeking missiles and the Arcane Nova.",
+		"armory.desc.character.mage": "Unlocks the Mage: arcane missiles and the Arcane Nova.",
 		"armory.title": "Armory",
 		"armory.balance": "Silver {silver}",
 		"armory.tab.upgrades": "Upgrades",
