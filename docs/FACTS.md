@@ -69,4 +69,4 @@ Every compiled module at or above 150:
 | Module | Top-level locals |
 |---|---|
 | `out/shared/sim/score/score.luau` | 158 |
-| `out/shared/sim/combat/combat.luau` | 150 |
+| `out/shared/sim/combat/combat.luau` | 151 |

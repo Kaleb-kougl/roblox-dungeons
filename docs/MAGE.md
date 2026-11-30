@@ -849,3 +849,70 @@ every edit below is a type error, because `DYE_SLOTS` and `COSMETIC_DYE_SETS` ar
 
 **Ran:** as MG10 (the dye is part of the same set and runs). The probe spec ran once under `test:only` and was deleted.
 Not run: `cosmeticReport` over a catalogue with the Mage's rows (not wired), Studio try-on.
+
+## MG2 (as built)
+
+**Built** (2026-11-30): the wand's FIRE, the shared steering helper, the missile phase and the burst. Gameplay for the
+Mage only; every Knight / Archer replay and golden fixture steps exactly as before (the lock below).
+
+- **Data** `sim/combat/weapons/defs/wandData.ts` (new): `WandData` / `WAND_DATA` with the plan's numbers (missileTicks
+  = cooldownTicks 24, damage 2, missileSpeed 9, missileLife 1.4, missileTurn 0.25, missileSeekRange 7, splashRadius 0.6,
+  splashDamage 1, novaRadius 2.4, novaDamage 3, novaCooldownTicks 240) plus **`novaPieceDamage`** (MG3: the toughest
+  clutter piece's hp, so the Nova breaks every barrel and crate it reaches). Scratch `WAND_V_NOVA_CD` 0,
+  `WAND_V_NOVA_TICK` 1 (MG3 fills them). `WAND_MISSILE` (1 @ 0, PLAYER, no pierce). `wandBulletSource()` (index + 1 =
+  5), **`isWandMissile(payload, vx, vz)`**: kind PLAYER + the wand's source + the missile's squared speed within
+  `ARROW_SPEED_TOLERANCE` (`bowArrowLife`'s test; orchestrator decision 3), and the view helpers `wandNovaCooldown(slot)`
+  (1 at the cast, 0 ready) / `wandNovaReady(slot)`.
+- **The def** `defs/wand.ts`: the stub's `WAND` filled; trigger `hold`, `fire` launches `WAND_MISSILE` from the muzzle
+  (`PLAYER_MUZZLE_OFFSET`) along the facing. The generic trigger gives the first missile on the press tick, one per
+  `attackTicks(24)` after (Swift Strikes / Frenzy), never while rolling. No `moveMultiplier`, no `spacing`.
+- **Steering** `sim/combat/steer.ts` (new) `steerToward(ctx, i, pos, turn, range2, exclude)`: Soul Swarm's
+  `steerVisit` body moved verbatim (nearestEnemy, then the same arithmetic in the same order). `builds/evolutions.ts`
+  `steerVisit` now builds its exclusion and calls it with `SOUL_SWARM_TURN` / `SOUL_SWARM_RANGE2`.
+- **The missile phase** `sim/combat/missiles.ts` (new), **6a of stepCombat**, right after both collision walks and
+  before stepBuilds. combat.ts `playerBulletHit`'s plain actor loop calls `missileStruck` after the damage (one payload
+  compare for every other bullet); a missile hit queues (struck actor, its centre, owner, kill generation).
+  `stepMissiles`: the bursts in hit order, then (only when `wandCarried(state)`: some player has the wand in a set) every
+  live missile steers (`steerToward`, missileTurn, missileSeekRange, nothing excluded). The queue is module scratch,
+  tagged with its state and tick (a queue from a tick that threw is dropped). combat.ts imports the module as one
+  namespace (`import * as Missiles`): the module was at exactly 150 top-level locals and is now 151 (`docs/FACTS.md`
+  regenerated).
+- **The burst**: every other live actor (slot order, never the struck one, never one spawned this tick) whose centre is
+  within splashRadius of the **struck enemy's centre** takes `playerHitDamage(owner, splashDamage)`; the owner bound
+  (co-op), `ctx.procGen` = the missile's kill generation (0), procCause NONE, so a burst kill procs as the missile's
+  own (spec: Chain Spark's sparks identical). A guarding Shieldwall facing the burst blocks it like a swing: new
+  `shield.ts` **`shieldBlocksBurst`** (block event, engage, no damage, never a guard break). No bullet, no erase, no
+  breakables, not a heavy hit. A wall, a piece or a shield consumes a missile before any actor: no burst.
+- Exports: `steerToward`, `wandCarried` (combat barrel); `WAND_DATA`, `WAND_MISSILE`, `WAND_V_NOVA_CD`,
+  `WAND_V_NOVA_TICK`, `isWandMissile`, `wandBulletSource`, `wandNovaCooldown`, `wandNovaReady`, `WandData` (weapons
+  barrel).
+
+**Deviations.** (1) The burst is centred on the struck enemy's centre, not the bullet's position at the hit: Siege
+Bolt's slam precedent, and the Verify line measures distances from the struck enemy (a missile overlaps a body
+anywhere within radius + 0.15, which would make "0.5 from the struck one" depend on the approach). (2)
+`missileSeekRange` is the table's 7; the table's "Compare" says Soul Swarm's range, which is 8 (`SOUL_SHARDS_RANGE`).
+MG12 may revisit. (3) `novaPieceDamage` added (see MG3).
+
+**For later tasks.** A Mirror Cloak reflection off the Nova carries the wand's source; it is told apart from a missile
+only by speed, so an enemy bullet whose speed is within 1e-6 (relative) of 9 would, reflected, steer and burst (no
+enemy bullet is 9 today; the act-1 boss's 9.5 is the nearest). MG4 may give reflections their own marker if that
+matters. Storm Blade's missile count (`WAND_V_HITS` in the plan) is not defined: MG4 picks it (or reuses `bigHits`).
+
+Specs: **`sim/wand.spec.ts`** (12): the weapon ids `[bow, sword, test, test.melee, wand]` and the wand's 4 / source 5,
+`wandCarried` (the wand loadout yes, `DEFAULT_LOADOUT` no); the cadence (missiles on ticks 0, 24, 48, 72, 96; along the
+facing, the wand's source, damage 2, no pierce, speed 9); Swift Strikes (the interval equals `attackTicks`, shorter
+than 24); with no enemy a missile flies straight, gone after 84 ticks within 12.6 tiles; one launched past an enemy
+turns onto it (speed kept, never more than atan(0.25) a tick) and hits it; an enemy beyond 7 never steers it; the burst
+(the struck one 98, one 0.5 beside it 99, one 0.7 behind 100); a wall consumes a missile with no hit; a burst kill's
+Chain Spark generations equal a missile kill's; `isWandMissile` against the Ember Wake speed, other speeds, sources
+and kinds; a wand-source bullet at another speed neither steers nor bursts; two 400-tick runs hash alike every tick.
+
+**Ran** (build of the final tree): `run/mageLock` 9 / 9 (**no hash moved**); `sim/golden` (golden, goldenVault,
+payouts), `sim/determinism`, `sim/combat.determinism`, `sim/hash`, `sim/constants`, `sim/runPlayer` /
+`runPlayerDungeon` / `runBoss` / `runBullets` / `runFull`: 13 suites, 120 tests passed. `sim/builds` (Soul Swarm in
+`evolutions.spec`), `sim/secrets`, `sim/bulwark`, `sim/jackal`, `sim/mender`, `sim/weapons`, `sim/oneWeapon`,
+`lockstep/predictMotion`, `shared/characters`: 31 suites, 418 tests passed. `sim/wand` 12 / 12. After the last edit
+(the namespace import and the queue tag): `sim/wand`, `run/mageLock`, `sim/builds/evolutions`, `sim/determinism`,
+`sim/combat.determinism`, `sim/hash`: 6 suites, 93 tests passed. eslint / prettier on every changed file,
+`check:docs`, `check:locals` (none at or above 185), `check:kvnames`, `check-asset-ids`, `facts` (regenerated).
+**Not run**: the full suite / `npm run verify` (16 h here, per the brief).

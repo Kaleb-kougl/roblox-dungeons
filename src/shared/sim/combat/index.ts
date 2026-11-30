@@ -20,6 +20,8 @@ export * from "./spacingBrake";
 export * from "./spacing";
 export * from "./hookEvents";
 export * from "./healEvents";
+export { steerToward } from "./steer";
+export { wandCarried } from "./missiles";
 export * from "./actors";
 export * from "./weapons";
 export { compareIds, isValidRegistryId } from "./registryIds";
