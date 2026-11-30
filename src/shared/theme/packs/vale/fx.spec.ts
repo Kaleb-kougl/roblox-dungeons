@@ -8,13 +8,14 @@ import type { SpriteSetAsset } from "../../types";
 import { sortedKeys } from "../../util";
 import { fxColorReport, validateManifest } from "../../validate";
 import { VALE_BULLET_FX_LAYOUTS, VALE_BULLET_SHEET } from "./bulletLayout";
-import { VALE_AMBIENT_EMISSIVE, VALE_FX, VALE_FX_IDS, VALE_FX_PENDING, VALE_FX_SOURCES, valeFxSourceOf } from "./fx";
+import { VALE_AMBIENT_EMISSIVE, VALE_FX, VALE_FX_IDS, VALE_FX_PENDING, VALE_FX_SOURCES } from "./fx";
 import { VALE_AMBIENT_LAYOUTS, VALE_FX_LAYOUTS, VALE_FX_SHEET } from "./fxLayout";
 import { VALE_ASSET_IDS } from "./assetIds";
 import { VALE_BOOST_AURA_SHEET } from "./boostAuraLayout";
 import { VALE_BOOST_AURA_IDS } from "./boostAuras";
 import { VALE_WORLD_LAYOUTS } from "./layout";
 import { VALE_MANIFEST, buildValeManifest } from "./manifest";
+import { valeFxSourceOf } from "../../testing";
 
 const quiet = () => undefined;
 

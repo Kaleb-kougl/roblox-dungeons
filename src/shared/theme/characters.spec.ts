@@ -8,11 +8,9 @@ import {
 	CHARACTER_OVERRIDE_KEYS,
 	CHARACTER_SCREEN_STRINGS,
 	CHARACTER_SUMMARY_LINES,
-	THEME_CHARACTER_IDS,
 	characterIconId,
 	characterLineKey,
 	characterOverrideKey,
-	characterStringKeys,
 } from "./characters";
 import { REQUIRED_STRING_KEYS } from "./contract";
 import { ThemePack } from "./pack";
@@ -20,6 +18,7 @@ import { THEME_PACKS } from "./packs";
 import { PLACEHOLDER_MANIFEST } from "./packs/placeholder";
 import { sortedKeys } from "./util";
 import { validateManifest } from "./validate";
+import { characterStringKeys, THEME_CHARACTER_IDS } from "./testing";
 
 const quiet = (id: string) => new ThemePack(THEME_PACKS[id], { warn: () => undefined });
 
@@ -64,8 +63,8 @@ describe("character strings (docs/ARCHER.md AR11)", () => {
 			"Guard blocks bullets.",
 		]);
 		expect([s[characterLineKey("archer", 1)], s[characterLineKey("archer", 2)]]).toEqual([
-			"Bow: a stream of arrows, hold to charge.",
-			"A longer, safer roll; one heart less.",
+			"Bow: pew, pew. Hold to charge.",
+			"Better agility but less sturdy.",
 		]);
 	});
 

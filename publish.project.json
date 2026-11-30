@@ -7,6 +7,8 @@
 		"**/*.spec.lua",
 		"**/fixtures-generated/**",
 		"**/fixtures-generated",
+		"out/**/testing/**",
+		"out/**/testing",
 		"node_modules/@rbxts-js/jest*",
 		"node_modules/@rbxts-js/jest*/**",
 		"node_modules/@rbxts-js/expect",

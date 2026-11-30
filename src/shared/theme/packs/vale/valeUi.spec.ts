@@ -4,7 +4,7 @@
 // specs feed synthetic layouts through buildValeManifest's `sources` and valeUiIconImages.
 import { describe, expect, it } from "@rbxts/jest-globals";
 import { preloadPlan } from "shared/view";
-import { draftSkinIds, uiIconIds, uiSkinIds } from "../../contract";
+import { draftSkinIds, uiSkinIds } from "../../contract";
 import { ThemePack } from "../../pack";
 import type { ImageAsset } from "../../types";
 import { sortedKeys } from "../../util";
@@ -21,6 +21,7 @@ import {
 	type ValeUiIconSource,
 } from "./manifest";
 import { VALE_UI_ICONS, VALE_UI_ICON_ATLAS, VALE_UI_ICON_FILE, type ValeUiIconLayout } from "./uiIconLayout";
+import { uiIconIds } from "../../testing";
 
 const quiet = () => undefined;
 const ATLAS_FILE = "ui-icons-test.png";

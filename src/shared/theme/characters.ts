@@ -50,25 +50,6 @@ export const CHARACTER_SUMMARY_LINES = 2;
 export function characterLineKey(characterId: string, line: number): string {
 	return `character.${characterId}.line.${line}`;
 }
-
-/** The character ids the theme's strings are written for (shared/characters CHARACTER_IDS; the spec keeps them equal). */
-export const THEME_CHARACTER_IDS: ReadonlyArray<string> = ["knight", "archer"];
-
-/**
- * Every required character string (CHARACTER_SCREEN_STRINGS, then each character's summary lines), as written out in
- * contract.ts REQUIRED_STRING_KEYS (characters.spec.ts checks they agree).
- */
-export function characterStringKeys(): string[] {
-	const out: string[] = [
-		CHARACTER_SCREEN_STRINGS.title,
-		CHARACTER_SCREEN_STRINGS.start,
-		CHARACTER_SCREEN_STRINGS.runOverCharacter,
-	];
-	for (const id of THEME_CHARACTER_IDS)
-		for (let n = 1; n <= CHARACTER_SUMMARY_LINES; n++) out.push(characterLineKey(id, n));
-	return out;
-}
-
 /**
  * The per-character overrides the placeholder pack ships (docs/ARCHER.md "Text per character": the mixed items whose
  * English names the other weapon). Optional: no pack has to define any; a missing one reads the base key.

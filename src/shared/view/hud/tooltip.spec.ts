@@ -130,14 +130,14 @@ describe("item tooltips: models (IT1)", () => {
 		expect(render(pack, one.title)).toBe("Volatile");
 		expect(render(pack, one.kindLine.text)).toBe(`${pack.str(rarityNameKey(BOONS[v].rarity))} boon`);
 		expect(one.lines.map((l) => render(pack, l.text))).toEqual([
-			"Enemies you kill burst into a ring of 8 bolts",
-			"Next: 12 bolts",
+			"Enemies you kill burst into a ring of 8 projectiles",
+			"Next: 12 projectiles",
 		]);
 		expect([one.level, one.maxLevel]).toEqual([1, 3]);
 		const two = at(2);
 		expect(two.lines.map((l) => render(pack, l.text))).toEqual([
-			"12 bolts",
-			"Evolves into Cataclysm: 16 piercing bolts",
+			"12 projectiles",
+			"Evolves into Cataclysm: 16 piercing projectiles",
 		]);
 		expect(two.lines[1].varRoles).toEqual({ evo: "boon.evolved" });
 		expect([two.level, two.maxLevel]).toEqual([2, 3]);
@@ -146,7 +146,7 @@ describe("item tooltips: models (IT1)", () => {
 		expect(three.titleRole).toBe("boon.evolved");
 		expect(render(pack, three.kindLine.text)).toBe("Evolution of Volatile");
 		expect(three.kindLine.role).toBe("boon.evolved");
-		expect(three.lines.map((l) => render(pack, l.text))).toEqual(["16 piercing bolts"]);
+		expect(three.lines.map((l) => render(pack, l.text))).toEqual(["16 piercing projectiles"]);
 		expect([three.level, three.maxLevel]).toEqual([3, 3]);
 		expect(three.key).toBe(itemRefKey({ kind: "boon", index: v }));
 	});

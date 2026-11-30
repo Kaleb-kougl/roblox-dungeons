@@ -12,7 +12,7 @@ import { SILVER_COINS_FX_ID, SILVER_ICON_ID, SILVER_ROLE } from "../../silver";
 import { sortedKeys } from "../../util";
 import { validateManifest } from "../../validate";
 import { VALE_ASSET_IDS } from "./assetIds";
-import { VALE_FX, VALE_FX_PENDING, valeFxSourceOf } from "./fx";
+import { VALE_FX, VALE_FX_PENDING } from "./fx";
 import { VALE_SILVER_ICON_SOURCE, buildValeManifest } from "./manifest";
 import {
 	VALE_SILVER_FX_LAYOUTS,
@@ -21,6 +21,7 @@ import {
 	VALE_SILVER_ICON_ATLAS,
 	VALE_SILVER_ICON_FILE,
 } from "./silverLayout";
+import { valeFxSourceOf } from "../../testing";
 
 const quiet = () => undefined;
 const ICON_SHEET_ID = "rbxassetid://7601";

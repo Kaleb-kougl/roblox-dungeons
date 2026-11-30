@@ -118,6 +118,20 @@
 					}
 				]
 			}
+		},
+		{
+			"files": ["src/**/*.ts", "src/**/*.tsx"],
+			"excludedFiles": ["*.spec.ts", "*.spec.tsx", "**/testing/**"],
+			"rules": {
+				"@typescript-eslint/no-restricted-imports": [
+					"error",
+					{
+						"patterns": [
+							{"group": ["**/testing", "**/testing/*"], "message": "Only specs and other testing/ modules import a testing/ directory: the published place leaves every testing/ folder out (publish.project.json)."}
+						]
+					}
+				]
+			}
 		}
 	]
 }

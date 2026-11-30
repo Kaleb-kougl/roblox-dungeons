@@ -10,7 +10,6 @@ import {
 	ThemePack,
 	type ContentRef,
 	type RobloxAssetId,
-	uiIconIds,
 	uiSkinIds,
 } from "shared/theme";
 import { VALE_MANIFEST } from "shared/theme/packs/vale";
@@ -30,6 +29,7 @@ import {
 	skipVisible,
 	type PreloadSource,
 } from "shared/view";
+import { uiIconIds } from "shared/theme/testing";
 
 const quiet = () => undefined;
 

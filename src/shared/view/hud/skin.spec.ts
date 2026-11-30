@@ -1,13 +1,6 @@
 // The UI skin's pure logic (docs/UI_ART.md UA5): whole-screen-pixel art scales, the icon fit, and every skinFor chain.
 import { describe, expect, it } from "@rbxts/jest-globals";
-import {
-	PLACEHOLDER_MANIFEST,
-	ThemePack,
-	uiIconIds,
-	uiSkinIds,
-	type RobloxAssetId,
-	type ThemeManifest,
-} from "shared/theme";
+import { PLACEHOLDER_MANIFEST, ThemePack, uiSkinIds, type RobloxAssetId, type ThemeManifest } from "shared/theme";
 import { VALE_IMAGE_LAYOUTS, VALE_UI_ICONS } from "shared/theme/packs/vale";
 import {
 	DRAFT_REVEAL_VIEW,
@@ -42,6 +35,7 @@ import {
 	type SkinHas,
 } from "shared/view/hud";
 import { MENU_VIEW } from "shared/view/menu";
+import { uiIconIds } from "shared/theme/testing";
 
 /**
  * UIScales the HUD takes: minScale 0.6, a 70 % HUD scale at 720 p (0.7), 720 p (1), 1.25, 1080 p (1.5), maxScale 1.75 and

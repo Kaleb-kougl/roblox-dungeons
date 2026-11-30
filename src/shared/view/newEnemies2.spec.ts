@@ -37,7 +37,7 @@ import {
 	type ActorState,
 	type SimConfig,
 } from "shared/sim";
-import { ENEMY, optionalBaseAnimations, type SpriteAnimationDef } from "shared/theme";
+import { ENEMY, type SpriteAnimationDef } from "shared/theme";
 import { EnemyBulletLook, ENEMY_BULLET_LOOK_IDS, enemyBulletLookOf } from "./bullets";
 import { NewEnemy2FrameEvents } from "./fx/newEnemy2Events";
 import type { SegmentSink } from "./markings";
@@ -66,6 +66,7 @@ import {
 import { BELLY_VIEW, CHAIN_VIEW, GUARD_VIEW, NEW_ENEMY_2_SPRITE_VIEW, PYRE_FLAME_VIEW } from "./newEnemies2Config";
 import { bulwarkSpriteInput, chainhookSpriteInput, pyreSpriteInput, snatcherSpriteInput } from "./newEnemy2Sprites";
 import { ACTOR_SPRITE_INPUTS, chooseActorAnim, type SpriteAnimSource } from "./sprites";
+import { optionalBaseAnimations } from "shared/theme/testing";
 
 const K = newEnemy2Kinds();
 

@@ -9,7 +9,6 @@ import { colorDifference, contrastRatio } from "./color";
 import { PORT_AUDIO_EVENTS, REQUIRED_ASSET_IDS, REQUIRED_STRING_KEYS, slotFor } from "./contract";
 import {
 	FLOOR_MODIFIER_AUDIO_IDS,
-	FLOOR_MODIFIER_AUDIO_PREFIX,
 	FLOOR_MODIFIER_BOON_ROLES,
 	FLOOR_MODIFIER_ICON_PREFIX,
 	FLOOR_MODIFIER_KEYS,
@@ -18,7 +17,6 @@ import {
 	FLOOR_MODIFIER_STRING_KEYS,
 	FLOOR_MODIFIER_TWIST_KEYS,
 	FLOOR_MODIFIER_TWIST_ROLES,
-	floorModifierAudioId,
 	floorModifierIconId,
 	floorModifierLineKey,
 	floorModifierNameKey,
@@ -32,7 +30,7 @@ import {
 import { ThemePack } from "./pack";
 import { THEME_PACKS } from "./packs";
 import { PLACEHOLDER_MANIFEST } from "./packs/placeholder";
-import { runOf } from "./testing";
+import { runOf, floorModifierAudioId, FLOOR_MODIFIER_AUDIO_PREFIX } from "./testing";
 import { COLOR_ROLES } from "./types";
 import { deepClone, sortedKeys, type Obj } from "./util";
 import { isStringKey, validateManifest } from "./validate";

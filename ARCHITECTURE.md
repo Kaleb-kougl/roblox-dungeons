@@ -25,6 +25,9 @@ What enforces it:
   `[determinism]` ([`scripts/lune/lib/realm.luau`](scripts/lune/lib/realm.luau)). Spec files are exempt from both.
 - **`client` and `server` never import each other**, and `shared` never imports `server`: two
   `no-restricted-imports` overrides in the same file.
+- **Nothing the game runs imports a `testing/` module**: a third override (`@typescript-eslint/no-restricted-imports`,
+  every file but specs and `testing/` itself), because the published place leaves `testing/` folders out
+  ([`publish.project.json`](publish.project.json)).
 - **The rest is convention.** The directions between the other `shared` directories in the table are what the
   code does today (checked by grep, 2026-11-21), not a lint rule. No `shared` module imports `client`.
 

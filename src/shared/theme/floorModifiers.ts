@@ -92,15 +92,6 @@ export function floorModifierRole(key: string): ColorRole | undefined {
 	const i = FLOOR_MODIFIER_KEYS.indexOf(key);
 	return i >= 0 ? FLOOR_MODIFIER_ROLES[i] : undefined;
 }
-
-/** Every floor modifier sting starts with this. */
-export const FLOOR_MODIFIER_AUDIO_PREFIX = "sfx.floor.modifier.";
-
-/** The sting of kind `key`, played on the banner's stamp (`sfx.floor.modifier.<key>`, lowercase: `.bloodmoon`). */
-export function floorModifierAudioId(key: string): string {
-	return `${FLOOR_MODIFIER_AUDIO_PREFIX}${key.lower()}`;
-}
-
 /**
  * The five stings (port audio IDs in PORT_AUDIO_EVENTS, required, SILENT in every bundled pack until FM10 picks them):
  * a boon's bright, the twist's ominous. While one is silent it falls back to an existing clip (shared/view/audio

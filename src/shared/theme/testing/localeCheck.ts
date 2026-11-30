@@ -1,6 +1,6 @@
 /**
- * The generated locale tables' validator (docs/LOCALIZATION.md design 2, L3), in its own module: validate.ts sits at
- * Luau's 200 top-level locals. For each entry of a table (key -> [text, srcHash]):
+ * The generated locale tables' validator (docs/LOCALIZATION.md design 2, L3). Only locale.spec.ts runs it, so it lives
+ * in shared/theme/testing, out of the game build. For each entry of a table (key -> [text, srcHash]):
  *   - the key is in the English table and is translatable (shared/l10n isTranslatableStringKey: not developer-only,
  *     LD10, and not in UNTRANSLATED_STRING_KEYS; the pipeline never exports either);
  *   - the entry is a [string, uint32] pair;
@@ -24,8 +24,8 @@ import {
 	type LocaleScript,
 	type LocaleTable,
 } from "shared/l10n";
-import { placeholderMismatch, templateProblem } from "./strings";
-import { hasKey, isInteger, sortedEntries, type Obj } from "./util";
+import { placeholderMismatch, templateProblem } from "../strings";
+import { hasKey, isInteger, sortedEntries, type Obj } from "../util";
 
 /** One problem with one entry of a locale table. */
 export interface LocaleTableProblem {

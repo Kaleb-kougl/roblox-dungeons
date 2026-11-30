@@ -124,29 +124,6 @@ export const MISSING_COLOR: HexColor = "#ff00ff";
 
 /** Fallback cell for IDs outside every fixed-size slot (the source's 16 x 16 checkerboard). */
 const FALLBACK_CELL = { w: 16, h: 16 };
-
-/** UV rectangle of one frame, origin BOTTOM-left (the web build's three.js convention): offset (u, v), size (w, h). */
-export interface FrameUV {
-	u: number;
-	v: number;
-	w: number;
-	h: number;
-}
-
-/** UV rect of the cell at (col, row), rows counted from the top of the sheet (source `frameUV`, kept for parity). */
-export function frameUV(
-	sheetW: number,
-	sheetH: number,
-	frameW: number,
-	frameH: number,
-	col: number,
-	row: number,
-): FrameUV {
-	const w = frameW / sheetW;
-	const h = frameH / sheetH;
-	return { u: col * w, v: 1 - (row + 1) * h, w, h };
-}
-
 /** A frame in pixels, origin TOP-left (Roblox ImageRectOffset / ImageRectSize). */
 export interface PixelRect {
 	x: number;
@@ -159,12 +136,6 @@ export interface PixelRect {
 export function frameRect(frameW: number, frameH: number, col: number, row: number): PixelRect {
 	return { x: col * frameW, y: row * frameH, w: frameW, h: frameH };
 }
-
-/** Bottom-left UV (web) -> top-left pixel rect (Roblox): flips v. */
-export function uvToPixelRect(uv: FrameUV, sheetW: number, sheetH: number): PixelRect {
-	return { x: uv.u * sheetW, y: (1 - uv.v - uv.h) * sheetH, w: uv.w * sheetW, h: uv.h * sheetH };
-}
-
 /** Frame index for playback: wraps when looping, holds the last frame otherwise. */
 export function frameIndex(anim: AnimationDef | SpriteAnimationDef, index: number): number {
 	const i = math.max(0, math.floor(index));

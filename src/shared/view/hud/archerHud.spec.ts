@@ -142,7 +142,7 @@ describe("per-character text (docs/ARCHER.md AR10)", () => {
 			"+1 armor pip; roll through 10 bullets in a room: +1 pip",
 		);
 		expect(shown(characterDraftCard(bastion, "knight", has).desc)).toBe(
-			"+1 armor pip; a full-ring guard; stop 10 bullets in a room: +1 pip",
+			"+1 armor pip; omni-guard; stop 10 bullets in a room: +1 pip",
 		);
 		// No character (M1's two weapons): the model itself.
 		expect(characterDraftCard(bastion, undefined, has)).toBe(bastion);
@@ -168,7 +168,7 @@ describe("per-character text (docs/ARCHER.md AR10)", () => {
 		const evo = card(Boon.SWIFT_STRIKES, CardKind.EVOLUTION);
 		expect(shown(characterDraftCard(evo, "archer", has).desc)).toBe("40% faster; arrows fly in threes");
 		expect(shown(characterDraftCard(evo, "knight", has).desc)).toBe(
-			"40% faster; finishers release a crescent of bolts",
+			"40% faster; finishers release a crescent of projectiles",
 		);
 		// A level-II tooltip names the evolution's line in its Evolves line (a varKey).
 		const tip = itemTooltip({ kind: "boon", index: Boon.SWIFT_STRIKES }, facts([Boon.SWIFT_STRIKES], [2]))!;
@@ -195,9 +195,7 @@ describe("per-character text (docs/ARCHER.md AR10)", () => {
 		expect(shown(sections[0].rows[0].desc)).toBe("+1 armor pip; roll through 10 bullets in a room: +1 pip");
 		expect(shown(sections[1].rows[0].desc)).toBe("Every 10 bullets you roll through restore a pip");
 		const knight = characterBuildSections(buildListSections(f, false), "knight", has);
-		expect(shown(knight[0].rows[0].desc)).toBe(
-			"+1 armor pip; a full-ring guard; stop 10 bullets in a room: +1 pip",
-		);
+		expect(shown(knight[0].rows[0].desc)).toBe("+1 armor pip; omni-guard; stop 10 bullets in a room: +1 pip");
 		const row = buildListSections(f, false)[0].rows[0];
 		expect(characterBuildRow(row, undefined, has)).toBe(row);
 	});

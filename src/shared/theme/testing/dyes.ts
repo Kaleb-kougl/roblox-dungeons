@@ -6,8 +6,8 @@
  *
  * @module
  */
-import type { HexColor } from "../../types";
-import { VALE_SPRITE_LAYOUTS } from "./layout";
+import type { HexColor } from "../types";
+import { VALE_SPRITE_LAYOUTS } from "../packs/vale";
 
 /** The measured dye mean value (0..1) of sprite set `setId` (`class.vanguard`, `class.ranger`), or undefined. */
 export function valeDyeMeanValue(setId: string): number | undefined {

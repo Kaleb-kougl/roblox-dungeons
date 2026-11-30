@@ -151,7 +151,7 @@ npm run test:only -- --shard 3/12   # one CI shard of the spec files (docs/CI.md
 npm run test:only -- --census run/archer.survival   # opt-in census specs: their full sample (docs/ARCHER.md AR13)
 npm run build       # gen fixtures -> rbxtsc -> out/
 npm run dev         # rbxtsc -w + rojo serve
-npm run build:place # publishable place: build/roblox-dungeons.rbxl from publish.project.json (no specs, fixtures or Jest)
+npm run build:place # publishable place: build/roblox-dungeons.rbxl from publish.project.json (no specs, testing/, fixtures or Jest)
 npm run test:plugin # Studio test-runner plugin (same specs under real @rbxts/jest in Studio)
 npm run art:build   # art/vendor -> art/build atlases + packs/vale/layout.ts / fxLayout.ts (art:lock rewrites art/vendor.lock.json)
 npm run test:art    # node:test specs of the atlas pipeline (scripts/art/*.test.js; part of verify)
@@ -213,6 +213,9 @@ split-16-bit `imul`, no getters in sim state.
 
 - **Janitor** for cleanup, never Maid.
 - **Barrel `index.ts`** per directory. Import from the directory, not the file (generated fixtures are the exception).
+- **Code only specs use lives in its directory's `testing/` module** (`shared/theme/testing`, `shared/run/testing`, ...).
+  The published place leaves every `testing/` folder out (`publish.project.json`), so only specs and other `testing/`
+  modules may import one (ESLint `@typescript-eslint/no-restricted-imports`).
 - **`client/` and `server/` never import each other.** Shared contracts live in `shared/`.
 - **A shared theme list is checked as a run, never by position.** A feature's spec asserts its own ids with
   `runOf(list, ids)` (`shared/theme/testing`): in the list, together, in order. Never pin a position from a list's

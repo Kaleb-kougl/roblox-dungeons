@@ -39,10 +39,9 @@ import {
 	PELLET_ROOM_CLEAR_KEYS,
 	PELLET_SCORE_SOURCE_KEYS,
 	PELLET_TUTORIAL_PROMPTS,
-	isPelletId,
 	pelletId,
 } from "./pellets";
-import { runOf } from "./testing";
+import { runOf, isPelletId } from "./testing";
 import { COLOR_ROLES } from "./types";
 import { deepClone, sortedKeys, type Obj } from "./util";
 import { validateManifest } from "./validate";

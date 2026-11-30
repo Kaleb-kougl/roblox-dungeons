@@ -175,7 +175,7 @@ describe("all-caps rule", () => {
 		}
 	});
 
-	it("reads LOWERCASE_RANGES from shared/theme localeCheck.ts", () => {
+	it("reads LOWERCASE_RANGES from shared/theme/testing localeCheck.ts", () => {
 		const ranges = lib.lowercaseRanges();
 		assert.deepEqual(ranges[0], [0x61, 0x7a, "lower"]);
 		assert.ok(ranges.some(([from, to, rule]) => from === 0xdf && to === 0xdf && rule === "none")); // ß

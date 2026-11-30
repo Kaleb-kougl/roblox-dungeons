@@ -11,9 +11,10 @@ import type { SpriteSetAsset } from "../../types";
 import { sortedKeys } from "../../util";
 import { validateManifest } from "../../validate";
 import { VALE_ASSET_IDS } from "./assetIds";
-import { VALE_FX, VALE_FX_PENDING, valeFxSourceOf } from "./fx";
+import { VALE_FX, VALE_FX_PENDING } from "./fx";
 import { VALE_MANIFEST, buildValeManifest } from "./manifest";
 import { VALE_SECRET_ART_LAYOUTS, VALE_SECRET_FX_LAYOUTS, VALE_SECRET_SHEET } from "./secretLayout";
+import { valeFxSourceOf } from "../../testing";
 
 const quiet = () => undefined;
 const FILE = VALE_SECRET_SHEET.file;

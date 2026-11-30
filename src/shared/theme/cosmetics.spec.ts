@@ -8,7 +8,6 @@ import { CHARACTER_IDS, characterDef, type CharacterId } from "shared/characters
 import { COSMETIC_ITEMS, COSMETIC_SLOTS, isPrismaticItem } from "shared/cosmetics";
 import { colorDifference as colorDifferenceOf, contrastRatio, parseHex, toHex, type Rgb } from "./color";
 import { REQUIRED_STRING_KEYS } from "./contract";
-import { COSMETIC_RULES, cosmeticReport, dyedMean, type CosmeticEntry, type CosmeticRule } from "./cosmeticReport";
 import {
 	COSMETIC_COLORS,
 	COSMETIC_DYE_SETS,
@@ -21,14 +20,22 @@ import {
 	cosmeticNameKey,
 	cosmeticSlotKey,
 	cosmeticStringKeys,
-	hasCosmeticColor,
 	prismaticColor,
 	prismaticStopsOf,
 } from "./cosmetics";
 import { THEME_PACKS } from "./packs";
 import { PLACEHOLDER_MANIFEST } from "./packs/placeholder";
-import { valeDyeMeanValue, valeDyeSourceMean } from "./packs/vale";
-import { runOf } from "./testing";
+import {
+	runOf,
+	COSMETIC_RULES,
+	cosmeticReport,
+	dyedMean,
+	type CosmeticEntry,
+	type CosmeticRule,
+	hasCosmeticColor,
+	valeDyeMeanValue,
+	valeDyeSourceMean,
+} from "./testing";
 import type { HexColor } from "./types";
 import { deepClone, sortedKeys, type Obj } from "./util";
 

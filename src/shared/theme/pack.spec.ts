@@ -3,21 +3,14 @@
 // the frame math adds the web's bottom-left UV -> Roblox's top-left pixel rect flip.
 import { describe, expect, it } from "@rbxts/jest-globals";
 import { BIOMES, CHARACTER, DEFAULT_BIOME_MATERIAL, requiredAnimationList } from "./contract";
-import {
-	MISSING_COLOR,
-	frameIndex,
-	frameRect,
-	frameUV,
-	spriteSheetCell,
-	spriteSheetOutline,
-	uvToPixelRect,
-} from "./core";
-import { ThemePack, listThemePacks, loadThemePack } from "./pack";
+import { MISSING_COLOR, frameIndex, frameRect, spriteSheetCell, spriteSheetOutline } from "./core";
+import { ThemePack, loadThemePack } from "./pack";
 import { THEME_PACKS } from "./packs";
 import { PLACEHOLDER_MANIFEST } from "./packs/placeholder";
 import { PLACEHOLDER_VISUALS } from "./placeholders";
 import { deepClone, type Obj } from "./util";
 import { validateManifest } from "./validate";
+import { frameUV, uvToPixelRect, listThemePacks } from "./testing";
 
 /** A warning sink that records instead of printing. */
 function sink() {

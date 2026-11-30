@@ -122,13 +122,13 @@
 		"note": "Dungeon area (biome) name: overgrown, plant-covered ruins. Shown on the stage card under the floor number when a floor loads, and in the run info line of the pause menu. Evocative place name, title case."
 	},
 	"boon.ballista.desc": {
-		"note": "Effect line of the boon \"Ballista\" on its draft card (wraps over two or three lines of a 240 px card) and in the build list. Terse game-rules style: keep numbers, % and units (\"s\" = seconds) exactly. A \"heart\" is one unit of health; \"combo\" the kill-streak multiplier; \"graze\" a bullet skimming past without hitting. A \"charged arrow\" is the bow's heavy shot (hold the alt button); \"bolts\" are small projectiles."
+		"note": "Effect line of the boon \"Ballista\" on its draft card (wraps over two or three lines of a 240 px card) and in the build list. Terse game-rules style: keep numbers, % and units (\"s\" = seconds) exactly. A \"heart\" is one unit of health; \"combo\" the kill-streak multiplier; \"graze\" a bullet skimming past without hitting. A \"charged arrow\" is the bow's heavy shot (hold the alt button)."
 	},
 	"boon.ballista.desc.2": {
 		"note": "Effect line of the boon \"Ballista\" at level II (shown on its Upgrade draft card, with the level I line under it as \"was: ...\"). Same terse style as boon.ballista.desc; keep numbers exactly."
 	},
 	"boon.ballista.evo.desc": {
-		"note": "Effect line of \"Siege Bolt\", the evolved form of the boon \"Ballista\" (Evolution draft card, build list). Terse game-rules style; keep numbers exactly. A \"nova\" is a burst that wipes nearby enemy bullets; \"bolts\", \"shards\" and \"sparks\" are small projectiles. A \"charged arrow\" is the bow's heavy shot (hold the alt button); \"bolts\" are small projectiles."
+		"note": "Effect line of \"Siege Bolt\", the evolved form of the boon \"Ballista\" (Evolution draft card, build list). Terse game-rules style; keep numbers exactly. A \"nova\" is a burst that wipes nearby enemy bullets; \"sparks\" are small projectiles. A \"charged arrow\" is the bow's heavy shot (hold the alt button)."
 	},
 	"boon.ballista.evo.name": {
 		"note": "Name of the evolved form of the boon \"Ballista\" (at level III it turns into this stronger version; effect: \"Charged arrows pin an enemy and slam it into a wall\"). Shown on the Evolution draft card and in toasts. Short and dramatic, title case; glossary term.",
@@ -139,11 +139,11 @@
 		"max": 3
 	},
 	"boon.ballista.name": {
-		"note": "Name of a boon (a power-up kept for the rest of the run, picked from a draft of cards); its effect: \"Charged arrows burst into 6 bolts\". Shown as a draft card's one-line title (24 px text on a 240 px card, no wrapping), in toasts, and in the build list. Short and flavourful, title case; glossary term.",
+		"note": "Name of a boon (a power-up kept for the rest of the run, picked from a draft of cards); its effect: \"Charged arrows burst into 6 projectiles\". Shown as a draft card's one-line title (24 px text on a 240 px card, no wrapping), in toasts, and in the build list. Short and flavourful, title case; glossary term.",
 		"max": 20
 	},
 	"boon.bastion.desc": {
-		"note": "Effect line of the boon \"Bastion\" on its draft card (wraps over two or three lines of a 240 px card) and in the build list. Terse game-rules style: keep numbers, % and units (\"s\" = seconds) exactly. A \"heart\" is one unit of health; \"combo\" the kill-streak multiplier; \"graze\" a bullet skimming past without hitting. An armor \"pip\" is one unit of armor that absorbs a whole hit; the \"guard\" is the sword's block; a \"brace\" is Bastion restoring a pip once a room's guards and rolls have stopped 10 bullets."
+		"note": "Effect line of the boon \"Bastion\" on its draft card (wraps over two or three lines of a 240 px card) and in the build list. Terse game-rules style: keep numbers, % and units (\"s\" = seconds) exactly. A \"heart\" is one unit of health; \"combo\" the kill-streak multiplier; \"graze\" a bullet skimming past without hitting. An armor \"pip\" is one unit of armor that absorbs a whole hit; the \"guard\" is the sword's block; a \"brace\" is Bastion restoring a pip once a room's guards and rolls have stopped 10 bullets. An \"omni-guard\" is a guard that covers every direction (a full ring around the player)."
 	},
 	"boon.bastion.desc.archer": {
 		"note": "Per-character version of \"boon.bastion.desc\": shown instead of it when the local player plays the Archer (the character with the bow (a stream of arrows and a charged shot) and a longer roll). Same style and terms as \"boon.bastion.desc\"; keep numbers exactly. Base line's note: Effect line of the boon \"Bastion\" on its draft card (wraps over two or three lines of a 240 px card) and in the build list. Terse game-rules style: keep numbers, % and units (\"s\" = seconds) exactly. A \"heart\" is one unit of health; \"combo\" the kill-streak multiplier; \"graze\" a bullet skimming past without hitting. An armor \"pip\" is one unit of armor that absorbs a whole hit; the \"guard\" is the sword's block; a \"brace\" is Bastion restoring a pip once a room's guards and rolls have stopped 10 bullets."
@@ -153,7 +153,7 @@
 		"max": 3
 	},
 	"boon.bastion.name": {
-		"note": "Name of a boon (a power-up kept for the rest of the run, picked from a draft of cards); its effect: \"+1 armor pip; a full-ring guard; stop 10 bullets in a room: +1 pip\". Shown as a draft card's one-line title (24 px text on a 240 px card, no wrapping), in toasts, and in the build list. Short and flavourful, title case; glossary term.",
+		"note": "Name of a boon (a power-up kept for the rest of the run, picked from a draft of cards); its effect: \"+1 armor pip; omni-guard; stop 10 bullets in a room: +1 pip\". Shown as a draft card's one-line title (24 px text on a 240 px card, no wrapping), in toasts, and in the build list. Short and flavourful, title case; glossary term.",
 		"max": 20
 	},
 	"boon.bounty.desc": {
@@ -163,7 +163,7 @@
 		"note": "Effect line of the boon \"Bounty\" at level II (shown on its Upgrade draft card, with the level I line under it as \"was: ...\"). Same terse style as boon.bounty.desc; keep numbers exactly."
 	},
 	"boon.bounty.evo.desc": {
-		"note": "Effect line of \"Jackpot\", the evolved form of the boon \"Bounty\" (Evolution draft card, build list). Terse game-rules style; keep numbers exactly. A \"nova\" is a burst that wipes nearby enemy bullets; \"bolts\", \"shards\" and \"sparks\" are small projectiles."
+		"note": "Effect line of \"Jackpot\", the evolved form of the boon \"Bounty\" (Evolution draft card, build list). Terse game-rules style; keep numbers exactly. A \"nova\" is a burst that wipes nearby enemy bullets; \"sparks\" are small projectiles."
 	},
 	"boon.bounty.evo.name": {
 		"note": "Name of the evolved form of the boon \"Bounty\" (at level III it turns into this stronger version; effect: \"+30% kill points; every 15th kill pays a gold bonus\"). Shown on the Evolution draft card and in toasts. Short and dramatic, title case; glossary term.",
@@ -184,7 +184,7 @@
 		"note": "Effect line of the boon \"Chain Spark\" at level II (shown on its Upgrade draft card, with the level I line under it as \"was: ...\"). Same terse style as boon.chainSpark.desc; keep numbers exactly."
 	},
 	"boon.chainSpark.evo.desc": {
-		"note": "Effect line of \"Storm Crown\", the evolved form of the boon \"Chain Spark\" (Evolution draft card, build list). Terse game-rules style; keep numbers exactly. A \"nova\" is a burst that wipes nearby enemy bullets; \"bolts\", \"shards\" and \"sparks\" are small projectiles."
+		"note": "Effect line of \"Storm Crown\", the evolved form of the boon \"Chain Spark\" (Evolution draft card, build list). Terse game-rules style; keep numbers exactly. A \"nova\" is a burst that wipes nearby enemy bullets; \"sparks\" are small projectiles."
 	},
 	"boon.chainSpark.evo.name": {
 		"note": "Name of the evolved form of the boon \"Chain Spark\" (at level III it turns into this stronger version; effect: \"Sparks hop 4 times, hit harder and fork\"). Shown on the Evolution draft card and in toasts. Short and dramatic, title case; glossary term.",
@@ -216,10 +216,10 @@
 		"note": "Effect line of the boon \"Daredevil\" at level II (shown on its Upgrade draft card, with the level I line under it as \"was: ...\"). Same terse style as boon.daredevil.desc; keep numbers exactly."
 	},
 	"boon.daredevil.evo.desc": {
-		"note": "Effect line of \"Thrill Seeker\", the evolved form of the boon \"Daredevil\" (Evolution draft card, build list). Terse game-rules style; keep numbers exactly. A \"nova\" is a burst that wipes nearby enemy bullets; \"bolts\", \"shards\" and \"sparks\" are small projectiles."
+		"note": "Effect line of \"Thrill Seeker\", the evolved form of the boon \"Daredevil\" (Evolution draft card, build list). Terse game-rules style; keep numbers exactly. A \"nova\" is a burst that wipes nearby enemy bullets; \"sparks\" are small projectiles."
 	},
 	"boon.daredevil.evo.name": {
-		"note": "Name of the evolved form of the boon \"Daredevil\" (at level III it turns into this stronger version; effect: \"Every 8 grazes release a ring of bolts\"). Shown on the Evolution draft card and in toasts. Short and dramatic, title case; glossary term.",
+		"note": "Name of the evolved form of the boon \"Daredevil\" (at level III it turns into this stronger version; effect: \"Every 8 grazes release a ring of projectiles\"). Shown on the Evolution draft card and in toasts. Short and dramatic, title case; glossary term.",
 		"max": 20
 	},
 	"boon.daredevil.icon": {
@@ -237,7 +237,7 @@
 		"note": "Effect line of the boon \"Deep Flask\" at level II (shown on its Upgrade draft card, with the level I line under it as \"was: ...\"). Same terse style as boon.deepFlask.desc; keep numbers exactly."
 	},
 	"boon.deepFlask.evo.desc": {
-		"note": "Effect line of \"Overflowing\", the evolved form of the boon \"Deep Flask\" (Evolution draft card, build list). Terse game-rules style; keep numbers exactly. A \"nova\" is a burst that wipes nearby enemy bullets; \"bolts\", \"shards\" and \"sparks\" are small projectiles."
+		"note": "Effect line of \"Overflowing\", the evolved form of the boon \"Deep Flask\" (Evolution draft card, build list). Terse game-rules style; keep numbers exactly. A \"nova\" is a burst that wipes nearby enemy bullets; \"sparks\" are small projectiles."
 	},
 	"boon.deepFlask.evo.name": {
 		"note": "Name of the evolved form of the boon \"Deep Flask\" (at level III it turns into this stronger version; effect: \"Drinking releases a nova that clears bullets\"). Shown on the Evolution draft card and in toasts. Short and dramatic, title case; glossary term.",
@@ -259,7 +259,7 @@
 		"max": 3
 	},
 	"boon.emberWake.name": {
-		"note": "Name of a boon (a power-up kept for the rest of the run, picked from a draft of cards); its effect: \"Rolling fires a ring of bolts\". Shown as a draft card's one-line title (24 px text on a 240 px card, no wrapping), in toasts, and in the build list. Short and flavourful, title case; glossary term.",
+		"note": "Name of a boon (a power-up kept for the rest of the run, picked from a draft of cards); its effect: \"Rolling fires a ring of projectiles\". Shown as a draft card's one-line title (24 px text on a 240 px card, no wrapping), in toasts, and in the build list. Short and flavourful, title case; glossary term.",
 		"max": 20
 	},
 	"boon.hearty.desc": {
@@ -269,7 +269,7 @@
 		"note": "Effect line of the boon \"Hearty\" at level II (shown on its Upgrade draft card, with the level I line under it as \"was: ...\"). Same terse style as boon.hearty.desc; keep numbers exactly."
 	},
 	"boon.hearty.evo.desc": {
-		"note": "Effect line of \"Lionheart\", the evolved form of the boon \"Hearty\" (Evolution draft card, build list). Terse game-rules style; keep numbers exactly. A \"nova\" is a burst that wipes nearby enemy bullets; \"bolts\", \"shards\" and \"sparks\" are small projectiles."
+		"note": "Effect line of \"Lionheart\", the evolved form of the boon \"Hearty\" (Evolution draft card, build list). Terse game-rules style; keep numbers exactly. A \"nova\" is a burst that wipes nearby enemy bullets; \"sparks\" are small projectiles."
 	},
 	"boon.hearty.evo.name": {
 		"note": "Name of the evolved form of the boon \"Hearty\" (at level III it turns into this stronger version; effect: \"+3 hearts; a perfect room heals half a heart\"). Shown on the Evolution draft card and in toasts. Short and dramatic, title case; glossary term.",
@@ -290,10 +290,10 @@
 		"note": "Effect line of the boon \"Lingering\" at level II (shown on its Upgrade draft card, with the level I line under it as \"was: ...\"). Same terse style as boon.lingering.desc; keep numbers exactly."
 	},
 	"boon.lingering.evo.desc": {
-		"note": "Effect line of \"Momentum\", the evolved form of the boon \"Lingering\" (Evolution draft card, build list). Terse game-rules style; keep numbers exactly. A \"nova\" is a burst that wipes nearby enemy bullets; \"bolts\", \"shards\" and \"sparks\" are small projectiles."
+		"note": "Effect line of \"Momentum\", the evolved form of the boon \"Lingering\" (Evolution draft card, build list). Terse game-rules style; keep numbers exactly. A \"nova\" is a burst that wipes nearby enemy bullets; \"sparks\" are small projectiles."
 	},
 	"boon.lingering.evo.name": {
-		"note": "Name of the evolved form of the boon \"Lingering\" (at level III it turns into this stronger version; effect: \"Combo lasts 12 s; each combo tier fires soul shards\"). Shown on the Evolution draft card and in toasts. Short and dramatic, title case; glossary term.",
+		"note": "Name of the evolved form of the boon \"Lingering\" (at level III it turns into this stronger version; effect: \"Combo lasts 12 s; each combo tier fires soul projectiles\"). Shown on the Evolution draft card and in toasts. Short and dramatic, title case; glossary term.",
 		"max": 20
 	},
 	"boon.lingering.icon": {
@@ -312,7 +312,7 @@
 		"max": 3
 	},
 	"boon.overkill.name": {
-		"note": "Name of a boon (a power-up kept for the rest of the run, picked from a draft of cards); its effect: \"Damage left over from a kill jumps to the next enemy\". Shown as a draft card's one-line title (24 px text on a 240 px card, no wrapping), in toasts, and in the build list. Short and flavourful, title case; glossary term.",
+		"note": "Name of a boon (a power-up kept for the rest of the run, picked from a draft of cards); its effect: \"Additional Damage on kill jumps to the next enemy\". Shown as a draft card's one-line title (24 px text on a 240 px card, no wrapping), in toasts, and in the build list. Short and flavourful, title case; glossary term.",
 		"max": 20
 	},
 	"boon.piercingArrows.desc": {
@@ -322,7 +322,7 @@
 		"note": "Effect line of the boon \"Piercing Arrows\" at level II (shown on its Upgrade draft card, with the level I line under it as \"was: ...\"). Same terse style as boon.piercingArrows.desc; keep numbers exactly."
 	},
 	"boon.piercingArrows.evo.desc": {
-		"note": "Effect line of \"Ricochet\", the evolved form of the boon \"Piercing Arrows\" (Evolution draft card, build list). Terse game-rules style; keep numbers exactly. A \"nova\" is a burst that wipes nearby enemy bullets; \"bolts\", \"shards\" and \"sparks\" are small projectiles."
+		"note": "Effect line of \"Ricochet\", the evolved form of the boon \"Piercing Arrows\" (Evolution draft card, build list). Terse game-rules style; keep numbers exactly. A \"nova\" is a burst that wipes nearby enemy bullets; \"sparks\" are small projectiles."
 	},
 	"boon.piercingArrows.evo.name": {
 		"note": "Name of the evolved form of the boon \"Piercing Arrows\" (at level III it turns into this stronger version; effect: \"An arrow's last pierce on a kill splits it in two\"). Shown on the Evolution draft card and in toasts. Short and dramatic, title case; glossary term.",
@@ -355,10 +355,10 @@
 		"note": "Effect line of the boon \"Riposte\" at level II (shown on its Upgrade draft card, with the level I line under it as \"was: ...\"). Same terse style as boon.riposte.desc; keep numbers exactly."
 	},
 	"boon.riposte.evo.desc": {
-		"note": "Effect line of \"Counterstrike\", the evolved form of the boon \"Riposte\" (Evolution draft card, build list). Terse game-rules style; keep numbers exactly. A \"nova\" is a burst that wipes nearby enemy bullets; \"bolts\", \"shards\" and \"sparks\" are small projectiles. The \"guard\" is the sword's block; a \"counter-wave\" is a crescent of force that rolls out from the player when a guard ends."
+		"note": "Effect line of \"Counterstrike\", the evolved form of the boon \"Riposte\" (Evolution draft card, build list). Terse game-rules style; keep numbers exactly. A \"nova\" is a burst that wipes nearby enemy bullets; \"sparks\" are small projectiles. The \"guard\" is the sword's block; a \"counter-wave\" is a crescent of force that rolls out from the player when a guard ends."
 	},
 	"boon.riposte.evo.name": {
-		"note": "Name of the evolved form of the boon \"Riposte\" (at level III it turns into this stronger version; effect: \"Blocking 5 or more fires the wave as a ring and sends shards back\"). Shown on the Evolution draft card and in toasts. Short and dramatic, title case; glossary term.",
+		"note": "Name of the evolved form of the boon \"Riposte\" (at level III it turns into this stronger version; effect: \"Blocking 5+ fires projectiles back\"). Shown on the Evolution draft card and in toasts. Short and dramatic, title case; glossary term.",
 		"max": 20
 	},
 	"boon.riposte.icon": {
@@ -376,7 +376,7 @@
 		"note": "Effect line of the boon \"Sharpened\" at level II (shown on its Upgrade draft card, with the level I line under it as \"was: ...\"). Same terse style as boon.sharpened.desc; keep numbers exactly."
 	},
 	"boon.sharpened.evo.desc": {
-		"note": "Effect line of \"Executioner\", the evolved form of the boon \"Sharpened\" (Evolution draft card, build list). Terse game-rules style; keep numbers exactly. A \"nova\" is a burst that wipes nearby enemy bullets; \"bolts\", \"shards\" and \"sparks\" are small projectiles."
+		"note": "Effect line of \"Executioner\", the evolved form of the boon \"Sharpened\" (Evolution draft card, build list). Terse game-rules style; keep numbers exactly. A \"nova\" is a burst that wipes nearby enemy bullets; \"sparks\" are small projectiles."
 	},
 	"boon.sharpened.evo.name": {
 		"note": "Name of the evolved form of the boon \"Sharpened\" (at level III it turns into this stronger version; effect: \"+75% damage; enemies at 20% health die on the next hit\"). Shown on the Evolution draft card and in toasts. Short and dramatic, title case; glossary term.",
@@ -397,7 +397,7 @@
 		"note": "Effect line of the boon \"Slippery\" at level II (shown on its Upgrade draft card, with the level I line under it as \"was: ...\"). Same terse style as boon.slippery.desc; keep numbers exactly."
 	},
 	"boon.slippery.evo.desc": {
-		"note": "Effect line of \"Phantom Step\", the evolved form of the boon \"Slippery\" (Evolution draft card, build list). Terse game-rules style; keep numbers exactly. A \"nova\" is a burst that wipes nearby enemy bullets; \"bolts\", \"shards\" and \"sparks\" are small projectiles."
+		"note": "Effect line of \"Phantom Step\", the evolved form of the boon \"Slippery\" (Evolution draft card, build list). Terse game-rules style; keep numbers exactly. A \"nova\" is a burst that wipes nearby enemy bullets; \"sparks\" are small projectiles."
 	},
 	"boon.slippery.evo.name": {
 		"note": "Name of the evolved form of the boon \"Slippery\" (at level III it turns into this stronger version; effect: \"Double roll invulnerability; bullets you roll through vanish\"). Shown on the Evolution draft card and in toasts. Short and dramatic, title case; glossary term.",
@@ -412,24 +412,24 @@
 		"max": 20
 	},
 	"boon.soulShards.desc": {
-		"note": "Effect line of the boon \"Soul Shards\" on its draft card (wraps over two or three lines of a 240 px card) and in the build list. Terse game-rules style: keep numbers, % and units (\"s\" = seconds) exactly. A \"heart\" is one unit of health; \"combo\" the kill-streak multiplier; \"graze\" a bullet skimming past without hitting."
+		"note": "Effect line of the boon \"Soul Projectiles\" on its draft card (wraps over two or three lines of a 240 px card) and in the build list. Terse game-rules style: keep numbers, % and units (\"s\" = seconds) exactly. A \"heart\" is one unit of health; \"combo\" the kill-streak multiplier; \"graze\" a bullet skimming past without hitting."
 	},
 	"boon.soulShards.desc.2": {
-		"note": "Effect line of the boon \"Soul Shards\" at level II (shown on its Upgrade draft card, with the level I line under it as \"was: ...\"). Same terse style as boon.soulShards.desc; keep numbers exactly."
+		"note": "Effect line of the boon \"Soul Projectiles\" at level II (shown on its Upgrade draft card, with the level I line under it as \"was: ...\"). Same terse style as boon.soulShards.desc; keep numbers exactly."
 	},
 	"boon.soulShards.evo.desc": {
-		"note": "Effect line of \"Soul Swarm\", the evolved form of the boon \"Soul Shards\" (Evolution draft card, build list). Terse game-rules style; keep numbers exactly. A \"nova\" is a burst that wipes nearby enemy bullets; \"bolts\", \"shards\" and \"sparks\" are small projectiles."
+		"note": "Effect line of \"Soul Swarm\", the evolved form of the boon \"Soul Projectiles\" (Evolution draft card, build list). Terse game-rules style; keep numbers exactly. A \"nova\" is a burst that wipes nearby enemy bullets; \"sparks\" are small projectiles."
 	},
 	"boon.soulShards.evo.name": {
-		"note": "Name of the evolved form of the boon \"Soul Shards\" (at level III it turns into this stronger version; effect: \"4 shards that seek and pierce\"). Shown on the Evolution draft card and in toasts. Short and dramatic, title case; glossary term.",
+		"note": "Name of the evolved form of the boon \"Soul Projectiles\" (at level III it turns into this stronger version; effect: \"4 projectiles that seek and pierce\"). Shown on the Evolution draft card and in toasts. Short and dramatic, title case; glossary term.",
 		"max": 20
 	},
 	"boon.soulShards.icon": {
-		"note": "Icon label of the boon \"Soul Shards\": 3-letter abbreviation drawn inside a tiny 26 px icon square (12 px text) in the owned-items row and the build list. Use at most 3 Latin letters, or 1-2 characters in Chinese / Japanese / Korean / Thai / Hindi / Arabic; any short, recognisable abbreviation of the name works (it doesn't have to match the English letters).",
+		"note": "Icon label of the boon \"Soul Projectiles\": 3-letter abbreviation drawn inside a tiny 26 px icon square (12 px text) in the owned-items row and the build list. Use at most 3 Latin letters, or 1-2 characters in Chinese / Japanese / Korean / Thai / Hindi / Arabic; any short, recognisable abbreviation of the name works (it doesn't have to match the English letters).",
 		"max": 3
 	},
 	"boon.soulShards.name": {
-		"note": "Name of a boon (a power-up kept for the rest of the run, picked from a draft of cards); its effect: \"Kills release 2 shards at the nearest enemies\". Shown as a draft card's one-line title (24 px text on a 240 px card, no wrapping), in toasts, and in the build list. Short and flavourful, title case; glossary term.",
+		"note": "Name of a boon (a power-up kept for the rest of the run, picked from a draft of cards); its effect: \"Kills release 2 projectiles at the nearest enemies\". Shown as a draft card's one-line title (24 px text on a 240 px card, no wrapping), in toasts, and in the build list. Short and flavourful, title case; glossary term.",
 		"max": 20
 	},
 	"boon.swiftStrikes.desc": {
@@ -439,13 +439,13 @@
 		"note": "Effect line of the boon \"Swift Strikes\" at level II (shown on its Upgrade draft card, with the level I line under it as \"was: ...\"). Same terse style as boon.swiftStrikes.desc; keep numbers exactly."
 	},
 	"boon.swiftStrikes.evo.desc": {
-		"note": "Effect line of \"Flurry\", the evolved form of the boon \"Swift Strikes\" (Evolution draft card, build list). Terse game-rules style; keep numbers exactly. A \"nova\" is a burst that wipes nearby enemy bullets; \"bolts\", \"shards\" and \"sparks\" are small projectiles."
+		"note": "Effect line of \"Flurry\", the evolved form of the boon \"Swift Strikes\" (Evolution draft card, build list). Terse game-rules style; keep numbers exactly. A \"nova\" is a burst that wipes nearby enemy bullets; \"sparks\" are small projectiles."
 	},
 	"boon.swiftStrikes.evo.desc.archer": {
-		"note": "Per-character version of \"boon.swiftStrikes.evo.desc\": shown instead of it when the local player plays the Archer (the character with the bow (a stream of arrows and a charged shot) and a longer roll). Same style and terms as \"boon.swiftStrikes.evo.desc\"; keep numbers exactly. Base line's note: Effect line of \"Flurry\", the evolved form of the boon \"Swift Strikes\" (Evolution draft card, build list). Terse game-rules style; keep numbers exactly. A \"nova\" is a burst that wipes nearby enemy bullets; \"bolts\", \"shards\" and \"sparks\" are small projectiles."
+		"note": "Per-character version of \"boon.swiftStrikes.evo.desc\": shown instead of it when the local player plays the Archer (the character with the bow (a stream of arrows and a charged shot) and a longer roll). Same style and terms as \"boon.swiftStrikes.evo.desc\"; keep numbers exactly. Base line's note: Effect line of \"Flurry\", the evolved form of the boon \"Swift Strikes\" (Evolution draft card, build list). Terse game-rules style; keep numbers exactly. A \"nova\" is a burst that wipes nearby enemy bullets; \"sparks\" are small projectiles."
 	},
 	"boon.swiftStrikes.evo.name": {
-		"note": "Name of the evolved form of the boon \"Swift Strikes\" (at level III it turns into this stronger version; effect: \"40% faster; finishers release a crescent of bolts\"). Shown on the Evolution draft card and in toasts. Short and dramatic, title case; glossary term.",
+		"note": "Name of the evolved form of the boon \"Swift Strikes\" (at level III it turns into this stronger version; effect: \"40% faster; finishers release a crescent of projectiles\"). Shown on the Evolution draft card and in toasts. Short and dramatic, title case; glossary term.",
 		"max": 20
 	},
 	"boon.swiftStrikes.icon": {
@@ -463,10 +463,10 @@
 		"note": "Effect line of the boon \"Volatile\" at level II (shown on its Upgrade draft card, with the level I line under it as \"was: ...\"). Same terse style as boon.volatile.desc; keep numbers exactly."
 	},
 	"boon.volatile.evo.desc": {
-		"note": "Effect line of \"Cataclysm\", the evolved form of the boon \"Volatile\" (Evolution draft card, build list). Terse game-rules style; keep numbers exactly. A \"nova\" is a burst that wipes nearby enemy bullets; \"bolts\", \"shards\" and \"sparks\" are small projectiles."
+		"note": "Effect line of \"Cataclysm\", the evolved form of the boon \"Volatile\" (Evolution draft card, build list). Terse game-rules style; keep numbers exactly. A \"nova\" is a burst that wipes nearby enemy bullets; \"sparks\" are small projectiles."
 	},
 	"boon.volatile.evo.name": {
-		"note": "Name of the evolved form of the boon \"Volatile\" (at level III it turns into this stronger version; effect: \"16 piercing bolts\"). Shown on the Evolution draft card and in toasts. Short and dramatic, title case; glossary term.",
+		"note": "Name of the evolved form of the boon \"Volatile\" (at level III it turns into this stronger version; effect: \"16 piercing projectiles\"). Shown on the Evolution draft card and in toasts. Short and dramatic, title case; glossary term.",
 		"max": 20
 	},
 	"boon.volatile.icon": {
@@ -474,7 +474,7 @@
 		"max": 3
 	},
 	"boon.volatile.name": {
-		"note": "Name of a boon (a power-up kept for the rest of the run, picked from a draft of cards); its effect: \"Enemies you kill burst into a ring of 8 bolts\". Shown as a draft card's one-line title (24 px text on a 240 px card, no wrapping), in toasts, and in the build list. Short and flavourful, title case; glossary term.",
+		"note": "Name of a boon (a power-up kept for the rest of the run, picked from a draft of cards); its effect: \"Enemies you kill burst into a ring of 8 projectiles\". Shown as a draft card's one-line title (24 px text on a 240 px card, no wrapping), in toasts, and in the build list. Short and flavourful, title case; glossary term.",
 		"max": 20
 	},
 	"boon.warding.desc": {
@@ -484,7 +484,7 @@
 		"note": "Effect line of the boon \"Warding\" at level II (shown on its Upgrade draft card, with the level I line under it as \"was: ...\"). Same terse style as boon.warding.desc; keep numbers exactly."
 	},
 	"boon.warding.evo.desc": {
-		"note": "Effect line of \"Bulwark\", the evolved form of the boon \"Warding\" (Evolution draft card, build list). Terse game-rules style; keep numbers exactly. A \"nova\" is a burst that wipes nearby enemy bullets; \"bolts\", \"shards\" and \"sparks\" are small projectiles."
+		"note": "Effect line of \"Bulwark\", the evolved form of the boon \"Warding\" (Evolution draft card, build list). Terse game-rules style; keep numbers exactly. A \"nova\" is a burst that wipes nearby enemy bullets; \"sparks\" are small projectiles."
 	},
 	"boon.warding.evo.name": {
 		"note": "Name of the evolved form of the boon \"Warding\" (at level III it turns into this stronger version; effect: \"A breaking pip releases a nova that clears bullets\"). Shown on the Evolution draft card and in toasts. Short and dramatic, title case; glossary term.",
@@ -505,7 +505,7 @@
 		"note": "Effect line of the boon \"Wrecker\" at level II (shown on its Upgrade draft card, with the level I line under it as \"was: ...\"). Same terse style as boon.wrecker.desc; keep numbers exactly."
 	},
 	"boon.wrecker.evo.desc": {
-		"note": "Effect line of \"Demolition\", the evolved form of the boon \"Wrecker\" (Evolution draft card, build list). Terse game-rules style; keep numbers exactly. A \"nova\" is a burst that wipes nearby enemy bullets; \"bolts\", \"shards\" and \"sparks\" are small projectiles. \"Pieces\" are the breakable crates and barrels in rooms; \"splinters\" are small projectiles; to \"roll\" is the player's dodge."
+		"note": "Effect line of \"Demolition\", the evolved form of the boon \"Wrecker\" (Evolution draft card, build list). Terse game-rules style; keep numbers exactly. A \"nova\" is a burst that wipes nearby enemy bullets; \"sparks\" are small projectiles. \"Pieces\" are the breakable crates and barrels in rooms; \"splinters\" are small projectiles; to \"roll\" is the player's dodge."
 	},
 	"boon.wrecker.evo.name": {
 		"note": "Name of the evolved form of the boon \"Wrecker\" (at level III it turns into this stronger version; effect: \"Pieces you break explode and set off pieces nearby\"). Shown on the Evolution draft card and in toasts. Short and dramatic, title case; glossary term.",
@@ -594,11 +594,11 @@
 		"note": "Name of a breakable decor object (a wooden crate the player can smash for a few points). Reserved: required by the theme contract inherited from the original web build, but not shown in the current Roblox build; translate it as a plain name anyway."
 	},
 	"character.archer.line.1": {
-		"note": "Character screen: the first of two summary lines on the Archer's card, under the name. The Archer fires a stream of arrows with a bow, and holding the alternate attack charges a stronger shot; keep \"Bow\" as the weapon's name. One short sentence.",
+		"note": "Character screen: the first of two summary lines on the Archer's card, under the name. The Archer fires a stream of arrows with a bow, and holding the alternate attack charges a stronger shot; \"pew, pew\" is a playful imitation of arrows firing (use the language's own playful sound word); keep \"Bow\" as the weapon's name. One short sentence.",
 		"max": 48
 	},
 	"character.archer.line.2": {
-		"note": "Character screen: the second summary line on the Archer's card. The Archer's dodge roll goes farther and protects a little longer than the Knight's. One short sentence.",
+		"note": "Character screen: the second summary line on the Archer's card. The Archer's dodge roll goes farther and protects a little longer than the Knight's (\"better agility\"), but it has one heart less (\"less sturdy\"). One short sentence.",
 		"max": 40
 	},
 	"character.knight.line.1": {
@@ -1244,7 +1244,7 @@
 		"max": 14
 	},
 	"duo.blazingTrail.desc": {
-		"note": "Effect line of the Duo boon \"Blazing Trail\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of bolts."
+		"note": "Effect line of the Duo boon \"Blazing Trail\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of projectiles."
 	},
 	"duo.blazingTrail.icon": {
 		"note": "Icon label of the Duo boon \"Blazing Trail\": 3-letter abbreviation drawn inside a tiny 26 px icon square (12 px text) in the owned-items row and the build list. Use at most 3 Latin letters, or 1-2 characters in Chinese / Japanese / Korean / Thai / Hindi / Arabic; any short, recognisable abbreviation of the name works (it doesn't have to match the English letters).",
@@ -1255,7 +1255,7 @@
 		"max": 20
 	},
 	"duo.chainReaction.desc": {
-		"note": "Effect line of the Duo boon \"Chain Reaction\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of bolts."
+		"note": "Effect line of the Duo boon \"Chain Reaction\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of projectiles."
 	},
 	"duo.chainReaction.icon": {
 		"note": "Icon label of the Duo boon \"Chain Reaction\": 3-letter abbreviation drawn inside a tiny 26 px icon square (12 px text) in the owned-items row and the build list. Use at most 3 Latin letters, or 1-2 characters in Chinese / Japanese / Korean / Thai / Hindi / Arabic; any short, recognisable abbreviation of the name works (it doesn't have to match the English letters).",
@@ -1266,10 +1266,10 @@
 		"max": 20
 	},
 	"duo.citadel.desc": {
-		"note": "Effect line of the Duo boon \"Citadel\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of bolts. An armor \"pip\" is one unit of armor that absorbs a whole hit; the \"guard\" is the sword's block; a \"brace\" is Bastion restoring a pip once a room's guards and rolls have stopped 10 bullets."
+		"note": "Effect line of the Duo boon \"Citadel\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of projectiles. An armor \"pip\" is one unit of armor that absorbs a whole hit; the \"guard\" is the sword's block; a \"brace\" is Bastion restoring a pip once a room's guards and rolls have stopped 10 bullets."
 	},
 	"duo.citadel.desc.archer": {
-		"note": "Per-character version of \"duo.citadel.desc\": shown instead of it when the local player plays the Archer (the character with the bow (a stream of arrows and a charged shot) and a longer roll). Same style and terms as \"duo.citadel.desc\"; keep numbers exactly. Base line's note: Effect line of the Duo boon \"Citadel\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of bolts. An armor \"pip\" is one unit of armor that absorbs a whole hit; the \"guard\" is the sword's block; a \"brace\" is Bastion restoring a pip once a room's guards and rolls have stopped 10 bullets."
+		"note": "Per-character version of \"duo.citadel.desc\": shown instead of it when the local player plays the Archer (the character with the bow (a stream of arrows and a charged shot) and a longer roll). Same style and terms as \"duo.citadel.desc\"; keep numbers exactly. Base line's note: Effect line of the Duo boon \"Citadel\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of projectiles. An armor \"pip\" is one unit of armor that absorbs a whole hit; the \"guard\" is the sword's block; a \"brace\" is Bastion restoring a pip once a room's guards and rolls have stopped 10 bullets."
 	},
 	"duo.citadel.icon": {
 		"note": "Icon label of the Duo boon \"Citadel\": 3-letter abbreviation drawn inside a tiny 26 px icon square (12 px text) in the owned-items row and the build list. Use at most 3 Latin letters, or 1-2 characters in Chinese / Japanese / Korean / Thai / Hindi / Arabic; any short, recognisable abbreviation of the name works (it doesn't have to match the English letters).",
@@ -1280,18 +1280,18 @@
 		"max": 20
 	},
 	"duo.closeCall.desc": {
-		"note": "Effect line of the Duo boon \"Close Call\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of bolts."
+		"note": "Effect line of the Duo boon \"Close Call\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of projectiles."
 	},
 	"duo.closeCall.icon": {
 		"note": "Icon label of the Duo boon \"Close Call\": 3-letter abbreviation drawn inside a tiny 26 px icon square (12 px text) in the owned-items row and the build list. Use at most 3 Latin letters, or 1-2 characters in Chinese / Japanese / Korean / Thai / Hindi / Arabic; any short, recognisable abbreviation of the name works (it doesn't have to match the English letters).",
 		"max": 3
 	},
 	"duo.closeCall.name": {
-		"note": "Name of a Duo boon (a special boon offered when the player owns two boons that combine); its effect: \"Every 3rd graze releases a shard\". Shown as a draft card's one-line title (24 px text on a 240 px card, no wrapping), in toasts and the build list. Title case; glossary term.",
+		"note": "Name of a Duo boon (a special boon offered when the player owns two boons that combine); its effect: \"Every 3rd graze releases a projectile\". Shown as a draft card's one-line title (24 px text on a 240 px card, no wrapping), in toasts and the build list. Title case; glossary term.",
 		"max": 20
 	},
 	"duo.conductor.desc": {
-		"note": "Effect line of the Duo boon \"Conductor\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of bolts."
+		"note": "Effect line of the Duo boon \"Conductor\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of projectiles."
 	},
 	"duo.conductor.icon": {
 		"note": "Icon label of the Duo boon \"Conductor\": 3-letter abbreviation drawn inside a tiny 26 px icon square (12 px text) in the owned-items row and the build list. Use at most 3 Latin letters, or 1-2 characters in Chinese / Japanese / Korean / Thai / Hindi / Arabic; any short, recognisable abbreviation of the name works (it doesn't have to match the English letters).",
@@ -1302,7 +1302,7 @@
 		"max": 20
 	},
 	"duo.dragonBolt.desc": {
-		"note": "Effect line of the Duo boon \"Dragon Bolt\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of bolts. An armor \"pip\" is one unit of armor; the \"guard\" is the sword's block; a \"brace\" is Bastion restoring a pip once a room's guards and rolls have stopped 10 bullets; a \"charged arrow\" is the bow's heavy shot; \"pieces\" are breakable crates and barrels; a \"finisher\" is the sword combo's third, strongest swing; \"combo\" the kill-streak multiplier."
+		"note": "Effect line of the Duo boon \"Dragon Bolt\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of projectiles. An armor \"pip\" is one unit of armor; the \"guard\" is the sword's block; a \"brace\" is Bastion restoring a pip once a room's guards and rolls have stopped 10 bullets; a \"charged arrow\" is the bow's heavy shot; \"pieces\" are breakable crates and barrels; a \"finisher\" is the sword combo's third, strongest swing; \"combo\" the kill-streak multiplier."
 	},
 	"duo.dragonBolt.icon": {
 		"note": "Icon label of the Duo boon \"Dragon Bolt\": 3-letter abbreviation drawn inside a tiny 26 px icon square (12 px text) in the owned-items row and the build list. Use at most 3 Latin letters, or 1-2 characters in Chinese / Japanese / Korean / Thai / Hindi / Arabic; any short, recognisable abbreviation of the name works (it doesn't have to match the English letters).",
@@ -1313,7 +1313,7 @@
 		"max": 20
 	},
 	"duo.fireArrows.desc": {
-		"note": "Effect line of the Duo boon \"Fire Arrows\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of bolts."
+		"note": "Effect line of the Duo boon \"Fire Arrows\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of projectiles."
 	},
 	"duo.fireArrows.icon": {
 		"note": "Icon label of the Duo boon \"Fire Arrows\": 3-letter abbreviation drawn inside a tiny 26 px icon square (12 px text) in the owned-items row and the build list. Use at most 3 Latin letters, or 1-2 characters in Chinese / Japanese / Korean / Thai / Hindi / Arabic; any short, recognisable abbreviation of the name works (it doesn't have to match the English letters).",
@@ -1324,13 +1324,13 @@
 		"max": 20
 	},
 	"duo.fullHeart.desc": {
-		"note": "Effect line of the Duo boon \"Full Heart\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of bolts. An armor \"pip\" is one unit of armor; the \"guard\" is the sword's block; a \"brace\" is Bastion restoring a pip once a room's guards and rolls have stopped 10 bullets; a \"charged arrow\" is the bow's heavy shot; \"pieces\" are breakable crates and barrels; a \"finisher\" is the sword combo's third, strongest swing; \"combo\" the kill-streak multiplier."
+		"note": "Effect line of the Duo boon \"Full Heart\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of projectiles. An armor \"pip\" is one unit of armor; the \"guard\" is the sword's block; a \"brace\" is Bastion restoring a pip once a room's guards and rolls have stopped 10 bullets; a \"charged arrow\" is the bow's heavy shot; \"pieces\" are breakable crates and barrels; a \"finisher\" is the sword combo's third, strongest swing; \"combo\" the kill-streak multiplier."
 	},
 	"duo.fullHeart.desc.archer": {
-		"note": "Per-character version of \"duo.fullHeart.desc\": shown instead of it when the local player plays the Archer (the character with the bow (a stream of arrows and a charged shot) and a longer roll). Same style and terms as \"duo.fullHeart.desc\"; keep numbers exactly. Base line's note: Effect line of the Duo boon \"Full Heart\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of bolts. An armor \"pip\" is one unit of armor; the \"guard\" is the sword's block; a \"brace\" is Bastion restoring a pip once a room's guards and rolls have stopped 10 bullets; a \"charged arrow\" is the bow's heavy shot; \"pieces\" are breakable crates and barrels; a \"finisher\" is the sword combo's third, strongest swing; \"combo\" the kill-streak multiplier."
+		"note": "Per-character version of \"duo.fullHeart.desc\": shown instead of it when the local player plays the Archer (the character with the bow (a stream of arrows and a charged shot) and a longer roll). Same style and terms as \"duo.fullHeart.desc\"; keep numbers exactly. Base line's note: Effect line of the Duo boon \"Full Heart\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of projectiles. An armor \"pip\" is one unit of armor; the \"guard\" is the sword's block; a \"brace\" is Bastion restoring a pip once a room's guards and rolls have stopped 10 bullets; a \"charged arrow\" is the bow's heavy shot; \"pieces\" are breakable crates and barrels; a \"finisher\" is the sword combo's third, strongest swing; \"combo\" the kill-streak multiplier."
 	},
 	"duo.fullHeart.desc.knight": {
-		"note": "Per-character version of \"duo.fullHeart.desc\": shown instead of it when the local player plays the Knight (the character with the sword (combo, finishers, the guard that blocks bullets)). Same style and terms as \"duo.fullHeart.desc\"; keep numbers exactly. Base line's note: Effect line of the Duo boon \"Full Heart\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of bolts. An armor \"pip\" is one unit of armor; the \"guard\" is the sword's block; a \"brace\" is Bastion restoring a pip once a room's guards and rolls have stopped 10 bullets; a \"charged arrow\" is the bow's heavy shot; \"pieces\" are breakable crates and barrels; a \"finisher\" is the sword combo's third, strongest swing; \"combo\" the kill-streak multiplier."
+		"note": "Per-character version of \"duo.fullHeart.desc\": shown instead of it when the local player plays the Knight (the character with the sword (combo, finishers, the guard that blocks bullets)). Same style and terms as \"duo.fullHeart.desc\"; keep numbers exactly. Base line's note: Effect line of the Duo boon \"Full Heart\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of projectiles. An armor \"pip\" is one unit of armor; the \"guard\" is the sword's block; a \"brace\" is Bastion restoring a pip once a room's guards and rolls have stopped 10 bullets; a \"charged arrow\" is the bow's heavy shot; \"pieces\" are breakable crates and barrels; a \"finisher\" is the sword combo's third, strongest swing; \"combo\" the kill-streak multiplier."
 	},
 	"duo.fullHeart.icon": {
 		"note": "Icon label of the Duo boon \"Full Heart\": 3-letter abbreviation drawn inside a tiny 26 px icon square (12 px text) in the owned-items row and the build list. Use at most 3 Latin letters, or 1-2 characters in Chinese / Japanese / Korean / Thai / Hindi / Arabic; any short, recognisable abbreviation of the name works (it doesn't have to match the English letters).",
@@ -1341,7 +1341,7 @@
 		"max": 20
 	},
 	"duo.goldRush.desc": {
-		"note": "Effect line of the Duo boon \"Gold Rush\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of bolts."
+		"note": "Effect line of the Duo boon \"Gold Rush\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of projectiles."
 	},
 	"duo.goldRush.icon": {
 		"note": "Icon label of the Duo boon \"Gold Rush\": 3-letter abbreviation drawn inside a tiny 26 px icon square (12 px text) in the owned-items row and the build list. Use at most 3 Latin letters, or 1-2 characters in Chinese / Japanese / Korean / Thai / Hindi / Arabic; any short, recognisable abbreviation of the name works (it doesn't have to match the English letters).",
@@ -1352,7 +1352,7 @@
 		"max": 20
 	},
 	"duo.happyHour.desc": {
-		"note": "Effect line of the Duo boon \"Happy Hour\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of bolts. An armor \"pip\" is one unit of armor; the \"guard\" is the sword's block; a \"brace\" is Bastion restoring a pip once a room's guards and rolls have stopped 10 bullets; a \"charged arrow\" is the bow's heavy shot; \"pieces\" are breakable crates and barrels; a \"finisher\" is the sword combo's third, strongest swing; \"combo\" the kill-streak multiplier."
+		"note": "Effect line of the Duo boon \"Happy Hour\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of projectiles. An armor \"pip\" is one unit of armor; the \"guard\" is the sword's block; a \"brace\" is Bastion restoring a pip once a room's guards and rolls have stopped 10 bullets; a \"charged arrow\" is the bow's heavy shot; \"pieces\" are breakable crates and barrels; a \"finisher\" is the sword combo's third, strongest swing; \"combo\" the kill-streak multiplier."
 	},
 	"duo.happyHour.icon": {
 		"note": "Icon label of the Duo boon \"Happy Hour\": 3-letter abbreviation drawn inside a tiny 26 px icon square (12 px text) in the owned-items row and the build list. Use at most 3 Latin letters, or 1-2 characters in Chinese / Japanese / Korean / Thai / Hindi / Arabic; any short, recognisable abbreviation of the name works (it doesn't have to match the English letters).",
@@ -1363,7 +1363,7 @@
 		"max": 20
 	},
 	"duo.powderKeg.desc": {
-		"note": "Effect line of the Duo boon \"Powder Keg\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of bolts. An armor \"pip\" is one unit of armor; the \"guard\" is the sword's block; a \"brace\" is Bastion restoring a pip once a room's guards and rolls have stopped 10 bullets; a \"charged arrow\" is the bow's heavy shot; \"pieces\" are breakable crates and barrels; a \"finisher\" is the sword combo's third, strongest swing; \"combo\" the kill-streak multiplier."
+		"note": "Effect line of the Duo boon \"Powder Keg\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of projectiles. An armor \"pip\" is one unit of armor; the \"guard\" is the sword's block; a \"brace\" is Bastion restoring a pip once a room's guards and rolls have stopped 10 bullets; a \"charged arrow\" is the bow's heavy shot; \"pieces\" are breakable crates and barrels; a \"finisher\" is the sword combo's third, strongest swing; \"combo\" the kill-streak multiplier."
 	},
 	"duo.powderKeg.icon": {
 		"note": "Icon label of the Duo boon \"Powder Keg\": 3-letter abbreviation drawn inside a tiny 26 px icon square (12 px text) in the owned-items row and the build list. Use at most 3 Latin letters, or 1-2 characters in Chinese / Japanese / Korean / Thai / Hindi / Arabic; any short, recognisable abbreviation of the name works (it doesn't have to match the English letters).",
@@ -1374,7 +1374,7 @@
 		"max": 20
 	},
 	"duo.rebuke.desc": {
-		"note": "Effect line of the Duo boon \"Rebuke\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of bolts. An armor \"pip\" is one unit of armor; the \"guard\" is the sword's block; a \"brace\" is Bastion restoring a pip once a room's guards and rolls have stopped 10 bullets; a \"charged arrow\" is the bow's heavy shot; \"pieces\" are breakable crates and barrels; a \"finisher\" is the sword combo's third, strongest swing; \"combo\" the kill-streak multiplier."
+		"note": "Effect line of the Duo boon \"Rebuke\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of projectiles. An armor \"pip\" is one unit of armor; the \"guard\" is the sword's block; a \"brace\" is Bastion restoring a pip once a room's guards and rolls have stopped 10 bullets; a \"charged arrow\" is the bow's heavy shot; \"pieces\" are breakable crates and barrels; a \"finisher\" is the sword combo's third, strongest swing; \"combo\" the kill-streak multiplier."
 	},
 	"duo.rebuke.icon": {
 		"note": "Icon label of the Duo boon \"Rebuke\": 3-letter abbreviation drawn inside a tiny 26 px icon square (12 px text) in the owned-items row and the build list. Use at most 3 Latin letters, or 1-2 characters in Chinese / Japanese / Korean / Thai / Hindi / Arabic; any short, recognisable abbreviation of the name works (it doesn't have to match the English letters).",
@@ -1385,18 +1385,18 @@
 		"max": 20
 	},
 	"duo.shrapnel.desc": {
-		"note": "Effect line of the Duo boon \"Shrapnel\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of bolts."
+		"note": "Effect line of the Duo boon \"Shrapnel\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of projectiles."
 	},
 	"duo.shrapnel.icon": {
 		"note": "Icon label of the Duo boon \"Shrapnel\": 3-letter abbreviation drawn inside a tiny 26 px icon square (12 px text) in the owned-items row and the build list. Use at most 3 Latin letters, or 1-2 characters in Chinese / Japanese / Korean / Thai / Hindi / Arabic; any short, recognisable abbreviation of the name works (it doesn't have to match the English letters).",
 		"max": 3
 	},
 	"duo.shrapnel.name": {
-		"note": "Name of a Duo boon (a special boon offered when the player owns two boons that combine); its effect: \"Burst bolts hit harder and pierce\". Shown as a draft card's one-line title (24 px text on a 240 px card, no wrapping), in toasts and the build list. Title case; glossary term.",
+		"note": "Name of a Duo boon (a special boon offered when the player owns two boons that combine); its effect: \"Burst projectiles hit harder and pierce\". Shown as a draft card's one-line title (24 px text on a 240 px card, no wrapping), in toasts and the build list. Title case; glossary term.",
 		"max": 20
 	},
 	"duo.skewer.desc": {
-		"note": "Effect line of the Duo boon \"Skewer\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of bolts. \"Overkill\" is the damage left over from a kill, which jumps on to the next enemy as a \"streak\"."
+		"note": "Effect line of the Duo boon \"Skewer\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of projectiles. \"Overkill\" is the damage left over from a kill, which jumps on to the next enemy as a \"streak\"."
 	},
 	"duo.skewer.icon": {
 		"note": "Icon label of the Duo boon \"Skewer\": 3-letter abbreviation drawn inside a tiny 26 px icon square (12 px text) in the owned-items row and the build list. Use at most 3 Latin letters, or 1-2 characters in Chinese / Japanese / Korean / Thai / Hindi / Arabic; any short, recognisable abbreviation of the name works (it doesn't have to match the English letters).",
@@ -1407,7 +1407,7 @@
 		"max": 20
 	},
 	"duo.stillwater.desc": {
-		"note": "Effect line of the Duo boon \"Stillwater\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of bolts. An armor \"pip\" is one unit of armor; the \"guard\" is the sword's block; a \"brace\" is Bastion restoring a pip once a room's guards and rolls have stopped 10 bullets; a \"charged arrow\" is the bow's heavy shot; \"pieces\" are breakable crates and barrels; a \"finisher\" is the sword combo's third, strongest swing; \"combo\" the kill-streak multiplier."
+		"note": "Effect line of the Duo boon \"Stillwater\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of projectiles. An armor \"pip\" is one unit of armor; the \"guard\" is the sword's block; a \"brace\" is Bastion restoring a pip once a room's guards and rolls have stopped 10 bullets; a \"charged arrow\" is the bow's heavy shot; \"pieces\" are breakable crates and barrels; a \"finisher\" is the sword combo's third, strongest swing; \"combo\" the kill-streak multiplier."
 	},
 	"duo.stillwater.icon": {
 		"note": "Icon label of the Duo boon \"Stillwater\": 3-letter abbreviation drawn inside a tiny 26 px icon square (12 px text) in the owned-items row and the build list. Use at most 3 Latin letters, or 1-2 characters in Chinese / Japanese / Korean / Thai / Hindi / Arabic; any short, recognisable abbreviation of the name works (it doesn't have to match the English letters).",
@@ -1418,7 +1418,7 @@
 		"max": 20
 	},
 	"duo.stoneHeart.desc": {
-		"note": "Effect line of the Duo boon \"Stone Heart\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of bolts. An armor \"pip\" is one unit of armor that absorbs a whole hit; the \"guard\" is the sword's block; a \"brace\" is Bastion restoring a pip once a room's guards and rolls have stopped 10 bullets."
+		"note": "Effect line of the Duo boon \"Stone Heart\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of projectiles. An armor \"pip\" is one unit of armor that absorbs a whole hit; the \"guard\" is the sword's block; a \"brace\" is Bastion restoring a pip once a room's guards and rolls have stopped 10 bullets."
 	},
 	"duo.stoneHeart.icon": {
 		"note": "Icon label of the Duo boon \"Stone Heart\": 3-letter abbreviation drawn inside a tiny 26 px icon square (12 px text) in the owned-items row and the build list. Use at most 3 Latin letters, or 1-2 characters in Chinese / Japanese / Korean / Thai / Hindi / Arabic; any short, recognisable abbreviation of the name works (it doesn't have to match the English letters).",
@@ -1429,13 +1429,13 @@
 		"max": 20
 	},
 	"duo.stormBlade.desc": {
-		"note": "Effect line of the Duo boon \"Storm Blade\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of bolts."
+		"note": "Effect line of the Duo boon \"Storm Blade\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of projectiles."
 	},
 	"duo.stormBlade.desc.archer": {
-		"note": "Per-character version of \"duo.stormBlade.desc\": shown instead of it when the local player plays the Archer (the character with the bow (a stream of arrows and a charged shot) and a longer roll). Same style and terms as \"duo.stormBlade.desc\"; keep numbers exactly. Base line's note: Effect line of the Duo boon \"Storm Blade\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of bolts."
+		"note": "Per-character version of \"duo.stormBlade.desc\": shown instead of it when the local player plays the Archer (the character with the bow (a stream of arrows and a charged shot) and a longer roll). Same style and terms as \"duo.stormBlade.desc\"; keep numbers exactly. Base line's note: Effect line of the Duo boon \"Storm Blade\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of projectiles."
 	},
 	"duo.stormBlade.desc.knight": {
-		"note": "Per-character version of \"duo.stormBlade.desc\": shown instead of it when the local player plays the Knight (the character with the sword (combo, finishers, the guard that blocks bullets)). Same style and terms as \"duo.stormBlade.desc\"; keep numbers exactly. Base line's note: Effect line of the Duo boon \"Storm Blade\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of bolts."
+		"note": "Per-character version of \"duo.stormBlade.desc\": shown instead of it when the local player plays the Knight (the character with the sword (combo, finishers, the guard that blocks bullets)). Same style and terms as \"duo.stormBlade.desc\"; keep numbers exactly. Base line's note: Effect line of the Duo boon \"Storm Blade\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of projectiles."
 	},
 	"duo.stormBlade.icon": {
 		"note": "Icon label of the Duo boon \"Storm Blade\": 3-letter abbreviation drawn inside a tiny 26 px icon square (12 px text) in the owned-items row and the build list. Use at most 3 Latin letters, or 1-2 characters in Chinese / Japanese / Korean / Thai / Hindi / Arabic; any short, recognisable abbreviation of the name works (it doesn't have to match the English letters).",
@@ -1446,7 +1446,7 @@
 		"max": 20
 	},
 	"duo.supernova.desc": {
-		"note": "Effect line of the Duo boon \"Supernova\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of bolts. \"Overkill\" is the damage left over from a kill, which jumps on to the next enemy as a \"streak\"."
+		"note": "Effect line of the Duo boon \"Supernova\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of projectiles. \"Overkill\" is the damage left over from a kill, which jumps on to the next enemy as a \"streak\"."
 	},
 	"duo.supernova.icon": {
 		"note": "Icon label of the Duo boon \"Supernova\": 3-letter abbreviation drawn inside a tiny 26 px icon square (12 px text) in the owned-items row and the build list. Use at most 3 Latin letters, or 1-2 characters in Chinese / Japanese / Korean / Thai / Hindi / Arabic; any short, recognisable abbreviation of the name works (it doesn't have to match the English letters).",
@@ -1457,7 +1457,7 @@
 		"max": 20
 	},
 	"duo.thunderGuard.desc": {
-		"note": "Effect line of the Duo boon \"Thunder Guard\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of bolts. An armor \"pip\" is one unit of armor; the \"guard\" is the sword's block; a \"brace\" is Bastion restoring a pip once a room's guards and rolls have stopped 10 bullets; a \"charged arrow\" is the bow's heavy shot; \"pieces\" are breakable crates and barrels; a \"finisher\" is the sword combo's third, strongest swing; \"combo\" the kill-streak multiplier."
+		"note": "Effect line of the Duo boon \"Thunder Guard\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of projectiles. An armor \"pip\" is one unit of armor; the \"guard\" is the sword's block; a \"brace\" is Bastion restoring a pip once a room's guards and rolls have stopped 10 bullets; a \"charged arrow\" is the bow's heavy shot; \"pieces\" are breakable crates and barrels; a \"finisher\" is the sword combo's third, strongest swing; \"combo\" the kill-streak multiplier."
 	},
 	"duo.thunderGuard.icon": {
 		"note": "Icon label of the Duo boon \"Thunder Guard\": 3-letter abbreviation drawn inside a tiny 26 px icon square (12 px text) in the owned-items row and the build list. Use at most 3 Latin letters, or 1-2 characters in Chinese / Japanese / Korean / Thai / Hindi / Arabic; any short, recognisable abbreviation of the name works (it doesn't have to match the English letters).",
@@ -1468,7 +1468,7 @@
 		"max": 20
 	},
 	"duo.unshaken.desc": {
-		"note": "Effect line of the Duo boon \"Unshaken\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of bolts."
+		"note": "Effect line of the Duo boon \"Unshaken\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of projectiles."
 	},
 	"duo.unshaken.icon": {
 		"note": "Icon label of the Duo boon \"Unshaken\": 3-letter abbreviation drawn inside a tiny 26 px icon square (12 px text) in the owned-items row and the build list. Use at most 3 Latin letters, or 1-2 characters in Chinese / Japanese / Korean / Thai / Hindi / Arabic; any short, recognisable abbreviation of the name works (it doesn't have to match the English letters).",
@@ -1657,15 +1657,15 @@
 		"max": 12
 	},
 	"fx.settings.damageNumbers": {
-		"note": "Options screen, Juice tab: row label for floating damage numbers over hit enemies (On / Off). Label column 210 px; the row's choice buttons sit to its right.",
+		"note": "Options screen, VFX tab: row label for floating damage numbers over hit enemies (On / Off). Label column 210 px; the row's choice buttons sit to its right.",
 		"max": 24
 	},
 	"fx.settings.freezeFrame": {
-		"note": "Options screen, Juice tab: row label for a brief freeze of the action when an enemy is killed (On / Off). Label column 210 px; the row's choice buttons sit to its right.",
+		"note": "Options screen, VFX tab: row label for a brief freeze of the action when an enemy is killed (On / Off). Label column 210 px; the row's choice buttons sit to its right.",
 		"max": 24
 	},
 	"fx.settings.healthBars": {
-		"note": "Options screen, Juice tab: row label for when enemy health bars are shown. Label column 210 px; the row's choice buttons sit to its right.",
+		"note": "Options screen, VFX tab: row label for when enemy health bars are shown. Label column 210 px; the row's choice buttons sit to its right.",
 		"max": 24
 	},
 	"fx.settings.healthBars.always": {
@@ -1698,7 +1698,7 @@
 		"max": 10
 	},
 	"fx.settings.particles": {
-		"note": "Options screen, Juice tab: row label for the amount of particle effects. Label column 210 px; the row's choice buttons sit to its right.",
+		"note": "Options screen, VFX tab: row label for the amount of particle effects. Label column 210 px; the row's choice buttons sit to its right.",
 		"max": 24
 	},
 	"fx.settings.particles.high": {
@@ -1718,7 +1718,7 @@
 		"max": 10
 	},
 	"fx.settings.reducedMotion": {
-		"note": "Options screen, Juice tab: row label for the accessibility option that reduces flashing, shaking and moving effects (On / Off). Label column 210 px; the row's choice buttons sit to its right.",
+		"note": "Options screen, VFX tab: row label for the accessibility option that reduces flashing, shaking and moving effects (On / Off). Label column 210 px; the row's choice buttons sit to its right.",
 		"max": 24
 	},
 	"fx.settings.reset": {
@@ -1726,11 +1726,11 @@
 		"max": 24
 	},
 	"fx.settings.roomClear": {
-		"note": "Options screen, Juice tab: row label for the short celebration (slow motion and a CLEAR stamp) when a room is cleared of enemies. Label column 210 px; the row's choice buttons sit to its right.",
+		"note": "Options screen, VFX tab: row label for the short celebration (slow motion and a CLEAR stamp) when a room is cleared of enemies. Label column 210 px; the row's choice buttons sit to its right.",
 		"max": 24
 	},
 	"fx.settings.screenShake": {
-		"note": "Options screen, Juice tab: row label for camera shake on hits and explosions. Label column 210 px; the row's choice buttons sit to its right.",
+		"note": "Options screen, VFX tab: row label for camera shake on hits and explosions. Label column 210 px; the row's choice buttons sit to its right.",
 		"max": 24
 	},
 	"fx.settings.system": {
@@ -1740,7 +1740,7 @@
 		}
 	},
 	"fx.settings.title": {
-		"note": "Title of the visual-effects settings panel. \"Juice\" is game-design slang for screen shake, flashes, particles and similar feedback effects; translate the idea (\"Effects\", \"Game feel\") rather than the fruit. Same term as options.tab.juice."
+		"note": "Title of the visual-effects settings panel. \"Vfx\" is short for visual effects (screen shake, flashes, particles and similar feedback effects); use the usual short word or abbreviation for visual effects. Same term as options.tab.juice."
 	},
 	"fx.slam.text": {
 		"note": "Text written on the floor when a charged arrow (the Siege Bolt boon) that carried an enemy slams it into a wall, with a shockwave. ALL CAPS, one word, like the parry flash (fx.parry.text); keep capitals if the script has them.",
@@ -2322,7 +2322,7 @@
 		"max": 48,
 		"example": {
 			"evo": "Cataclysm",
-			"desc": "16 piercing bolts"
+			"desc": "16 piercing projectiles"
 		}
 	},
 	"hud.tip.kind.boon": {
@@ -2363,10 +2363,10 @@
 		}
 	},
 	"hud.tip.next": {
-		"note": "Item tooltip (a small box shown when the player hovers, focuses or taps an item they own in the pause menu's Build list, the run-over screen or the in-run HUD's item icons). Line under a levelled boon's effect: what its next level gives. {desc} is the next level's effect, written as a short change (e.g. \"12 bolts\").",
+		"note": "Item tooltip (a small box shown when the player hovers, focuses or taps an item they own in the pause menu's Build list, the run-over screen or the in-run HUD's item icons). Line under a levelled boon's effect: what its next level gives. {desc} is the next level's effect, written as a short change (e.g. \"12 projectiles\").",
 		"max": 40,
 		"example": {
-			"desc": "12 bolts"
+			"desc": "12 projectiles"
 		}
 	},
 	"hud.tip.secondsLeft": {
@@ -3530,7 +3530,7 @@
 		"max": 12
 	},
 	"options.tab.juice": {
-		"note": "Options screen tab (150 px wide) for visual-effects settings (screen shake, particles, flashes): \"juice\" is game-design slang for feedback effects. Use the same term as fx.settings.title.",
+		"note": "Options screen tab (150 px wide) for visual-effects settings (screen shake, particles, flashes): \"VFX\" is the usual abbreviation for visual effects. Use the same term as fx.settings.title.",
 		"max": 12
 	},
 	"options.title": {

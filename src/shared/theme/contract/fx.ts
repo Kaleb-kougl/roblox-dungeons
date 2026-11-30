@@ -4,17 +4,11 @@
  * @module
  */
 import type { ColorRole } from "../types";
-import { decorBiomeKey } from "./decor";
-import { AMBIENCE_IDS, BOOST_FX_IDS, type AmbienceId, type BiomeId } from "./ids";
+import { AMBIENCE_IDS, BOOST_FX_IDS, type AmbienceId } from "./ids";
 import { MIN_DECOR_FX_BULLET_DIFFERENCE } from "./colors";
 
 // ---------------------------------------------------------------------------------------------
 // Effects and audio (Roblox port, docs/FX_AUDIO.md A2, F1)
-
-/** Biome `biome`'s ambience loop: ambienceId("biome.2") = "amb.b2". */
-export function ambienceId(biome: BiomeId): AmbienceId {
-	return `amb.${decorBiomeKey(biome)}` as AmbienceId;
-}
 
 /** Is `id` one of AMBIENCE_IDS? */
 export function isAmbienceId(id: string): id is AmbienceId {

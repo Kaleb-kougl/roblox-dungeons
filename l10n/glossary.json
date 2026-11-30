@@ -653,8 +653,8 @@
 			]
 		},
 		{
-			"term": "Juice",
-			"meaning": "Game-design slang for feedback effects (screen shake, flashes, particles). The Options tab / panel name; translate the idea (Effects), not the fruit.",
+			"term": "VFX",
+			"meaning": "Short for visual effects (screen shake, flashes, particles). The Options tab / panel name; use the usual short word or abbreviation for visual effects.",
 			"translate": true,
 			"keys": [
 				"fx.settings.title",
@@ -768,8 +768,8 @@
 			]
 		},
 		{
-			"term": "Chain Spark / Volatile / Soul Shards",
-			"meaning": "The three on-kill boons (builds): a spark arcing to the next enemy / a ring of bolts on kill / shards that seek enemies. Their words (spark, bolts, shards) recur in other boons; keep them consistent.",
+			"term": "Chain Spark / Volatile / Soul Projectiles",
+			"meaning": "The three on-kill boons (builds): a spark arcing to the next enemy / a ring of projectiles on kill / projectiles that seek enemies. Their words (spark, projectiles) recur in other boons; keep them consistent.",
 			"translate": true,
 			"keys": [
 				"boon.chainSpark.desc",

@@ -4,7 +4,7 @@
 // sting. The card plays it on the banner's stamp (FM5).
 import { describe, expect, it } from "@rbxts/jest-globals";
 import { FloorModifier, MODIFIERS, isFloorModifierTwist } from "shared/dungeon";
-import { FLOOR_MODIFIER_AUDIO_IDS, PORT_AUDIO_EVENTS, REQUIRED_ASSET_IDS, floorModifierAudioId } from "shared/theme";
+import { FLOOR_MODIFIER_AUDIO_IDS, PORT_AUDIO_EVENTS, REQUIRED_ASSET_IDS } from "shared/theme";
 import {
 	ALL_SFX,
 	AudioCueMapper,
@@ -17,6 +17,7 @@ import {
 	floorModifierStingId,
 	type SfxId,
 } from ".";
+import { floorModifierAudioId } from "shared/theme/testing";
 
 const STINGS: ReadonlyArray<SfxId> = [
 	SFX.floorModifierGilded,

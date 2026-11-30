@@ -1,13 +1,14 @@
 // Roblox port (docs/UI_ART.md UA4): the UI skin's optional ui ids (uiSkinIds: 9-sliced pieces; uiIconIds: the icon
 // atlas) and the ui image `rect` (an atlas cut: types, validator, ThemePack.image).
 import { describe, expect, it } from "@rbxts/jest-globals";
-import { REQUIRED_ASSET_IDS, UI, draftSkinIds, slotFor, uiIconIds, uiSkinIds } from "./contract";
+import { REQUIRED_ASSET_IDS, UI, draftSkinIds, slotFor, uiSkinIds } from "./contract";
 import { ThemePack } from "./pack";
 import { THEME_PACKS } from "./packs";
 import { PLACEHOLDER_MANIFEST } from "./packs/placeholder";
 import type { ThemeManifest } from "./types";
 import { deepClone, sortedKeys, type Obj } from "./util";
 import { validateManifest } from "./validate";
+import { uiIconIds } from "./testing";
 
 const quiet = () => undefined;
 const clone = (): Obj => deepClone(PLACEHOLDER_MANIFEST) as unknown as Obj;

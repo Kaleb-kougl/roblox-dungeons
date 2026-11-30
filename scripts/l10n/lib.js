@@ -21,7 +21,7 @@ function defaultPaths(root = REPO) {
 		outDir: path.join(root, "l10n", "out"),
 		report: path.join(root, "l10n", "report.md"),
 		prettierrc: path.join(REPO, ".prettierrc"),
-		localeCheck: path.join(REPO, "src", "shared", "theme", "localeCheck.ts"),
+		localeCheck: path.join(REPO, "src", "shared", "theme", "testing", "localeCheck.ts"),
 	};
 }
 
@@ -144,15 +144,16 @@ function placeholderList(text) {
 	return p.length === 0 ? "(none)" : p.map((n) => `{${n}}`).join(" ");
 }
 
-// --- the all-caps rule (the same as shared/theme localeCheck.ts breaksAllCaps) -------------------------------------
+// --- the all-caps rule (the same as shared/theme/testing localeCheck.ts breaksAllCaps) -------------------------
 
 /** Scripts with letter case: the all-caps rule applies to them (shared/theme CASED_SCRIPTS). */
 const CASED_SCRIPTS = ["latin", "cyrillic"];
 
 let lowercaseRangeCache;
 /**
- * shared/theme localeCheck.ts LOWERCASE_RANGES, read from the source with the TypeScript parser (never evaluated), so
- * node and the game classify every code point the same way: [[from, to, "lower" | "none" | "odd" | "even"], ...].
+ * shared/theme/testing localeCheck.ts LOWERCASE_RANGES, read from the source with the TypeScript parser (never
+ * evaluated), so node and the specs classify every code point the same way:
+ * [[from, to, "lower" | "none" | "odd" | "even"], ...].
  */
 function lowercaseRanges(file = defaultPaths().localeCheck) {
 	if (lowercaseRangeCache && lowercaseRangeCache.file === file) return lowercaseRangeCache.ranges;

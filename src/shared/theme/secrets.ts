@@ -128,8 +128,3 @@ export const SECRET_ART_PREFIX = "secret.";
  * SECRET_DUST_ROLE (the fx tint rule holds it to MIN_FX_BULLET_DIFFERENCE). Absent: the view's own particles.
  */
 export const SECRET_DUST_FX_ID = "fx.secret.dust";
-
-/** Is `id` one of SECRET_ART_IDS? */
-export function isSecretArtId(id: string): boolean {
-	return SECRET_ART_IDS.includes(id);
-}

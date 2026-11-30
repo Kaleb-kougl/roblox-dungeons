@@ -7,12 +7,13 @@
  * How a colour is drawn: a dye multiplies the character's dye sheets (normalised grey, docs/COSMETICS.md "Pipeline"),
  * so the dyed region's mean is colour x the set's `dyeMeanValue`; an outline replaces `playerOutline` for that player;
  * a trail tints their roll afterimages; a spark tints their graze / parry sparks. Every colour here passed
- * cosmeticReport (cosmeticReport.ts, rules 1-5) on every bundled pack; the candidates, margins and drops are
- * docs/COSMETICS.md "As built: theme (CS3)".
+ * cosmeticReport (shared/theme/testing cosmeticReport.ts, rules 1-5) on every bundled pack; the candidates, margins and
+ * drops are docs/COSMETICS.md "As built: theme (CS3)".
  *
  * Pure data plus pure helpers. In its own module (contract.ts sits near Luau's 200-locals limit): contract.ts spreads
  * cosmeticStringKeys() last inside REQUIRED_STRING_KEYS' function, one import and no other top-level local. The report
- * is in cosmeticReport.ts, which imports the validator (this module must not: contract.ts imports it).
+ * is in shared/theme/testing cosmeticReport.ts, which imports the validator (this module must not: contract.ts imports
+ * it).
  *
  * The contract lists named above:
  * {@link shared/theme/contract/strings!REQUIRED_STRING_KEYS | REQUIRED_STRING_KEYS}.
@@ -23,7 +24,6 @@ import type { CharacterId } from "shared/characters";
 import {
 	COSMETIC_ITEMS,
 	COSMETIC_SLOTS,
-	cosmeticItem,
 	type CosmeticSlot,
 	type PrismaticItemId,
 	type SolidCosmeticItemId,
@@ -224,11 +224,3 @@ export function cosmeticStringKeys(): string[] {
 
 /** COSMETIC_STRING_KEYS, in cosmeticStringKeys' order. */
 export const COSMETIC_STRING_KEYS: ReadonlyArray<string> = cosmeticStringKeys();
-
-/** Is `itemId` a cosmetic whose colour this theme knows (a hex or Prismatic stops)? */
-export function hasCosmeticColor(itemId: string): boolean {
-	return (
-		cosmeticItem(itemId) !== undefined &&
-		(cosmeticHex(itemId) !== undefined || prismaticStopsOf(itemId) !== undefined)
-	);
-}

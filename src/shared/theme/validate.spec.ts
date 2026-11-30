@@ -17,12 +17,12 @@ import {
 	MIN_ENEMY_BULLET_CONTRAST,
 	MIN_HEALTH_BAR_CONTRAST,
 	decorFxId,
-	optionalBaseAnimations,
 	requiredAnimationList,
 } from "./contract";
 import { PLACEHOLDER_MANIFEST } from "./packs/placeholder";
 import { deepClone, sortedEntries, startsWith, type Obj } from "./util";
 import { contrastReport, isGameplayKey, juiceContrastReport, validateManifest } from "./validate";
+import { optionalBaseAnimations } from "./testing";
 
 const clone = (): Obj => deepClone(PLACEHOLDER_MANIFEST) as unknown as Obj;
 /** Drill into nested manifest tables: at(m, "assets", "class.ranger"). */

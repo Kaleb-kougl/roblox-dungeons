@@ -40,8 +40,6 @@ import {
 	PACT_DIM_STRING_KEYS,
 	PACT_ROLES,
 	ROOM_EDGE_HORDE_ROLE,
-	isPactId,
-	pactDimStringKey,
 } from "./fortune";
 import {
 	FORTUNE_COIN_PELLET_RULES,
@@ -55,7 +53,7 @@ import { THEME_PACKS } from "./packs";
 import { PLACEHOLDER_MANIFEST } from "./packs/placeholder";
 import { VALE_FLOOR_HEX, buildValeManifest } from "./packs/vale";
 import { PLACEHOLDER_PROPORTIONS, PLACEHOLDER_VISUALS, pxToStuds } from "./placeholders";
-import { runOf } from "./testing";
+import { runOf, isPactId, pactDimStringKey } from "./testing";
 import { COLOR_ROLES } from "./types";
 import { deepClone, sortedKeys, type Obj } from "./util";
 import { validateManifest } from "./validate";

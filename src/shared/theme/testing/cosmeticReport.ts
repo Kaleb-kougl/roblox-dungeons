@@ -18,18 +18,19 @@
  * the full minFloorContrast (never a looser bar). A character without a mean gets one failing `mean` entry per dye, so a
  * missing input never passes silently.
  *
- * Its own module: it imports the validator (validate.ts) and cosmetics.ts, which contract.ts imports.
+ * Its own module: it imports the validator (validate.ts) and cosmetics.ts, which contract.ts imports. Only specs run it,
+ * so it lives in shared/theme/testing, out of the game build.
  *
  * @module
  */
 import type { CharacterId } from "shared/characters";
 import { COSMETIC_ITEMS, type CosmeticSlot } from "shared/cosmetics";
-import { colorDifference, contrastRatio, parseHex, toHex, type Rgb } from "./color";
-import { BOOST_ROLES, ENEMY_BULLET_ROLES, MIN_DECOR_FX_BULLET_DIFFERENCE } from "./contract";
-import { PRISMATIC, cosmeticHex, prismaticColor, prismaticStopsOf } from "./cosmetics";
-import type { ColorRole, HexColor } from "./types";
-import { isObj, sortedEntries, type Obj } from "./util";
-import { nearMissReport, playerOutlineReport } from "./validate";
+import { colorDifference, contrastRatio, parseHex, toHex, type Rgb } from "../color";
+import { BOOST_ROLES, ENEMY_BULLET_ROLES, MIN_DECOR_FX_BULLET_DIFFERENCE } from "../contract";
+import { PRISMATIC, cosmeticHex, prismaticColor, prismaticStopsOf } from "../cosmetics";
+import type { ColorRole, HexColor } from "../types";
+import { isObj, sortedEntries, type Obj } from "../util";
+import { nearMissReport, playerOutlineReport } from "../validate";
 
 /** The dye rules' bars and roles (docs/COSMETICS.md "Readability rules"; the bars marked *(tune)* there). */
 export const COSMETIC_RULES = table.freeze({
