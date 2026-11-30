@@ -45,11 +45,18 @@ export const SECRETS_SALT = 0x4b565352;
 /** The floor's secret: none, hidden behind its crack, opened (the chamber reachable), its chest taken. Hashed. */
 export const SecretStatus = { NONE: 0, HIDDEN: 1, OPEN: 2, TAKEN: 3 } as const;
 
-/** What opened the crack (SRD2 / SRD3). Append only: hashed and counted per run (SecretsState.byHow). */
-export const SecretHow = { FINISHER: 0, ROLL: 1, HEAVY: 2, CHARGER: 3 } as const;
-/** What opened a crack: one of SecretHow's values (0 .. 3), the index into SecretsState.byHow. */
+/**
+ * What opened the crack (SRD2 / SRD3). Append only: hashed and counted per run (SecretsState.byHow). NOVA (docs/MAGE.md
+ * MG3): the Mage's Arcane Nova, whose byHow entry is appended on its first open (see SECRET_HOW_COUNT).
+ */
+export const SecretHow = { FINISHER: 0, ROLL: 1, HEAVY: 2, CHARGER: 3, NOVA: 4 } as const;
+/** What opened a crack: one of SecretHow's values (0 .. 4), the index into SecretsState.byHow. */
 export type SecretHowId = (typeof SecretHow)[keyof typeof SecretHow];
-/** Entries of SecretsState.byHow. */
+/**
+ * Entries a run's SecretsState.byHow starts with (FINISHER .. CHARGER). A later way (NOVA, docs/MAGE.md MG3) grows the
+ * list to its index on its first open (secrets/open.ts), so a run that never opens a crack that way keeps the four
+ * entries, and every Knight / Archer hash, as before. Read byHow[how] with `?? 0`.
+ */
 export const SECRET_HOW_COUNT = 4;
 
 /** An unset index or tick. */

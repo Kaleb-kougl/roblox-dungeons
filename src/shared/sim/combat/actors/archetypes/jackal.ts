@@ -38,6 +38,8 @@
  *      entry on ScoreEvents: a parry for the view (sparks, PARRY!, recap, contribution, haptics), but no
  *      scoreGuardCancels (no points, nothing hashed), no Riposte or brace count.
  *   6. NTD10: the last Jackal of a pack keeps the back-only rule (2 has no exception).
+ *   7. docs/MAGE.md MG3: the Mage's Arcane Nova staggers a lunging Jackal in its reach the same way (jackalNovaStop,
+ *      called from the Nova's sweep in the weapons phase; the same parry entry).
  *
  * Draws: the first cooldown in init; one per lunge (at its start). The wind-up, a spook, the circling, a stagger and the
  * death draw nothing, so the draw count never depends on the layout.
@@ -462,6 +464,27 @@ function stagger(ctx: SimCtx, a: ActorState, d: JackalData, k: number, cx: numbe
 	score.events.guardX.push(cx);
 	score.events.guardZ.push(cz);
 	score.events.guardPlayer.push(k);
+}
+
+let jackalKind = -1;
+
+/**
+ * docs/MAGE.md MG3 (the Nova's Jackal rule): the bound player's (ctx.player, ctx.playerIndex) Arcane Nova reaches `a`.
+ * A living Jackal that is lunging (JACKAL_LUNGE) is stopped as a sword guard stops it (NTD9, jackalGuardStops reads only
+ * the sword): JACKAL_STAGGER for staggerTicks, the lunge over, and in a scored run one parry entry (guardX / guardZ /
+ * guardPlayer) at the Jackal's rim toward the caster: no points, nothing hashed. Returns true when it staggered; any other
+ * actor or a Jackal not lunging: false, nothing changes. The Nova's damage follows either way (the caller).
+ */
+export function jackalNovaStop(ctx: SimCtx, a: ActorState): boolean {
+	if (jackalKind < 0) jackalKind = ctx.kindOf(JACKAL.id);
+	if (a.kind !== jackalKind || a.alive === 0 || a.aiState !== JACKAL_LUNGE) return false;
+	const p = ctx.player;
+	const dx = p.x - a.x;
+	const dz = p.z - a.z;
+	const d = math.sqrt(dx * dx + dz * dz);
+	const k = d > 0 ? a.radius / d : 0;
+	stagger(ctx, a, JACKAL.data, ctx.playerIndex, a.x + dx * k, a.z + dz * k);
+	return true;
 }
 
 /** Spooked: hopDistance back along the locked heading over hopTicks (the plain mover), then circling again. */

@@ -129,13 +129,13 @@ export interface SecretsState {
 	openHow: number;
 	/** The party index who opened the chest, SECRET_UNSET before. */
 	takenBy: number;
-	/** Run counters: cracks opened, chests taken, opens by SecretHow (SECRET_HOW_COUNT entries). */
+	/** Run counters: cracks opened, chests taken, opens by SecretHow (byHow). */
 	found: number;
 	/** Run counter: secret chests taken so far. Carries over floors. Hashed. */
 	taken: number;
 	/**
-	 * Run counter: cracks opened per SecretHow (SECRET_HOW_COUNT entries, index = SecretHow). Carries over floors.
-	 * Hashed (length, then values).
+	 * Run counter: cracks opened per SecretHow (index = SecretHow; SECRET_HOW_COUNT entries at the start, grown to a later
+	 * way's index on its first open: NOVA). Carries over floors. Hashed (length, then values).
 	 */
 	byHow: number[];
 	/** Not hashed. */

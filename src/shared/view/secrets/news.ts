@@ -89,7 +89,7 @@ export function secretRewardTexts(s: TreasureStr, t: Readonly<SecretTakenEvent>,
 }
 
 /** shared/sim SecretHow -> its log name. */
-const HOW_NAMES = ["finisher", "roll", "heavy", "charger"];
+const HOW_NAMES = ["finisher", "roll", "heavy", "charger", "nova"];
 
 /** "+x" / "+z": the crack's facing into its room. */
 function facingName(fx: number, fz: number): string {

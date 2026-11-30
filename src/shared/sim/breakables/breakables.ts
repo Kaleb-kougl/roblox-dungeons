@@ -62,7 +62,7 @@ import { goldenOnBreak } from "../golden/goldenHooks";
 import { CHEST_HP } from "../treasure/treasureData";
 import { bindRollSmash, buildsOnPieceBroken } from "../builds/wrecker";
 import { secretsOpenPiece } from "../secrets/open";
-import { SecretHow } from "../secrets/secretsData";
+import { SecretHow, type SecretHowId } from "../secrets/secretsData";
 import { PLAYER_RADIUS } from "../playerData";
 import {
 	BREAKABLE_ENEMY_BULLET_DAMAGE,
@@ -380,8 +380,9 @@ export function enemyBulletHitsBreakable(state: SimState, b: Readonly<Breakables
  * cell centre) reaches into the arc from (x, z) toward (dirX, dirZ), `radius` long, half-angle cosine `halfAngleCos`
  * (the actors' test: in reach, and in the cone unless the arc's origin is inside the circle), takes `damage`, credited
  * to `owner` (docs/BUILDS_V2.md BV5: the swinging player, generation 0; -1 nobody). A secret's cracked wall in the arc
- * (docs/SECRET_ROOMS.md SR3) opens on a `finisher` pass (the sword's third hit: secrets/open.ts, SecretHow.FINISHER;
- * absent or false: never) and is knocked otherwise; neither is counted. Returns the pieces hit.
+ * (docs/SECRET_ROOMS.md SR3) opens on a `finisher` pass (the sword's third hit: secrets/open.ts, as `how`, by default
+ * SecretHow.FINISHER; the Mage's Nova passes NOVA, docs/MAGE.md MG3; absent or false: never) and is knocked otherwise;
+ * neither is counted. Returns the pieces hit.
  */
 export function meleeHitBreakables(
 	state: SimState,
@@ -394,6 +395,7 @@ export function meleeHitBreakables(
 	damage: number,
 	owner = -1,
 	finisher = false,
+	how: SecretHowId = SecretHow.FINISHER,
 ): number {
 	const b = state.breakables;
 	if (b === undefined || b.intact === 0) return 0;
@@ -413,7 +415,7 @@ export function meleeHitBreakables(
 		if (d > r && dx * dirX + dz * dirZ < halfAngleCos * d) continue;
 		if (p.kind === BreakableKind.CRACKED_WALL) {
 			// The finisher opens it; any other pass (or no secrets state) knocks (damageBreakable's early return).
-			if (!(finisher && secretsOpenPiece(state, i, SecretHow.FINISHER, owner)))
+			if (!(finisher && secretsOpenPiece(state, i, how, owner)))
 				damageBreakable(state, i, damage, BreakableSource.MELEE, owner, 0);
 			continue;
 		}
