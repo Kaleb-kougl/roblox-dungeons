@@ -741,9 +741,8 @@ describe("Lobbies: platform invites (Roblox's invite prompt)", () => {
 		const l = lobbies();
 		const lobby = create(l, HOST, { visibility: "closed" });
 		const r = platform(l, HOST, [F1]);
-		// F1 arrives minutes later (well within the platform TTL, far past the server one).
-		const later = LOBBY.inviteTimeoutSeconds * 5;
-		expect(later < LOBBY.platformInviteTimeoutSeconds).toBe(true);
+		// F1 arrives minutes later, still within the platform TTL.
+		const later = LOBBY.platformInviteTimeoutSeconds - 1;
 		expect(l.invitesFor(F1, later)).toEqual([r.invites[0]]);
 		const j = l.join(F1, lobby.lobbyId, ctx(later));
 		expect(j.ok && j.usedInvite).toBe(r.invites[0]);
@@ -831,8 +830,9 @@ describe("Lobbies: platform invites (Roblox's invite prompt)", () => {
 		// Server cap reached: platform invites still go out, up to their own cap.
 		const ids: number[] = [];
 		for (let i = 1; i <= LOBBY.maxPlatformInvitesPerMember; i++) ids.push(2000 + i);
-		expect(platform(l, HOST, ids).invites.size()).toBe(LOBBY.maxPlatformInvitesPerMember);
-		const over = platform(l, HOST, [F1, F2]);
+		// Sent a second after the server ones, so they outlive them (both TTLs are 15 minutes, ID9).
+		expect(platform(l, HOST, ids, ctx(1)).invites.size()).toBe(LOBBY.maxPlatformInvitesPerMember);
+		const over = platform(l, HOST, [F1, F2], ctx(1));
 		expect(over.refusals.map((x) => [x.userId, x.code])).toEqual([
 			[F1, "inviteCap"],
 			[F2, "inviteCap"],
@@ -864,7 +864,6 @@ describe("Lobbies: platform invites (Roblox's invite prompt)", () => {
 		const lobby = create(l, HOST, { visibility: "closed" });
 		const inv = platform(l, HOST, [F1], ctx(10)).invites[0];
 		const deadline = 10 + LOBBY.platformInviteTimeoutSeconds;
-		expect(l.tick(ctx(10 + LOBBY.inviteTimeoutSeconds)).expiredInvites).toEqual([]); // not the server TTL
 		expect(l.tick(ctx(deadline - 1)).expiredInvites).toEqual([]);
 		expect(code(l.join(F1, lobby.lobbyId, ctx(deadline)))).toBe("noAccess");
 		expect(l.tick(ctx(deadline)).expiredInvites).toEqual([inv]);
