@@ -1,9 +1,11 @@
 // docs/MAGE.md MG4: the builds for the Mage (the wand: missiles and the Arcane Nova). Riposte off the Nova (the wave on
 // the cast tick, the cap, nothing for a Nova that erased nothing), Counterstrike's ring and returns (5 erased; 4: the
-// crescent), Thunder Guard (a spark per erased bullet, THUNDER_GUARD_MAX a cast), Stillwater (a Nova within 3 s of
+// crescent), Thunder Guard (a spark per erased bullet, THUNDER_GUARD_MAX a cast; never from a staggered Jackal's
+// parry entry: the review fix 2), Stillwater (a Nova within 3 s of
 // the cut gives it back, once; not after; not without an erased bullet; the Nova's cooldown against the window),
 // Rebuke (a Nova that braces fires the ring instead of the forward wave; a roll brace fires it at once), Mirror Cloak
-// (the Nova's erased bullets fly back as the Knight's guard's do, never missiles), Flurry (every 6th missile a triple
+// (the Nova's erased bullets fly back as the Knight's guard's do, never missiles, not even at the missile's speed: the
+// review fix 1), Flurry (every 6th missile a triple
 // at the web (3, 0.12) shape: missiles that home and burst; none before level III), Storm Blade (every 5th missile hit
 // sparks; a Mirror Cloak reflection's hit never counts), Full Heart (every Nova at full hearts strikes the beam along
 // the facing; none below full hearts or on cooldown), Bastion (the pip; Nova and roll braces add up in the room's
@@ -32,6 +34,15 @@ import {
 	FLURRY_ARROW_SPREAD,
 	FULL_HEART_RANGE,
 	FlurryKind,
+	JACKAL,
+	JACKAL_ATTACK_LUNGE,
+	JACKAL_DIR_X,
+	JACKAL_DIR_Z,
+	JACKAL_HIT_BITS,
+	JACKAL_LUNGE,
+	JACKAL_STAGGER,
+	JACKAL_TARGET,
+	MIRROR_BULLET_DAMAGE,
 	RIPOSTE_MAX_COUNT,
 	RIPOSTE_WAVE_HALF_ANGLE_COS,
 	Relic,
@@ -43,9 +54,11 @@ import {
 	SimCtx,
 	SparkFork,
 	THUNDER_GUARD_MAX,
+	V_AGGRO,
 	WAND_DATA,
 	WAND_FLURRY_MISSILES,
 	WAND_MISSILE,
+	WAND_REFLECT_SOURCE,
 	WAND_V_NOVA_CD,
 	WaveKind,
 	arcTrig,
@@ -62,7 +75,6 @@ import {
 	playerHitDamage,
 	step,
 	stepParty,
-	wandBulletSource,
 	weaponIndex,
 	weaponsAt,
 	type ActorState,
@@ -360,6 +372,49 @@ describe("Thunder Guard (Riposte + Chain Spark) off the Nova", () => {
 			expect(a.hp).toBe(duo ? 100 - THUNDER_GUARD_MAX : 100);
 		}
 	});
+
+	it("a Nova that staggers a lunging Jackal sparks from the erased bullets only, never the Jackal's parry entry", () => {
+		// docs/MAGE.md "Review fixes (as built)" 2: the actor walk pushes the Jackal's entry before the erased bullets'.
+		for (const n of [3, THUNDER_GUARD_MAX + 2]) {
+			const s = fresh([Boon.RIPOSTE, Boon.CHAIN_SPARK]);
+			giveDuo(s, Duo.THUNDER_GUARD);
+			const j = ctxOf(s).spawnActor(JACKAL.id, 1.5, 0)!;
+			j.hp = 100;
+			j.hpMax = 100;
+			j.v[V_AGGRO] = 1;
+			j.aiState = JACKAL_LUNGE;
+			j.attack = JACKAL_ATTACK_LUNGE;
+			j.aiTicks = 5;
+			j.v[JACKAL_DIR_X] = 0;
+			j.v[JACKAL_DIR_Z] = 1;
+			j.v[JACKAL_HIT_BITS] = 1;
+			j.v[JACKAL_TARGET] = 0;
+			j.spawnTick = s.tick; // held still this tick: the Nova meets it lunging (and no spark targets it)
+			dummy(s, 0, 3, 100); // the sparks' target
+			volleyInFront(s, n);
+			step(s, NOVA, ARENA);
+			expect(j.aiState).toBe(JACKAL_STAGGER);
+			const e = s.builds!.events;
+			const g = s.score!.events;
+			// The Jackal's parry entry first (its rim toward the Mage), then one per erased bullet.
+			expect(g.guardX.size()).toBe(n + 1);
+			expect(g.guardX[0]).toBeCloseTo(1.5 - j.radius, 9);
+			const xs: number[] = [];
+			const zs: number[] = [];
+			for (let k = 0; k < e.sparkFork.size(); k++) {
+				if (e.sparkFork[k] !== SparkFork.THUNDER) continue;
+				xs.push(e.sparkX1[k]);
+				zs.push(e.sparkZ1[k]);
+			}
+			const wantX: number[] = [];
+			const wantZ: number[] = [];
+			for (let k = 1; k <= math.min(n, THUNDER_GUARD_MAX); k++) {
+				wantX.push(g.guardX[k]);
+				wantZ.push(g.guardZ[k]);
+			}
+			expect([xs, zs]).toEqual([wantX, wantZ]);
+		}
+	});
 });
 
 describe("Stillwater (Composure + Riposte) off the Nova", () => {
@@ -478,7 +533,7 @@ describe("Rebuke (Bastion + Riposte) off the Nova and the roll", () => {
 });
 
 describe("Mirror Cloak off the Nova", () => {
-	it("the Nova's erased bullets fly back as the Knight guard's do: one each, the wand's source, never missiles", () => {
+	it("the Nova's erased bullets fly back as the Knight guard's do: one each, their own source, never missiles", () => {
 		const mage = fresh();
 		const knight = fresh([], KNIGHT);
 		for (const s of [mage, knight]) {
@@ -491,12 +546,60 @@ describe("Mirror Cloak off the Nova", () => {
 		const k = playerShots(knight);
 		expect([m.size(), k.size()]).toEqual([6, 6]);
 		for (const shot of m) {
-			expect([shot.source, shot.missile]).toEqual([wandBulletSource(), false]);
+			expect([shot.source, shot.missile]).toEqual([WAND_REFLECT_SOURCE, false]);
 			// Flying back the way the volley came: +Z at its own speed, away from the Mage.
 			expect([math.abs(shot.vx) < 1e-12, shot.vz]).toEqual([true, 6]);
 		}
 		const swordSource = weaponIndex("weapon.sword") + 1;
 		for (const shot of k) expect(shot.source).toBe(swordSource);
+	});
+
+	it("a reflected bullet at the missile's own speed (the sniper's 9) never steers, bursts or counts for Storm Blade", () => {
+		// docs/MAGE.md "Review fixes (as built)" 1: the reflection carries WAND_REFLECT_SOURCE, never the wand's.
+		const s = fresh([Boon.CHAIN_SPARK, Boon.SWIFT_STRIKES]);
+		giveDuo(s, Duo.STORM_BLADE);
+		grantRelic(s, 0, Relic.MIRROR_CLOAK);
+		const p = playerAt(s, 0);
+		const struck = dummy(s, p.x, p.z + 4, 1000); // straight down the reflection's line
+		const beside = dummy(s, p.x + 0.55, p.z + 4.2, 1000); // within the splash (0.6) of the struck one, off the line
+		const aside = dummy(s, p.x + 3, p.z + 1.5, 1000); // within the seek range (7): a missile would turn toward it
+		// A sniper's slow shot (BulletKind.SNIPER, speed 9 = WAND_DATA.missileSpeed) coming straight at the Mage.
+		const c = s.combat;
+		const payload = packPayload(1, BulletKind.SNIPER, 1);
+		c.enemySpawned += fireBurstRaw(
+			c.enemyBullets,
+			1,
+			p.x,
+			p.z + 0.9,
+			0,
+			-1,
+			1,
+			0,
+			WAND_DATA.missileSpeed,
+			3,
+			payload,
+		);
+		step(s, NOVA, ARENA);
+		const back = playerShots(s);
+		expect(back.size()).toBe(1);
+		expect([back[0].source, back[0].missile, back[0].vz]).toEqual([
+			WAND_REFLECT_SOURCE,
+			false,
+			WAND_DATA.missileSpeed,
+		]);
+		// It flies straight (no steering toward `aside`) until it strikes.
+		for (let t = 0; t < 30 && playerShots(s).size() > 0; t++) {
+			step(s, IDLE, ARENA);
+			for (const shot of playerShots(s)) expect(math.abs(shot.vx) < 1e-12).toBe(true);
+		}
+		expect(playerShots(s).size()).toBe(0);
+		// The struck one took the reflection (and the Nova never reached it); no burst, no Storm Blade count or spark.
+		expect([1000 - struck.hp, beside.hp, aside.hp]).toEqual([
+			playerHitDamage(s, 0, MIRROR_BULLET_DAMAGE),
+			1000,
+			1000,
+		]);
+		expect([bp(s).bigHits, s.builds!.events.sparkGen.size()]).toEqual([0, 0]);
 	});
 
 	it("without the relic nothing is reflected", () => {

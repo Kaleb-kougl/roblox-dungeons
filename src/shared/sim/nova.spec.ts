@@ -4,7 +4,7 @@
 // guard's erase rules (goo quietly, a STRIKE never, a HOOK as any bullet) through the parry feed with GUARD points, a
 // Bastion brace, a Shieldwall's guard broken from in front, a lunging Jackal staggered as a parry, breakables broken
 // (the Goldling's hiding piece releases it), a Mender's beam cut (by a missile too), co-op reach (each caster's own; a
-// bullet two Novas reach counts once), Mirror Cloak's reflections (the wand's source, never missiles), no swing
+// bullet two Novas reach counts once), Mirror Cloak's reflections (WAND_REFLECT_SOURCE, never missiles), no swing
 // recorded, and two runs hashing alike every tick. The secret crack is secrets/openers.spec's.
 import "shared/sim/testing";
 import { describe, expect, it } from "@rbxts/jest-globals";
@@ -44,6 +44,7 @@ import {
 	SimCtx,
 	V_AGGRO,
 	WAND_DATA,
+	WAND_REFLECT_SOURCE,
 	WAND_V_NOVA_CD,
 	WAND_V_NOVA_TICK,
 	createSimState,
@@ -56,7 +57,6 @@ import {
 	playerAt,
 	step,
 	stepParty,
-	wandBulletSource,
 	wandNovaCooldown,
 	wandNovaReady,
 	weaponsAt,
@@ -396,7 +396,7 @@ describe("the Nova: co-op and Mirror Cloak", () => {
 		]);
 	});
 
-	it("with Mirror Cloak each erased bullet flies back with the wand's source, never as a missile", () => {
+	it("with Mirror Cloak each erased bullet flies back with WAND_REFLECT_SOURCE, never as a missile", () => {
 		const { s, config } = arena();
 		grantRelic(s, 0, Relic.MIRROR_CLOAK);
 		for (let k = 0; k < 4; k++) enemyBullet(s, -0.9 + 0.6 * k, 2, BulletKind.ENEMY, 6);
@@ -405,7 +405,7 @@ describe("the Nova: co-op and Mirror Cloak", () => {
 		const back: number[] = [];
 		sim.forEachActive((i, _pos, payload) => {
 			const v = sim.velocityAt(i);
-			expect(BulletPayload.get(payload, "source")).toBe(wandBulletSource());
+			expect(BulletPayload.get(payload, "source")).toBe(WAND_REFLECT_SOURCE);
 			expect(isWandMissile(payload, v.x, v.z)).toBe(false);
 			back.push(v.z);
 			return false;

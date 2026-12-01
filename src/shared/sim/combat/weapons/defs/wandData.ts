@@ -16,6 +16,7 @@ import { TILE_SIZE } from "../../../units";
 import { BulletKind, BulletPayload, type BurstSpec } from "../../patterns";
 import { ARROW_SPEED_TOLERANCE, FLURRY_ARROW_COUNT, FLURRY_ARROW_SPREAD } from "../../../builds/effectsData";
 import { BREAKABLE_HP } from "../../../breakables/breakablesData";
+import { BUILD_SOURCE_BASE } from "../../../builds/buildsData";
 import { weaponIndex } from "../registry";
 import { WAND_WEAPON_ID } from "../loadout";
 import type { WeaponData, WeaponSlotState } from "../types";
@@ -48,7 +49,7 @@ export interface WandData extends WeaponData {
 	novaDamage: number;
 	/**
 	 * The Nova's damage to each breakable piece in reach: the toughest clutter piece's hp (BREAKABLE_HP), so it breaks
-	 * every barrel and crate in reach, the Wrecker smash's rule (docs/MAGE.md "Flame Nova's rules", Breakables).
+	 * every barrel and crate in reach, the Wrecker smash's rule (docs/MAGE.md "Arcane Nova's rules", Breakables).
 	 */
 	novaPieceDamage: number;
 	/** Ticks from a Nova until the next may be cast (`WAND_V_NOVA_CD`; MGD5: 4 s). */
@@ -121,10 +122,20 @@ export function wandBulletSource(): number {
 }
 
 /**
+ * The payload `source` of Mirror Cloak's reflections off the Nova (docs/MAGE.md "Review fixes (as built)" 1): a value of
+ * its own, so no reflection is ever a missile whatever the erased bullet's speed (the sniper's slow shot flies at 9,
+ * the missile's speed). Reserved just under the build sources (BUILD_SOURCE_BASE - 1 = 127), far above every weapon
+ * index + 1; not a build source (generation 0, no build effect), so a reflection's kill procs as a weapon shot's, as
+ * before. The Knight's guard reflections keep the sword's source.
+ */
+export const WAND_REFLECT_SOURCE = BUILD_SOURCE_BASE - 1;
+
+/**
  * True when a player bullet with payload `payload` and velocity (vx, vz) is a wand missile: kind PLAYER, the wand's
  * source, and the missile's squared speed within ARROW_SPEED_TOLERANCE (relative), `bowArrowLife`'s test. Mirror
- * Cloak's reflections off the Nova (the wand's source, the erased bullet's own speed) and the Ember Wake ring fired with
- * the wand in hand (ROLL_RING_SPEED 12) are not missiles; the steering keeps a missile's speed to rounding.
+ * Cloak's reflections off the Nova carry WAND_REFLECT_SOURCE, so they never pass, at any speed; the Ember Wake ring
+ * fired with the wand in hand (ROLL_RING_SPEED 12) fails the speed test. The steering keeps a missile's speed to
+ * rounding.
  */
 export function isWandMissile(payload: number, vx: number, vz: number): boolean {
 	if (BulletPayload.get(payload, "kind") !== BulletKind.PLAYER) return false;
