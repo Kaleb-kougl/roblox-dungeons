@@ -2,15 +2,18 @@
 // revives, resets, boss phases / defeats, elites, damage-cap hits, and the fixed event pool.
 import { describe, expect, it } from "@rbxts/jest-globals";
 import {
+	BOW_DATA,
 	DAMAGE_CAP_BUCKETS,
 	DAMAGE_CAP_BUCKET_TICKS,
 	NO_KIND,
+	SWORD_DATA,
 	type ActorState,
 	type EncounterConfig,
 } from "shared/sim";
 import type { FxEvent, FxEventType } from "./events";
 import {
 	CAPPED_EVENT_MIN_TICKS,
+	HEAVY_HIT_DAMAGE,
 	HitTracker,
 	capWindowTaken,
 	isAtDamageCap,
@@ -78,6 +81,12 @@ function frame(t: HitTracker, s: FakeState, ticks = 1, alpha = 0.5, encounter?: 
 const types = (events: FxEvent[]): FxEventType[] => events.map((e) => e.type);
 
 describe("HitTracker", () => {
+	it("calls the finisher and the heavy arrow heavy, a plain swing not (HEAVY_HIT_DAMAGE)", () => {
+		expect(SWORD_DATA.damage < HEAVY_HIT_DAMAGE).toBe(true);
+		expect(SWORD_DATA.finisherDamage >= HEAVY_HIT_DAMAGE).toBe(true);
+		expect(BOW_DATA.heavyDamage >= HEAVY_HIT_DAMAGE).toBe(true);
+	});
+
 	it("adopts the initial encounter silently on the first frame", () => {
 		const t = new HitTracker({ describe: describeKind });
 		const s = fake([actor(1, 0, 10), actor(2, 0, 10)]);

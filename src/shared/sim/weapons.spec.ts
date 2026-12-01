@@ -177,7 +177,7 @@ describe("sword: FIRE combo", () => {
 		expect(s.combat.playerSpawned).toBe(0); // melee: no bullets
 	});
 
-	it("deals 3, 3, then 6 to an actor in the arc (a 10-hp dummy: 7, 4, then dead on the finisher)", () => {
+	it("deals 4, 4, then 8 to an actor in the arc (a 10-hp dummy: 6, 2, then dead on the finisher)", () => {
 		const config = withSword([{ kind: "test.dummy", x: 0, z: 1.6 }]);
 		const s = createSimState(1, 0, 0, config);
 		const hp: number[] = [];
@@ -185,13 +185,13 @@ describe("sword: FIRE combo", () => {
 			step(s, S_FIRE, config);
 			if (s.events.meleeSwings !== 0) hp.push(s.combat.actors[0].hp);
 		}
-		expect([D.damage, D.finisherDamage]).toEqual([3, 6]);
-		// The finisher kills (6 > the 4 left); the next combo swings at nothing.
+		expect([D.damage, D.finisherDamage]).toEqual([4, 8]);
+		// The finisher kills (8 > the 2 left); the next combo swings at nothing.
 		expect(hp).toEqual([10 - D.damage, 10 - 2 * D.damage, 0, 0]);
 		expect(s.combat.actors[0].alive).toBe(0);
 	});
 
-	it("kills a 12-hp turret in one combo (3 + 3 + 6)", () => {
+	it("kills a 12-hp turret in one combo (4 + 4 + 8)", () => {
 		const config = withSword([{ kind: "turret.sprayer", x: 0, z: 1.5 }]);
 		const s = createSimState(1, 0, 0, config);
 		s.player.iframeTicks = 100000; // test-only: ignore its rings
@@ -200,7 +200,7 @@ describe("sword: FIRE combo", () => {
 			step(s, S_FIRE, config);
 			if (s.events.enemiesKilled !== 0) killTick = t;
 		}
-		expect(killTick).toBe(COMBO[2]); // 3 + 3 + 6 = 12: the finisher kills
+		expect(killTick).toBe(COMBO[2]); // 4 + 4 + 8 = 16 >= 12: the finisher kills
 	});
 
 	it("lunges lungeDistance forward during the wind-up (through the move path), walking slowed", () => {

@@ -114,7 +114,7 @@ function overkillOwner(): SimState {
 }
 
 describe("Overkill's carry (LG2)", () => {
-	it("a finisher (6) on a 1-hp swarmer carries 5 to the nearest enemy", () => {
+	it("a finisher (8) on a 1-hp swarmer carries 7 to the nearest enemy", () => {
 		const s = overkillOwner();
 		const ctx = ctxOf(s);
 		const swarmer = ctx.spawnActor(SWARMER.id, 2, 0)!;
@@ -122,13 +122,14 @@ describe("Overkill's carry (LG2)", () => {
 		swarmer.hpMax = 1;
 		const near = dummy(ctx, 4, 0);
 		const far = dummy(ctx, 5, 0);
+		expect(SWORD_DATA.finisherDamage).toBe(8);
 		hitWith(ctx, swarmer, SWORD_DATA.finisherDamage);
-		expect(s.builds!.procs.map((q) => q.excess)).toEqual([5]);
+		expect(s.builds!.procs.map((q) => q.excess)).toEqual([7]);
 		step(s, IDLE, ARENA);
-		expect([near.hp, far.hp]).toEqual([5, 10]);
+		expect([near.hp, far.hp]).toEqual([3, 10]);
 		const e = s.builds!.events;
 		expect([e.overkillX1, e.overkillZ1, e.overkillX2, e.overkillZ2]).toEqual([[2], [0], [4], [0]]);
-		expect([e.overkillOwner, e.overkillGen, e.overkillCarry]).toEqual([[0], [0], [5]]);
+		expect([e.overkillOwner, e.overkillGen, e.overkillCarry]).toEqual([[0], [0], [7]]);
 		// The feed is cleared every tick; ctx.killCarry is transient (0 outside the kill line).
 		step(s, IDLE, ARENA);
 		expect([e.overkillX1.size(), e.overkillCarry.size(), ctx.killCarry]).toEqual([0, 0, 0]);

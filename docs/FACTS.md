@@ -8,7 +8,7 @@ instead of copying a number (docs/CODEBASE_SCALE.md DX10).
 
 | Fact | Value | Where |
 |---|---|---|
-| `DAILY.ruleset` | 26 | `shared/daily` config.ts |
+| `DAILY.ruleset` | 27 | `shared/daily` config.ts |
 | `SIM_BUTTONS` | 114687 | `shared/sim` input.ts |
 | Boons (`BOON_COUNT`) | 20 | `shared/sim` progression |
 | Codex entries | 94 | `shared/codex` `CODEX_CATALOG` |

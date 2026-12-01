@@ -20,11 +20,12 @@ import type { ArchetypeData } from "../types";
 export const DUMMY_KIND = "dummy";
 
 /**
- * Hit points. The sword's combo deals 3, 3, then 6 (weapons/defs/sword.ts SWORD_DATA.damage / finisherDamage):
- * swings 1 and 2 leave it at 2 hp and the finisher kills it, so a first-time player sees the whole combo land.
- * With the bow (1 per arrow) it takes 8 arrows. Endless runs scale it like any actor (endlessActorHp).
+ * Hit points. The sword's combo deals 4, 4, then 8 (weapons/defs/sword.ts SWORD_DATA.damage / finisherDamage; 8 hp
+ * before the harder sword hits, CLAUDE.md decision log): swings 1 and 2 leave it at 2 hp and the finisher kills it,
+ * so a first-time player sees the whole combo land. With the bow (1 per arrow) it takes 10 arrows. Endless runs scale
+ * it like any actor (endlessActorHp).
  */
-const DUMMY_HP = 8;
+const DUMMY_HP = 10;
 /** Body radius, world units: a slim post (the swarmer is 0.3, the bruiser 0.5). */
 const DUMMY_RADIUS = 0.35;
 

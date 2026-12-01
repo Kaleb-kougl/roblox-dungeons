@@ -192,14 +192,14 @@ describe("boosts: Fury", () => {
 		expect(playerHitDamage(plain, 1, SWORD_DATA.damage)).toBe(SWORD_DATA.damage);
 	});
 
-	it("a real sword swing deals 4.5 (6 / 5.625 with Sharpened)", () => {
+	it("a real sword swing deals 6 (4 x 1.5; 7.5 with Sharpened, x 1.875)", () => {
 		for (const sharpened of [false, true]) {
 			const s = fresh();
 			if (sharpened) grantBoon(s, 0, Boon.SHARPENED);
 			boost(s, Boost.FURY);
 			ctxOf(s, SWORD_ARENA).spawnActor("test.dummy", 0, 1);
 			step(s, FIRE_UP, SWORD_ARENA);
-			expect(s.events.damageDealt).toBe(sharpened ? 5.625 : 4.5);
+			expect([SWORD_DATA.damage, s.events.damageDealt]).toEqual([4, sharpened ? 7.5 : 6]);
 		}
 	});
 

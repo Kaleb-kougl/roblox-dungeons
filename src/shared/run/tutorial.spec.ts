@@ -713,7 +713,7 @@ describe("tutorial world: determinism and runs", () => {
 		expect(hashState(a)).toBe(hashState(b));
 	});
 
-	it("the dummy has its 8 hp on floor 1 (scaling as endless floor 1 / Depth 1)", () => {
+	it("the dummy has its 10 hp on floor 1 (scaling as endless floor 1 / Depth 1)", () => {
 		const setup = buildTutorialRunConfig();
 		const s = runOf(setup);
 		const room = tutorialRoom("combatA");
@@ -722,8 +722,8 @@ describe("tutorial world: determinism and runs", () => {
 		const dummy = archetypeIndex(DUMMY_KIND);
 		const dummies = s.combat.actors.filter((x) => x.kind === dummy);
 		expect(dummies.size()).toBe(2);
-		for (const x of dummies) expect(x.hp).toBe(8);
-		expect(archetypeAt(dummy).data.hp).toBe(8);
+		for (const x of dummies) expect(x.hp).toBe(10);
+		expect(archetypeAt(dummy).data.hp).toBe(10);
 	});
 
 	it("debug floor skip: floor 1 -> 2 (the boss at TUTORIAL.bossHpPercent of her Depth 1 hp) -> 3 without throwing", () => {

@@ -96,20 +96,28 @@ export interface SwordData extends WeaponData {
 	guardMoveMultiplier: number;
 }
 
+/** The port's swing damage, enemy hit points: the web build's 3 + 1 (CLAUDE.md decision log, Harder sword hits). */
+export const SWORD_DAMAGE = 4;
+
+/** The port's finisher damage, enemy hit points: the web build's 6 + 2, still twice a swing (Harder sword hits). */
+export const SWORD_FINISHER_DAMAGE = 8;
+
 /**
  * The sword's live tuning, read by the sim on every tick. Mutable only through `setSwordTimings` (specs), which swaps
- * the three retuned timers and the two reaches; the defaults here are the port's retuned values, not the web build's.
+ * the three retuned timers, the two reaches and the two damages; the defaults here are the port's retuned values, not
+ * the web build's.
  */
 export const SWORD_DATA: SwordData = {
 	cooldownTicks: 0, // trigger 'custom': the sword times itself (slot.cooldown = the guard's cooldown)
-	damage: 3,
+	// Port retune (CLAUDE.md decision log, Harder sword hits): web 3 / 6.
+	damage: SWORD_DAMAGE,
 	style: "melee",
 	spriteId: "item.weapon.sword",
 	// Port retune (CLAUDE.md decision log): swing and finisher reach SWORD_REACH_PERCENT (15%) longer than the web
 	// build's (WEB_SWORD_TIMINGS). The swing fan and blade are drawn from these, so they grow too; the guard does not.
 	reach: 1.955, // web 1.7
 	halfAngleCos: 0.5,
-	finisherDamage: 6,
+	finisherDamage: SWORD_FINISHER_DAMAGE,
 	finisherReach: 2.53, // web 2.2
 	finisherHalfAngleCos: 0,
 	// Port retune (CLAUDE.md decision log): every swing timer SWORD_TEMPO_PERCENT (20%) slower than the web build's
@@ -127,7 +135,10 @@ export const SWORD_DATA: SwordData = {
 	guardMoveMultiplier: 0.5,
 };
 
-/** The sword values the port retuned (CLAUDE.md decision log): its timers (ticks) and its swing reach (world units). */
+/**
+ * The sword values the port retuned (CLAUDE.md decision log): its timers (ticks), its swing reach (world units) and its
+ * damage (enemy hit points).
+ */
 export interface SwordTimings {
 	/** Ticks from one combo swing to the next (web 12, port 14). */
 	readonly swingRecoveryTicks: number;
@@ -139,11 +150,16 @@ export interface SwordTimings {
 	readonly reach: number;
 	/** Finisher reach, world units (web 2.2, port 2.53). */
 	readonly finisherReach: number;
+	/** Swings 1 and 2 damage per actor hit, enemy hit points (web 3, port 4). */
+	readonly damage: number;
+	/** Finisher damage per actor hit, enemy hit points (web 6, port 8). */
+	readonly finisherDamage: number;
 }
 
 /**
- * The web build's sword timers and reach (fixtures/constants.json, before the port's 20% slower / 15% longer retune).
- * Every golden fixture was recorded with these, so the parity specs replay under them (setSwordTimings).
+ * The web build's sword timers, reach and damage (fixtures/constants.json, before the port's 20% slower / 15% longer
+ * retune and its harder hits). Every golden fixture was recorded with these, so the parity specs replay under them
+ * (setSwordTimings).
  */
 export const WEB_SWORD_TIMINGS: SwordTimings = {
 	swingRecoveryTicks: 12,
@@ -151,6 +167,8 @@ export const WEB_SWORD_TIMINGS: SwordTimings = {
 	finisherRecoveryTicks: 21,
 	reach: 1.7,
 	finisherReach: 2.2,
+	damage: 3,
+	finisherDamage: 6,
 };
 
 /** The port's slowdown of the web sword's timers, percent (CLAUDE.md decision log; specs pin the rounding). */
@@ -160,8 +178,8 @@ export const SWORD_TEMPO_PERCENT = 120;
 export const SWORD_REACH_PERCENT = 115;
 
 /**
- * Specs only: sets SWORD_DATA's timers and reach (e.g. to WEB_SWORD_TIMINGS for a golden replay) and returns the
- * previous ones to restore. The sword reads them on every tick, so the change applies to every run stepped afterwards.
+ * Specs only: sets SWORD_DATA's timers, reach and damage (e.g. to WEB_SWORD_TIMINGS for a golden replay) and returns
+ * the previous ones to restore. The sword reads them on every tick, so the change applies to every run stepped afterwards.
  */
 export function setSwordTimings(t: SwordTimings): SwordTimings {
 	const previous: SwordTimings = {
@@ -170,12 +188,16 @@ export function setSwordTimings(t: SwordTimings): SwordTimings {
 		finisherRecoveryTicks: SWORD_DATA.finisherRecoveryTicks,
 		reach: SWORD_DATA.reach,
 		finisherReach: SWORD_DATA.finisherReach,
+		damage: SWORD_DATA.damage,
+		finisherDamage: SWORD_DATA.finisherDamage,
 	};
 	SWORD_DATA.swingRecoveryTicks = t.swingRecoveryTicks;
 	SWORD_DATA.finisherWindupTicks = t.finisherWindupTicks;
 	SWORD_DATA.finisherRecoveryTicks = t.finisherRecoveryTicks;
 	SWORD_DATA.reach = t.reach;
 	SWORD_DATA.finisherReach = t.finisherReach;
+	SWORD_DATA.damage = t.damage;
+	SWORD_DATA.finisherDamage = t.finisherDamage;
 	return previous;
 }
 

@@ -1060,18 +1060,19 @@ describe("tutorial metrics (docs/TUTORIAL_FUNNEL.md TF4)", () => {
 			[5, 2.8, 0], // hits
 			[6, 0.1, 0], // boost: the bot stands next to combat B's last swarmer
 			[7, 5.2, 0], // roll
-			[8, 5.7, 1], // guard (5.6 on 7574)
+			[8, 5.3, 0], // guard (5.6 on 7574; 5.7, 1 hit before the harder sword hits)
 			// AR6: no bow step (9 was 5.5 s, 2 hits); ember .. finish are 9..17 (revision 4)
-			[9, 9.1, 1], // ember: the walk D -> F, then the storm (9.6 on 7574 from combat E; 9.2 before sword spacing)
+			[9, 8.6, 0], // ember: the walk D -> F, then the storm (9.6 on 7574 from combat E; 9.2 before sword spacing; 9.1, 1
+			// hit before the harder sword hits)
 			[10, 0, 0], // map: opened on the first frame it is current (docs/TUTORIAL_MAP.md)
-			[11, 15.1, 1], // pellets: the walk F -> G, the ring, then the sniper (docs/PELLETS.md PL13)
+			[11, 14.9, 1], // pellets: the walk F -> G, the ring, then the sniper (docs/PELLETS.md PL13; 15.1 before the harder hits)
 			[12, 2.9, 0], // relic
 			[13, 2.8, 0], // curse
 			[14, 3.3, 0], // stairwell
 			[15, 0.5, 0], // draft
 			// boss (54 hp since the half-hp boss retune; was 24.1 s, 26 hits at 108). Sword spacing (docs/SWORD_SPACING.md
-			// SP8): 14 -> 5 hits, the Knight no longer walks into her while swinging.
-			[16, 15.6, 5],
+			// SP8): 14 -> 5 hits, the Knight no longer walks into her while swinging. Harder sword hits: 15.6 s, 5 hits -> 15.2, 4.
+			[16, 15.2, 4],
 			// finish: 0.1 s after the boss kill (the stairwell opens where she stood, a keep distance from the braked bot;
 			// on the kill's tick before sword spacing)
 			[17, 0.1, 0],
@@ -1088,24 +1089,25 @@ describe("tutorial metrics (docs/TUTORIAL_FUNNEL.md TF4)", () => {
 			[2, 0.5, 0],
 			[4, 2.1, 0], // attack before the flask (the flask's clock runs meanwhile: current, attack's prompt shown)
 			[3, 3.4, 0], // 3.5 on floor-1 seed 7574 (before docs/ARCHER.md AR6)
-			[7, 3.1, 1], // roll (combat C) before hits (combat B)
-			[5, 13.2, 1], // hits: current from the flask on, so it runs through the walk to and the fight in combat C
+			[7, 2.7, 0], // roll (combat C) before hits (combat B) (3.1, 1 hit before the harder sword hits)
+			[5, 12.7, 0], // hits (13.2, 1 hit before the harder sword hits): current from the flask on, so it runs through the walk to and the fight in combat C
 			[6, 0.1, 0],
-			[8, 8.5, 1], // guard (8.3 on 7574)
-			[9, 9.1, 1], // ember (AR6: no bow step; 9.6 on 7574; 9.2 before sword spacing)
+			[8, 8.1, 0], // guard (8.3 on 7574; 8.5, 1 hit before the harder sword hits)
+			[9, 8.6, 0], // ember (AR6: no bow step; 9.6 on 7574; 9.2 before sword spacing; 9.1, 1 hit before harder hits)
 			[10, 0, 0],
-			[11, 15.1, 1], // pellets: the sweep's path takes one (harmless) hit
+			[11, 14.9, 1], // pellets: the sweep's path takes one (harmless) hit
 			[12, 2.9, 0], // relic
 			[13, 2.8, 0],
 			[14, 3.3, 0],
 			[15, 0.5, 0],
-			[16, 15.6, 5], // 14 hits before sword spacing
+			[16, 15.2, 4], // 14 hits before sword spacing, 5 before the harder sword hits
 			[17, 0.1, 0], // 0 before sword spacing
 		]);
 		const steps = r.lessonReports.map((l) => l.step);
 		expect(new Set(steps).size()).toBe(TUTORIAL_STEP_COUNT);
 		expect(r.sharedClockFrames > 0).toBe(true);
-		expect(r.sharedHits).toBe(1);
+		// 1 before the harder sword hits (the roll / hits overlap took a hit); checkRelations still counts shared hits.
+		expect(r.sharedHits).toBe(0);
 		checkRelations(r);
 		expect(r.stuckReports).toEqual([]);
 	});
