@@ -1,7 +1,7 @@
 # The Mage: plan
 
 A third playable character, the **Mage**. **FIRE** holds a stream of **slow homing missiles** that burst in a small
-splash. **ALT** casts **Flame Nova**, a ring around the Mage on a cooldown that erases enemy bullets in reach, burns the
+splash. **ALT** casts **Arcane Nova**, a ring around the Mage on a cooldown that erases enemy bullets in reach, burns the
 enemies it touches and counts as her guard: it parries, braces, and drives Riposte and Mirror Cloak. The Mage has the
 Knight's roll and half a heart fewer than the Knight (1 1/2 hearts). She is a Silver unlock at 1,200, picked on the
 character screen like the Archer. Bow items are never dealt to her.
@@ -24,7 +24,7 @@ default, **arcane blue** (MGD14), which is a string and colour-role change to re
 
 ## Owner answers (2026-11-30)
 
-1. **The kit:** FIRE fires slow homing missiles; ALT casts Flame Nova, a cooldown ring that erases nearby bullets and
+1. **The kit:** FIRE fires slow homing missiles; ALT casts Arcane Nova, a cooldown ring that erases nearby bullets and
    burns what it touches.
 2. **The defence:** the Knight's roll (no roll trait) and fewer hearts. The Nova is her answer to bullets.
 3. **The art:** SmallScaleInt's paid pack, its **`6Mage`** (the owner connected `Downloads/2D HD Character pack 1
@@ -44,7 +44,7 @@ Paths under `src/shared/` unless noted.
 | **Weapon indices are the position among registered ids in code-unit order** (`registry.ts`, `compareIds`): today `weapon.bow` 0, `weapon.sword` 1, `weapon.test` 2, `weapon.test.melee` 3. The index is hashed (`writeWeaponsHash`) and is a player bullet's payload `source` - 1 | `sim/combat/weapons/registry.ts`, `weapons.ts` | **`weapon.staff` would sort between bow and sword and move the sword's index in every hash, golden fixtures included.** The id must sort last: **`weapon.wand`** (index 4; MGD2). A spec pins the four existing indices. **MG0:** the golden run specs (`runPlayer` / `runBoss` / `runBullets` / `runFull` `.spec.ts` and `constants.spec.ts`) pinned the WHOLE `weaponIds()` list to the web fixture: registering any weapon failed them (not a hash). MG1 changes them to the fixture's ids followed by `PORT_WEAPON_IDS` (`loadout.ts`) |
 | A weapon is a `WeaponDef` (data, `trigger` hold / press / custom, `fire`, optional `step`, `moveMultiplier`, `spacing`); scratch `slot.v` has 8 slots, hashed with the slot | `weapons/types.ts` | The wand is one def file `defs/wand.ts`; the Nova's cooldown lives in a scratch slot: **no new hash group, no new `SimConfig` field** |
 | **Homing exists:** Soul Swarm's steering turns live shards toward the nearest living enemy within range, `v' = \|v\| x normalize(v/\|v\| + TURN x d)`, sqrt only, `BulletSimulation.setVelocity`, at most atan(`SOUL_SWARM_TURN` 0.25) a tick | `sim/builds/evolutions.ts` (`steerVisit`), `builds/effectsData.ts` | The missiles reuse that rule through a shared helper (MG2). The refactor must keep Soul Swarm's replays identical |
-| **Novas exist:** Overflowing (Deep Flask III) and Bulwark (Warding III) fire `sweepArc` around the player, full circle (`NOVA_HALF_ANGLE_COS`), enemy bullets only, goo erased quietly, `STRIKE` not erased, no erase sink (no parry feed), no guard points | `sim/builds/evolutions.ts`, `sim/combat/weapons/melee.ts` | Flame Nova is the same sweep with damage, fired by the wand on ALT, and unlike the builds novas it feeds the parry feed and the braces (owner answer 7) |
+| **Novas exist:** Overflowing (Deep Flask III) and Bulwark (Warding III) fire `sweepArc` around the player, full circle (`NOVA_HALF_ANGLE_COS`), enemy bullets only, goo erased quietly, `STRIKE` not erased, no erase sink (no parry feed), no guard points | `sim/builds/evolutions.ts`, `sim/combat/weapons/melee.ts` | Arcane Nova is the same sweep with damage, fired by the wand on ALT, and unlike the builds novas it feeds the parry feed and the braces (owner answer 7) |
 | The sword's guard reach is 1.9; its erases go to the guard's erase sink (`ScoreEvents.guardX / guardZ`: parry sparks, PARRY!, the contribution's parries), to `buildsOnGuardCancels` (braces) and to `buildsOnRiposteGuard` (Riposte's `riposteCount`, Thunder Guard's sparks, Stillwater, Rebuke's mark); Mirror Cloak reflects through `sweepArc`'s `reflectSource`. **MG0:** the guard tick also pushes one `ScoreEvents.guardPlayer` per erase, calls `scoreGuardCancels` (**GUARD points**, hashed, one award per bullet) and `tutorialOnGuardCancels` (sword.ts:355-361); `buildsOnGuardEnd` fires the counter-wave | `weapons/defs/sword.ts`, `builds/hooks.ts`, `builds/riposte.ts` | The Nova calls the same three hooks as a one-tick guard (MG3 / MG4); Mirror Cloak comes nearly free because the Nova is a `sweepArc`. MG3 decides whether the Nova's erases score GUARD points (MG0 recommends yes: the guard's whole block, so MGD6 holds everywhere) |
 | Weapon tags: `BoonDef.requires` / `RelicDef.requires` (one weapon id): Piercing Arrows, Ballista (bow), Riposte, Mirror Cloak (sword). 20 boons, 20 duos, 4 relics | `sim/progression/progressionData.ts`, `eligibility.ts` | `requires` becomes a list read as **any of** (MGD8): Riposte and Mirror Cloak `[sword, wand]`. **Mage pool: 18 boons (11 of 12 classic), 16 duos, 4 relics** (MG1 recounts: confirmed, the Knight's pool exactly). Knight's and Archer's pools unchanged. **MG0:** the Codex reads `requires` too (`codex/catalog.ts` characterFor / joinGates: one character per gate, and it threw for a weapon two characters carry) |
 | Items wired into a weapon's own file: Swift Strikes' evolution Flurry (sword crescent / bow arrows in threes, `buildsFlurryArrow`), Storm Blade (finisher / every 5th arrow hit), Full Heart (finisher / charged arrow beam), Bastion's full-ring guard | `builds/hooks.ts`, `duos.ts`, `fullHeart.ts`, `weapons/defs/*.ts` | Each needs a wand version (MG4) or it is a dead card for the Mage |
@@ -63,7 +63,7 @@ Paths under `src/shared/` unless noted.
 
 1. **The character screen** shows three cards: Knight, Archer, Mage. The Mage's card is locked until bought (`Unlock
    1,200`, the Silver top-up's `Get N Silver` as for the Archer). Her lines: "Wand: slow missiles that seek their
-   target and burst." / "Flame Nova clears the bullets around you."
+   target and burst." / "Arcane Nova clears the bullets around you."
 2. **Her run.** She holds FIRE and her missiles drift out, curve onto the nearest enemy and burst, singeing whatever
    stands beside it. She can keep moving and dodging instead of aiming, but a missile is slow, so a fast enemy or one
    round a corner is hard to reach. When a volley closes in she casts the Nova: a ring of fire bursts around her,
@@ -97,7 +97,7 @@ FIRE held  a missile every missileTicks (the first on the press tick), launched 
            tick); no pierce; it expires after missileLife. On an enemy hit it deals `damage` to that enemy and bursts:
            every OTHER living enemy within splashRadius of the hit point takes splashDamage. A wall or a piece consumes
            it without a burst.
-ALT press  Flame Nova when V_NOVA_CD is 0: sweepArc around the player, full circle, radius novaRadius: every enemy in
+ALT press  Arcane Nova when V_NOVA_CD is 0: sweepArc around the player, full circle, radius novaRadius: every enemy in
            it takes novaDamage; enemy bullets in it are erased by the guard's rules (goo quietly, STRIKE not, HOOK a
            parry), through the guard's erase sink, brace hook and Riposte hook as a one-tick guard;
            V_NOVA_CD = novaCooldownTicks. Never while rolling or dead (the generic gate).
@@ -136,7 +136,7 @@ radial damage loop is Siege Bolt's shockwave, inline in `builds/siege.ts` slam: 
 never the struck actor, skips `spawnTick === tick`, `shieldStopsSlam` for a guarding Shieldwall; MG2 mirrors it); the
 burst has no bullet of its own, erases nothing and does not count as a heavy hit. Kills from it are the missile's (on-kill builds proc at the same generation).
 
-### Flame Nova's rules (MG3)
+### Arcane Nova's rules (MG3)
 
 | Against | Rule | Precedent |
 |---|---|---|
@@ -167,7 +167,7 @@ burst has no bullet of its own, erases nothing and does not count as a heavy hit
 | Swift Strikes | all | scales `missileTicks` (not the Nova's cooldown). **Flurry**: missiles in threes (~~a new arc-table shape~~ **MG0:** the bow's rule is every FLURRY_ARROW_EVERY-th (6th) arrow a triple, `buildsFlurryArrow`; the (3, 0.12) shape is already in the table) |
 | Storm Blade | all | every 5th missile hit sparks (`WAND_V_HITS`) |
 | Full Heart | all | at full hearts a Nova also fires Full Heart's beam along the facing |
-| Bastion | all | +1 pip; Nova and roll braces (no full-ring guard: the Nova already is one) (**MG0:** 10 bullets a room, see "Flame Nova's rules") |
+| Bastion | all | +1 pip; Nova and roll braces (no full-ring guard: the Nova already is one) (**MG0:** 10 bullets a room, see "Arcane Nova's rules") |
 | Citadel, Stone Heart | all | any brace, the Nova included |
 | Ember Wake | all | fires from the slot in hand |
 | Everything weapon-free | all | unchanged |
@@ -297,8 +297,8 @@ the player's layer, under bullets and telegraphs as every body does: they never 
   the first missile on the press tick, then one per 24 ticks; the burst hits an enemy 0.5 from the struck one, not one
   0.7 away, never the struck one twice; a wall consumes a missile without a burst; Swift Strikes shortens the interval;
   two runs hash alike every tick; no trig on the path (the determinism runner).
-- **MG3 Flame Nova.** The ALT press, cooldown, sweep, erase rules, parry feed, brace, Shieldwall, Jackal, secret crack,
-  breakables. **Verify:** specs per row of "Flame Nova's rules" (Riposte and Mirror Cloak in MG4); a Nova on cooldown
+- **MG3 Arcane Nova.** The ALT press, cooldown, sweep, erase rules, parry feed, brace, Shieldwall, Jackal, secret crack,
+  breakables. **Verify:** specs per row of "Arcane Nova's rules" (Riposte and Mirror Cloak in MG4); a Nova on cooldown
   does nothing (no event, no sound cue); a roll and a death block the cast; a co-op Mage's Nova erases only bullets in
   its own reach; `secrets/openers` gains the Nova (opens) and missiles (knock); the replay lock unchanged.
 - **MG4 Builds for the Mage.** Riposte / Counterstrike, Thunder Guard, Stillwater and Rebuke from the Nova; Mirror
@@ -389,6 +389,18 @@ Mirror Cloak's reflections after a Nova; 7. no bow item in her drafts, pedestals
   unchanged, so homing and what outruns a missile are as measured. MG12's tables were measured at 1.4 s; re-measured
   after the change: the open-arena kind table (`sim/mage.missiles`) hits 98 % (was 99 %; 2 % expire). No Knight / Archer
   hash moved (`run/mageLock` 9 / 9).
+  The survival census at 0.98 s (`run/mage.survival --census`, run seeds 1-12, to floor 20; 314 s; on the review-fixes
+  tree, "Review fixes (as built)"), the Mage's row against MG12's at 1.4 s (section 4):
+
+  | Mage | floor reached mean / median | alive entering f2 / f5 / f6 | s per room f1-4 / f5-9 | bosses killed / fought |
+  |---|---|---|---|---|
+  | 1.4 s (MG12) | 4.6 / 5.0 | 12 / 7 / 1 | 11.3 / 16.6 | 1 / 4 |
+  | 0.98 s (MGD15) | 5.2 / 5.0 | 12 / 10 / 2 | 11.9 / 15.0 | 2 / 6 |
+
+  Also at 0.98 s: deaths room 5 / boss 4 / walk 3 (was 8 / 3 / 1), 1 run alive entering f10; hits per room 0.03 (349
+  rooms) / 0.30 (89); rooms cleared 335 / 84; 33.1 s per boss fight; 244 Novas. The Knight, Archer and Both rows
+  reproduce MG12's to the digit. Twelve seeds: the shorter range did not cost her survival in this sample (the bot
+  kites at 5.5, inside 8.82 tiles); read it as "no worse", not as a gain.
 
 ## Open owner calls
 
@@ -1036,9 +1048,10 @@ anywhere within radius + 0.15, which would make "0.5 from the struck one" depend
 MG12 may revisit. (3) `novaPieceDamage` added (see MG3).
 
 **For later tasks.** A Mirror Cloak reflection off the Nova carries the wand's source; it is told apart from a missile
-only by speed, so an enemy bullet whose speed is within 1e-6 (relative) of 9 would, reflected, steer and burst (no
-enemy bullet is 9 today; the act-1 boss's 9.5 is the nearest). MG4 may give reflections their own marker if that
-matters. Storm Blade's missile count (`WAND_V_HITS` in the plan) is not defined: MG4 picks it (or reuses `bigHits`).
+only by speed, so an enemy bullet whose speed is within 1e-6 (relative) of 9 would, reflected, steer and burst.
+(**Corrected by the review, "Review fixes (as built)" 1:** this note claimed no enemy bullet flies at 9; the sniper's
+`shot(9)` does, unscaled on endless floor 1 and outside endless. The reflections now carry their own source,
+`WAND_REFLECT_SOURCE`, and are never missiles.) Storm Blade's missile count (`WAND_V_HITS` in the plan) is not defined: MG4 picks it (or reuses `bigHits`).
 
 Specs: **`sim/wand.spec.ts`** (12): the weapon ids `[bow, sword, test, test.melee, wand]` and the wand's 4 / source 5,
 `wandCarried` (the wand loadout yes, `DEFAULT_LOADOUT` no); the cadence (missiles on ticks 0, 24, 48, 72, 96; along the
@@ -1105,7 +1118,8 @@ Mage only; the replay lock and every golden fixture unchanged.
 hooks); Flurry's missiles in threes; Storm Blade's missile count (`WAND_V_HITS` or `bigHits`); Full Heart's beam on the
 cast (`fullHeartBeam(ctx, p.faceX, p.faceZ)` in `castNova`); Bastion's text and the `.mage` text overrides. Two notes:
 Bastion's `braceCount` (the current guard's count, Rebuke's damage) restarts with every Nova; Mirror Cloak's
-reflections carry the wand's source and are told from missiles only by speed (MG2's note).
+reflections carry the wand's source and are told from missiles only by speed (MG2's note; since the review, their own
+source: "Review fixes (as built)" 1).
 
 **Deviations.** `novaPieceDamage` (a data field the plan did not list) so the Nova "breaks" pieces as the rules table
 says (`novaDamage` 3 would only crack a crate). The parry entry for a staggered Jackal sits on the Jackal's rim toward
@@ -1146,7 +1160,7 @@ the Knight's / Archer's own build specs unchanged.
   guard can spark more; kept, the same rule; MG12 measures), **Rebuke** the full ring instead of the forward wave when
   the Nova braced (and at once on a Mage's roll brace, weapon-free as before), **Mirror Cloak** one reflection per
   erased bullet at its own speed the opposite way with the wand's source, never a missile (the Knight's guard gives the
-  same reflections with the sword's source). `builds/riposte.ts`'s file comment now says so.
+  same reflections with the sword's source). (Since the review: `WAND_REFLECT_SOURCE`, "Review fixes (as built)" 1.) `builds/riposte.ts`'s file comment now says so.
 - **Stillwater (read)**: the window is measured from the recorded cut (`stillTick`), not from a guard's start or length,
   and the restore needs one guard tick with cancels >= 1 inside it: a one-tick guard satisfies it as designed, **no
   adaptation**. The one interaction: the Nova's 240-tick cooldown is longer than the 180-tick window, so a Nova cast in
@@ -1482,7 +1496,8 @@ dungeon, lockstep, hash or replay change (the wand's state is read, never writte
   `assetIds.ts`; until then the placeholder bolt.
 - **The burst flash**: no sim event exists for a burst, so the view reads it from the player bullet impacts
   (`BulletImpacts`): a wand shot that vanished within `burstSlackTiles` 0.4 of a body (alive, or its corpse on the kill
-  tick: `missileBurstAt`) burst; one by a wall shows the plain impact. FxSpriteController calls `bulletHit(x, z,
+  tick: `missileBurstAt`; tightened by the review, "Review fixes (as built)" 4) burst; one by a wall shows the plain
+  impact. FxSpriteController calls `bulletHit(x, z,
   MAGE_VIEW.burstScale)` (new optional `scale` on the mapper: fx.bullet.hit at the splash's 1.2-tile diameter, 2.4 x).
   Needs the pack's `fx.bullet.hit` (vale has it).
 - **Sounds** (theme `MAGE_AUDIO_IDS`, appended to `PORT_AUDIO_EVENTS`; `SFX.mageMissile` / `mageBurst` / `mageNova` /
@@ -1866,3 +1881,66 @@ task touched: `sim/archer.ttk.boss.demonlord`, `run/archer.survival` (smoke). `t
 changed file, `check:docs`, `check:locals` (none at or above 185). **Not run**: the full suite / `npm run verify` (16 h
 here), the other AR13 specs (their harness paths are unchanged: the Knight / Archer / Both rows above reproduce them),
 `npm run facts` / `tasks:open` (MG13).
+
+## Review fixes (as built)
+
+Branch `mage-range` (from `mage` @ `448f4910` plus `f374b8ab`, MGD15). An independent review of the branch found six
+issues; all are on Mage-only paths. No Knight, Archer, M1, tutorial or golden hash moved (`run/mageLock` 9 / 9,
+`sim/golden`, `sim/determinism`, `sim/hash`).
+
+1. **A Nova reflection at 9 was a missile** (important). `isWandMissile` told a missile from a Mirror Cloak reflection
+   off the Nova only by kind PLAYER + the wand's source + speed 9. The sniper fires `shot(9)` (`sniper.ts`), unscaled
+   on endless floor 1 and outside endless, so a reflected sniper shot homed (`stepMissiles`), burst (`missileStruck`)
+   and counted for Storm Blade. MG2's note that no enemy bullet flies at 9 was wrong (corrected there). **Fix:** the
+   Nova's reflections carry their own payload source, **`WAND_REFLECT_SOURCE`** = `BUILD_SOURCE_BASE - 1` = 127
+   (`wandData.ts`, exported by the weapons barrel; `castNova` passes it as `sweepArc`'s `reflectSource`). That is the
+   smallest sound fix: no new payload field, no change to the Knight's sword reflections (they keep the sword's
+   source), and the value is neither a weapon source nor a build source, so a reflection's kill procs at generation 0
+   as before (`killGenOfSource`, `sourceEffect` -1). `isWandMissile` is unchanged in code; its comment and
+   `payload.ts`'s field table say so. The view's `isWandShot` accepts both sources, so the returns still draw as the
+   missile (MG8). Mage hashes with Mirror Cloak move (a reflection's payload); no other.
+2. **Thunder Guard sparked from a Jackal's parry entry** (important-low). `castNova` took `guardFrom` before
+   `sweepArc`, whose actor walk pushes a staggered Jackal's parry entry (`jackalNovaStop` -> `stagger`) before the
+   bullet walk's erases, so `buildsOnRiposteGuard` sparked from the Jackal's entry and dropped the last bullet's.
+   **Fix:** `guardFrom = guardX.size() - cancels` after the sweep (the bullet walk is the sweep's last pass; its
+   entries are the last `cancels`). Mage + Jackal + Thunder Guard hashes move; no other.
+3. **`MissileBursts.reset()` was never called** (nit). AudioController now resets it beside the treasure and secret
+   trackers on run start, floor change and run exit.
+4. **The view's burst detector was loose** (nit, view only). `missileBurstAt` counted any non-free slot (old corpses
+   too) within the radius + 0.4. Now: only missiles (`isWandMissileShot`: the wand's own source; the impacts feed has
+   no velocity, so not the speed test) feed `MissileBursts` and FxSpriteController's flash; an actor counts while
+   alive or within `MAGE_VIEW.burstCorpseTicks` 3 of its death (the killing missile bursts); the reach is the sim's hit
+   test (`radius + PLAYER_BULLET_RADIUS`) plus `burstSlackTiles` **0.1** (was 0.4 past the radius); and no burst where
+   a guarding Shieldwall's shield covers the point (new pure `shieldCoversPoint(a, x, z)` in `sim/combat/shield.ts`:
+   `shieldStopsBullet`'s geometry without the heading, the guard list or a pin; not called by the sim). Exposing the
+   sim's burst queue was not done: it is module scratch emptied every tick, and the view diffs frames that can span
+   several ticks, so it would need a new per-state feed and its clone / clear plumbing.
+5. **Magic numbers** (nit). The ALT shade's gradient rotation is `ALT_COOLDOWN_VIEW.shadeRotation` (90), read by
+   WeaponPanel's `AltGlyph` and TouchControlsController (its local `SHADE_ROTATION` removed). `MAGE_VIEW.burstScale`
+   divides by `BULLET_HIT_TILES`, read from where it is defined: vale's `VALE_FX["fx.bullet.hit"].sizeTiles` (0.5; the
+   value is unchanged, 2.4).
+6. **"Flame Nova" in the design** (nit, docs). The design sections (intro, player experience, the reuse table, the
+   wand's ALT, the rules heading, now **"Arcane Nova's rules"**, the builds table, MG3's task) say "Arcane Nova"; the
+   code comments that cite the heading follow. MGD5, open call 1 and MG3's as-built keep "Flame Nova" as history
+   (MGD14 explains the switch).
+
+Also: the survival census at the new range (MGD15's note).
+
+**Specs** (each fails before its fix, checked by building the tree with the old `wand.ts`):
+- `sim/builds/mage.spec.ts`: "a reflected bullet at the missile's own speed (the sniper's 9) never steers, bursts or
+  counts for Storm Blade" (a SNIPER bullet at 9 into a Nova with Mirror Cloak + Storm Blade: the return's source 127,
+  not a missile, flies straight past an enemy in seek range, strikes one without a splash on its neighbour, `bigHits`
+  0, no spark; before: source 5, a missile); "a Nova that staggers a lunging Jackal sparks from the erased bullets
+  only, never the Jackal's parry entry" (3 and 10 bullets: the sparks start at `guardX[1]`, min(n, 8) of them;
+  before: the first spark at the Jackal's rim). The Mirror Cloak spec here and in `sim/nova.spec.ts` now expect
+  `WAND_REFLECT_SOURCE`.
+- `view/mage.spec.ts`: returns draw as the missile but never burst; the hit reach (the old 0.4 slack fails); a corpse
+  only within `burstCorpseTicks`; a guarding Shieldwall's front (and an ally it covers) no burst, its back a burst,
+  its shield down a burst; `MissileBursts` ignores a return at a body; the burst scale against `VALE_FX`.
+
+**Ran:** `npx tsc --noEmit -p .`; `npm run build`; `sim/builds/mage` + `sim/nova` + `sim/wand` + `view/mage` +
+`sim/jackal` + `sim/hash` + `sim/constants` (108 passed); `sim/builds/` (all 15 files, Riposte / Thunder Guard / duos
+included) + `run/mageLock` (9 / 9) + `sim/golden` + `sim/determinism` + `sim/combat.determinism` (352 passed);
+`shared/play` + `view/hud` (890 passed); `run/mage.survival --census` (4 passed, 314 s); `check:docs` (no gap),
+`check:locals` (none at or above 185); eslint and prettier on every changed source file. **Not run:** the full suite /
+`npm run verify` (16 h here), Studio (the burst flash, the HUD shade).
