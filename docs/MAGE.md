@@ -265,7 +265,7 @@ swirl: a channel, not a burst), AttackRun (a lunge-throw), Attack2 (a two-handed
 "class.vanguard"`, the knight's pivot cut on the lit body, `noiseAlpha` 0, the 1 px outline sheets with
 `clipAtCellEdge`), `node scripts/art/build-atlases.js --lock --only class.pyromancer` then `--only class.pyromancer`;
 `SPRITE_ANIM_MARKS.mage` for the throw's and the Nova's release frames; `THIRD_PARTY_NOTICES.md`'s paid-edition entry
-and the Credits line gain the Mage ("Knight, Archer, Mage"). Raw files to gitignored `art/vendor/smallscale-mage/`.
+and the Credits line gain the Mage ("Knight, Archer, Mage"). Raw files read in place from the gitignored pack folder `art/vendor/2D HD Character pack 1 V1.2/6Mage/`.
 Upload: 7 sheets, 7 outlines and the dye sheets (MG11).
 
 **Readability.** The robe is close to black on the dungeon's dark floors: the player outline (`playerOutline`, the 1 px
@@ -322,7 +322,7 @@ the player's layer, under bullets and telegraphs as every body does: they never 
 - **MG9 Theme and strings.** `class.pyromancer.name` "Mage"; `character.mage.line.1` / `.2`; the overrides;
   `THEME_CHARACTER_IDS`; `l10n/context.json`. **Verify:** theme validator, `l10n:check`, `check:locals` on
   `contract.luau` / `validate.luau`.
-- **MG10 Mage art.** Copy `6Mage` into gitignored `art/vendor/smallscale-mage/` (the Run set MG10 picks, renamed into
+- **MG10 Mage art.** Read `6Mage` in place from the gitignored pack folder `art/vendor/2D HD Character pack 1 V1.2/6Mage/` (the Run set MG10 picks, renamed into
   the angle naming if it is the letter set); the `class.pyromancer` set and `SPRITE_ANIM_MARKS.mage` per "Mage art"; if
   open call 1 says fire, a build step that turns the baked effects' hue (saturated cyan / blue pixels only, the robe
   untouched) and its spec; `art:build` / `art:lock`; notices and Credits; a contact sheet for the owner's look; upload
@@ -694,6 +694,12 @@ TUNE_CHARACTERS, which MG1 does not change).
 
 ## MG10 (as built)
 
+**Moved (2026-11-30, owner):** the owner unzipped the whole pack as `art/vendor/2D HD Character pack 1 V1.2/` (all nine
+characters), so the set reads `6Mage` there in place: `source.dir` is `2D HD Character pack 1 V1.2/6Mage` and the lock's
+448 entries moved to that prefix with the same hashes (compared entry by entry; no other entry changed). Rebuilt with
+`--only class.pyromancer` from the new path after the prep step: `layout.ts` and all 21 `art/upload/pyromancer-*.png`
+byte-identical to the build below. Where this section says `art/vendor/smallscale-mage/`, read the pack folder.
+
 Presentation only (no sim, dungeon, lockstep, hash, replay, fixture or score change). Built on branch `mage-art` from
 the owner's `6Mage` folder in `art/vendor/smallscale-mage/` (3,832 PNGs, gitignored). Not uploaded: the vale pack draws
 the placeholder capsule for `class.pyromancer` until the files below have IDs in `packs/vale/assetIds.ts`. Open call 1
@@ -711,7 +717,7 @@ but not identical colours, mean difference about 4 levels.)
 
 **Prep step** (`scripts/art/prep-smallscale-letters.js`, spec `prep-smallscale-letters.test.js`, 6 cases). The vendor
 folder is gitignored, so the step is a script the owner reruns after copying `6Mage` from his download:
-`node scripts/art/prep-smallscale-letters.js art/vendor/smallscale-mage Run`. Per facing it moves every angle-named file
+`node scripts/art/prep-smallscale-letters.js "art/vendor/2D HD Character pack 1 V1.2/6Mage" Run`. Per facing it moves every angle-named file
 into `Run/<facing>/_angle-set/` (the pipeline reads only the exact file names it builds, never that folder), then copies
 each letter-named file to the angle name; the letter files stay. Idempotent (a facing whose angle files already equal
 its letter files is skipped) and it refuses, touching nothing, a facing without letter files or a letter set with a gap.

@@ -173,7 +173,7 @@ describe("class.pyromancer with the real packs on disk (docs/MAGE.md MG10)", () 
 	const fs = require("fs");
 	const path = require("path");
 	const root = path.resolve(__dirname, "..", "..");
-	const mage = path.join(root, "art/vendor/smallscale-mage");
+	const mage = path.join(root, "art/vendor/2D HD Character pack 1 V1.2/6Mage");
 	const here = fs.existsSync(path.join(mage, "Idle")) && fs.existsSync(path.join(root, "art/vendor/smallscale-knight"));
 	it("the committed layout.ts entry is what `--only class.pyromancer` builds, from the prepared Run set", { skip: here ? false : "art/vendor has no SmallScaleInt Mage / Knight" }, () => {
 		// The Run folder holds the V1.2 letter-named set under the angle names (scripts/art/prep-smallscale-letters.js)

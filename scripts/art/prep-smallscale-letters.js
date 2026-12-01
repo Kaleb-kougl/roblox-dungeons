@@ -7,7 +7,7 @@
  * completes in 11 frames and holds its first pose over the last 4 (frames 11-14 = frame 0), a stall in the loop.
  *
  *   node scripts/art/prep-smallscale-letters.js <set folder> <animation> [<animation> ...]
- *   e.g. node scripts/art/prep-smallscale-letters.js art/vendor/smallscale-mage Run
+ *   e.g. node scripts/art/prep-smallscale-letters.js 'art/vendor/2D HD Character pack 1 V1.2/6Mage' Run
  *
  * For each facing folder of each named animation: every angle-named file is moved aside into the facing folder's
  * sub-folder `_angle-set/` (the pipeline only reads the exact files it names, so the copies there are never read),

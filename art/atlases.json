@@ -179,10 +179,10 @@
 		"class.pyromancer": {
 			"$comment": [
 				"The Mage (docs/MAGE.md MG10): SmallScaleInt's 2D HD Character Pack 1 V1.2, paid edition, folder 6Mage, the",
-				"'individual sprites' with baked shadows, copied to art/vendor/smallscale-mage/ (raw files never committed:",
+				"'individual sprites' with baked shadows, read in place from the pack's own folder, art/vendor/2D HD Character pack 1 V1.2/6Mage/ (raw files never committed:",
 				"THIRD_PARTY_NOTICES.md). The Archer's format: one 128x128 PNG per frame, naming 'smallscale', `frames` are grid",
 				"indices 0..14 (TakeDamage 0..17). Run/ holds two exports: the angle-named 2024 set stalls (frames 11-14 repeat",
-				"frame 0), so `node scripts/art/prep-smallscale-letters.js art/vendor/smallscale-mage Run` puts the V1.2 letter-named",
+				"frame 0), so `node scripts/art/prep-smallscale-letters.js 'art/vendor/2D HD Character pack 1 V1.2/6Mage' Run` puts the V1.2 letter-named",
 				"re-export (a true 15-frame cycle) under the angle names and moves the old set into <facing>/_angle-set/.",
 				"Kept frames: idle / run / roll / death the knight's spacing; hit = TakeDamage's 18 frames, denser on the flinch",
 				"(0-8) than on the recovery. attack.1 = Attack1, one throw per missile: the orb gathers in the hand (f1-f4), the",
@@ -194,7 +194,7 @@
 				"swirl: a channel, not a burst), Special1 (the Nova's alternative: particles round the feet at f7-f8), AttackRun (a",
 				"lunge-throw), Attack2 (a two-handed throw, Attack1's twin), FrontFlip (a showy flip with a long shadow)."
 			],
-			"source": { "type": "frames", "dir": "smallscale-mage", "naming": "smallscale", "frameW": 128, "frameH": 128 },
+			"source": { "type": "frames", "dir": "2D HD Character pack 1 V1.2/6Mage", "naming": "smallscale", "frameW": 128, "frameH": 128 },
 			"facingCount": 8,
 			"facingDirs": ["E", "NE", "N", "NW", "W", "SW", "S", "SE"],
 			"facingEvidence": [
