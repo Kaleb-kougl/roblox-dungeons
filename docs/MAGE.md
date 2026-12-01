@@ -19,8 +19,10 @@ the tutorial and **every Knight and Archer replay** keep their hashes (MGD12). T
 
 **Built MG0-MG13** on branch `mage` from `continue-silver-topup` @ `8f4a5657` (Roblox Dungeons; the owner asked to
 implement, 2026-11-30): the character, the wand (missiles, splash, the Arcane Nova), her builds, prediction, runs /
-server / wallet / analytics (`DAILY.ruleset` 27), the character screen with three cards, the in-run view, audio and
-haptic, strings, art, the robe's dyes, the tuning tables, these docs. The owner answered every design call the same
+server / wallet / analytics (`DAILY.ruleset` 28), the character screen with three cards, the in-run view, audio and
+haptic, strings, art, the robe's dyes, the tuning tables, these docs, then (owner, after MG12) the range cut MGD15 and the independent review's six fixes ("Review fixes (as
+built)"). **Rebased (2026-12-01)** onto `main` @ `791824eb` (continue-silver-topup, tutorial invites and harder
+sword hits merged): see "Rebase onto main (2026-12-01)" at the end. The owner answered every design call the same
 day (below) and gave the art (`6Mage`, measured in "Mage art"). Open call 1 (the spells' colour) was not answered
 before the build started: the build takes its recommended default, **arcane blue** (MGD14), which is a string and
 colour-role change to reverse. The replay lock (`run/mageLock`) held through every task: no Knight / Archer, M1,
@@ -80,7 +82,7 @@ Paths under `src/shared/` unless noted.
 | The character screen lays cards in a row: 232 wide, 12 apart (`CHARACTER_VIEW`); compact (landscape phone) keeps 232 | `view/menu/character.ts` | **Three cards are 720 wide: more than the 693 x 320 phone.** MG7 refits the compact row and the portrait column. **MG0 measured (character.spec with three cards):** the landscape compact row (752 wide panel, 262 tall cards) and the desktop / console rows FIT; the **portrait column fails** (0.591 effective scale against the 0.6 floor; 0.507 against 0.525 with the top-up's room). MG1 keeps the Mage off the screen (`SHOWN_CHARACTERS`) until MG7 |
 | The Silver ladder puts "the next character" at tier 6 (1,200); catalogue rows `characterUnlockId(id)` with `character` | docs/SILVER.md, `wallet/catalog.ts` | `character.mage` at tier 6 (owner answer 5) |
 | Cosmetics: dye sheets per character (`dye.knight` plate, `dye.archer` leathers: 8 colours, tiers 2-6, + Prismatic) | docs/COSMETICS.md | `dye.mage` (the robe) the same way (MG11) |
-| `DAILY.ruleset` 26 | docs/FACTS.md | 26 -> 27 once (MGD10) |
+| `DAILY.ruleset` 26 (27 on `main` @ `791824eb`: harder sword hits) | docs/FACTS.md | +1 once (MGD10): 27 -> 28 after the rebase |
 
 ## Player experience
 
@@ -332,7 +334,7 @@ the player's layer, under bullets and telegraphs as every body does: they never 
 - **MG5 Prediction.** `predictMotion` knows the wand (never slows); the Nova drawn the guard's way. **Verify:**
   `predictMotion.spec` with a Mage (prediction equals the sim's motion over a recorded Mage run).
 - **MG6 Runs, server, wallet, analytics.** The union everywhere MG0 found; catalogue row; ownership; the analytics
-  catalogue; `DAILY.ruleset` 26 -> 27. **Verify:** `characterRuns` (endless / daily / dev solo and co-op with a Mage),
+  catalogue; `DAILY.ruleset` +1 (27 -> 28 on today's `main`). **Verify:** `characterRuns` (endless / daily / dev solo and co-op with a Mage),
   `runSessions` (a Mage session validates a Mage run and rejects one built as the Archer), `lobbies` (a locked Mage pick
   refused), wallet and catalogue specs (`character.mage` at 1,200), `analyticsCatalog` within budget, `daily.spec` 27.
 - **MG7 Character screen and lobby.** Three cards; compact and portrait refits; the Mage's lock row and top-up; lobby
@@ -399,7 +401,8 @@ Mirror Cloak's reflections after a Nova; 7. no bow item in her drafts, pedestals
 - **MGD8** `requires` is an any-of list; Riposte and Mirror Cloak carry `[sword, wand]` (owner answer 6); bow items stay
   the Archer's. The Knight's and Archer's pools are unchanged.
 - **MGD9** Unlock at tier 6, 1,200 Silver (owner answer 5).
-- **MGD10** `DAILY.ruleset` 26 -> 27 once; the all-time boards stay `_v1`.
+- **MGD10** `DAILY.ruleset` +1 once (built as 26 -> 27; **27 -> 28** after the rebase onto `main`, where harder sword hits
+  took 27); the all-time boards stay `_v1`.
 - **MGD11** The tutorial stays the Knight's.
 - **MGD12** Knight and Archer replays are locked from MG0 on: every sim task proves them unchanged.
 - **MGD13** The art is SmallScaleInt's `6Mage` (owner answer 3), mapped as in "Mage art": Rolling for the roll,
@@ -931,7 +934,7 @@ Not run: `cosmeticReport` over a catalogue with the Mage's rows (not wired), Stu
 ## MG6 (as built)
 
 **Built** (2026-11-30): the Mage end to end on the server side, her unlock in the wallet, the robe's dyes in the
-catalogue (MG11's wiring), the analytics, `DAILY.ruleset` 27. No sim, dungeon, lockstep, hash or fixture change; the
+catalogue (MG11's wiring), the analytics, `DAILY.ruleset` 27 (28 after the rebase, MGD10). No sim, dungeon, lockstep, hash or fixture change; the
 character screen and the lobby UI are untouched (MG7).
 
 **Runs, sessions, lobbies, telemetry, boards: no code change was needed.** MG0's list was right that every reader is
@@ -992,7 +995,7 @@ follow SHOWN_CHARACTERS automatically; the specs that say "not the Mage until MG
 cosmetics.spec, topUp.spec's `locks`) then need the Mage's rows. Left as is: the Silver recap's next goal
 (`WalletStatus.goals[0]`) can name "The Mage" for a player who owns every cheaper item before MG7.
 
-**DAILY.ruleset 26 -> 27** (MGD10; history comment in daily/config.ts; daily.spec pins 27). The ruleset is only the
+**DAILY.ruleset 26 -> 27** (28 after the rebase onto `main`: harder sword hits took 27; MGD10; history comment in daily/config.ts; daily.spec pins 27). The ruleset is only the
 daily boards' scope (`d<day>_r27`): it is in no seed and no hash, so **the replay lock's daily cases did not move**
 (`daily.knight` / `daily.archer` build their setup from `LOCK_DAILY_SEED` directly) and nothing was re-recorded. The
 all-time boards stay `_v1` (no board name changed). The decision log entry is MG13's.
@@ -1309,106 +1312,6 @@ the `builds.ttk.*` censuses ran in MG4 and no sim file changed since), `sim/prog
 Mage case asked for `blocked` coverage, which 6 random Mage walks did not reach; dropped from her list: the resolver's
 wall paths are weapon-independent and the Knight / Archer case covers them). eslint / prettier on the changed files,
 `typecheck`, `check:docs`, `check:locals`, `facts:check`. **Not run**: the full suite / `npm run verify`.
-
-## MG6 (as built)
-
-**Built** (2026-11-30): the Mage end to end on the server side, her unlock in the wallet, the robe's dyes in the
-catalogue (MG11's wiring), the analytics, `DAILY.ruleset` 27. No sim, dungeon, lockstep, hash or fixture change; the
-character screen and the lobby UI are untouched (MG7).
-
-**Runs, sessions, lobbies, telemetry, boards: no code change was needed.** MG0's list was right that every reader is
-typed by `CharacterId` and checks ids with `isCharacterId`: `partyCharacters` / `withCharacters`, `sessionCharacters`,
-`lockedCharacterReason`, `Lobbies.setReady` / `lockedPickReason`, `accessOwnsCharacter`, `RunTelemetry.character`,
-`RunRecap` field03 / `RunDuration` field01 (derived from CHARACTER_IDS since MG1), the board entries' `classId`
-(RunSessionService copies `s.characters[i]`), the remotes' Flamework guards (generated from the union at build). So the
-work is the wallet row and the specs that prove the Mage goes through every path. The dev world is played on the
-client only (SERVER_REFUSED_WORLDS) and solo only: a Mage there is a `characterRuns` case, not a server one.
-
-**Wallet** (`shared/wallet`):
-- `ARMORY_CATALOG` gains `character.mage` (`unlock`, tiers `[6]` = 1,200 Silver, `character: "mage"`, no sim lever)
-  **at the very end, after the cosmetics' block** (append only: no existing row moves). Note for later features: the
-  cosmetics' block is COSMETIC_ITEMS' spread, so a cosmetic appended later lands before `character.mage` in the order
-  lock (catalog.ts says so); no stored value is an index (wallets and SKUs are ids).
-- `ownsCharacter` / `characterUnlock` / `SilverAccess` need nothing: with the row, an empty wallet refuses her
-  (`locked_character` at a start, `lockedCharacter` at a Ready, a cancelled countdown), her buyer plays her, owning the
-  Archer does not give her (and her unlock does not give the Archer). `nextGoals` now lists her as the dearest goal
-  (1,200) once everything cheaper is owned.
-- The Silver top-up is generic (`characterLockState` / `topUpOfferNow` find a character by `characterUnlockId`): the
-  Mage at 500 Silver gets a Chest (300 left over), at 0 the Hoard. Only comments named the Archer's card
-  (`SILVER_TOPUP` in config.ts, `SilverShop` field02 in shopAnalytics.ts): reworded.
-- Analytics: `ArmoryPurchase` (field01 `character.mage`, field02 `tier6`) and `Purchase` (`unlock` / `silver` /
-  `character.mage`; her Prismatic Robe `cosmetic` / `robux`) come from the catalogue. The analytics catalogue's
-  combinations **6,361 -> 6,761** of 8,000 (+320 ArmoryPurchase: 10 more items x 8 tiers x 4 levels; +80 Purchase:
-  10 x 4 kinds x 2 currencies); economy SKUs 58 -> 68 of 100. RunRecap / RunDuration unchanged since MG1.
-- `WALLET_FAKE_DRESSED` (the `dressed` fake) equips `dye.mage.prismatic` too; the `KV_FakeWallet` example names
-  `character.mage:1`.
-
-**The robe's dyes (MG11's note, items 1-6)**:
-- `shared/cosmetics`: `COSMETIC_SLOTS` gains `dye.mage` after `dye.archer`; COSMETIC_ITEMS appends at its end
-  `dye.mage.frost` 2, `.ivory` 2, `.teal` 3, `.verdant` 3, `.cobalt` 4, `.amethyst` 4, `.bronze` 5, `.scarlet` 6,
-  `.prismatic` 8 (`prismatic: true`). (`DYE_SLOTS.mage` and `COSMETIC_DYE_SETS.mage` were MG1's.)
-- `shared/theme/cosmetics.ts`: the eight hexes of MG11's table (Cobalt `#4068e8`, Bronze `#f0a050` brightened, the rest
-  the Archer's), `PRISMATIC_STOPS["dye.mage.prismatic"]` = Bronze `#f0a050`, Verdant, Teal, Frost, Ivory.
-  `theme/testing/cosmeticReport.ts` `dyeCharacter("dye.mage")` = mage. **cosmeticReport passes every rule on both
-  bundled packs for all nine** (theme/cosmetics.spec; the undyed robe's floor contrast is under 3 : 1, so her bar is its
-  own contrast like the Archer's; asserted).
-- Strings (placeholder pack + `l10n/context.json`): `cosmetic.slot.dye.mage` "Mage dye", `cosmetic.dye.mage.<c>.name`
-  "Frost Robe" .. "Scarlet Robe", "Prismatic Robe"; and the unlock's `armory.item.character.mage` "The Mage",
-  `armory.desc.character.mage` "Unlocks the Mage: seeking missiles and the Arcane Nova." (`ARMORY_ITEM_IDS` +
-  `character.mage`). REQUIRED_STRING_KEYS 702 -> 714.
-- **The Prismatic Robe has no game pass**: nothing in `COSMETIC_PASSES`, so it is **off sale** live (never sold for
-  Silver: CSD13). New `COSMETIC_PASSES_TO_CREATE` = `["dye.mage.prismatic"]` (passes.ts) records it; passes.spec keeps
-  every Robux-only item in exactly one of the two lists. **Owner:** create a "Prismatic Robe" pass in Creator Hub >
-  Monetization > Passes, put its id in `COSMETIC_PASSES` under `ROBLOX_DUNGEONS_GAME_ID` and remove it from
-  `COSMETIC_PASSES_TO_CREATE`. Studio's `KV_FakePasses` sells it like the others.
-- Not done here: the upload of the seven `pyromancer-*-dye.png` (MG11 item 7; MG10's upload).
-
-**Kept off the menus until MG7 (deviation, as MG1 did).** With her row and her dyes in the catalogue, the Armory would
-list `The Mage` (buyable for 1,200) in Unlocks and a `Mage dye` group in Cosmetics before the character screen shows
-her. New `armoryItemShown(it)` (view/menu/armory.ts): an item is listed unless it is the unlock or a dye of a character
-outside SHOWN_CHARACTERS; `armoryRows`, `armoryCosmeticEntries` and `affordableKeys` (the main menu's badge) use it.
-The client's `SilverShopController.topUpPricesWanted` loops SHOWN_CHARACTERS instead of CHARACTER_IDS (else a hidden
-Mage card would make the character screen read the shop's prices). The server sells everything (a client that owns
-her, e.g. through `KV_FakeWallet`, is accepted at a start and a Ready). **MG7, when it shows her:** these two readers
-follow SHOWN_CHARACTERS automatically; the specs that say "not the Mage until MG7" (armory.spec, view/menu
-cosmetics.spec, topUp.spec's `locks`) then need the Mage's rows. Left as is: the Silver recap's next goal
-(`WalletStatus.goals[0]`) can name "The Mage" for a player who owns every cheaper item before MG7.
-
-**DAILY.ruleset 26 -> 27** (MGD10; history comment in daily/config.ts; daily.spec pins 27). The ruleset is only the
-daily boards' scope (`d<day>_r27`): it is in no seed and no hash, so **the replay lock's daily cases did not move**
-(`daily.knight` / `daily.archer` build their setup from `LOCK_DAILY_SEED` directly) and nothing was re-recorded. The
-all-time boards stay `_v1` (no board name changed). The decision log entry is MG13's.
-
-**Specs added / changed**: `run/characterRuns` (endless / daily / dev solo as the Mage; endless and daily co-op Mage +
-Knight + Archer + Mage with each player's loadout and traits; dev with a Mage and with Both weapons; the tutorial stays
-the Knight's for a Mage pick; M1 worlds ignore a Mage pick; `withCharacters` / `partyCharacters`; a Mage run and a
-Knight + Archer + Mage party replayed from fresh setups hash alike every tick, the Mage's differing from both others),
-`run/runSessions` (a Mage session's setup = the client's; its run validates with telemetry `mage`; Archer- and
-Knight-built runs offered to it and a Mage-built run offered to an Archer session are `hash_mismatch`; the Daily as the
-Mage, the same seed as the Archer's; `Mage` / `MAGE` / `wizard` / `pyromancer` / `class.pyromancer` refused
-`bad_request`, a party with one `bad_party`; a lobby party of Mage + Archer + Mage validates, the Mages built as Archers
-rejected), `run/archerUnlock` (the Mage unlock: endless and Daily, the Archer not enough and vice versa, an unknown
-wallet, party re-checks), `lobby/lobbies.unlock` (a locked Mage pick refused, an owned one readies, unknown ids
-`badRequest`, a Mage who lost ownership cancels the countdown, a Mage + Archer party starts with its picks),
-`wallet/catalog` (order lock, `character.mage:unlock:6`, 1,200, every non-Knight has an unlock, the `dye.mage` band,
-three Robux items), `wallet/doc`, `wallet/book` (bought once for 1,200, `poor` at 1,199, `maxed` after),
-`wallet/transforms` (goals), `wallet/passes`, `wallet/fake`, `wallet/analytics`, `wallet/purchaseAnalytics`,
-`cosmetics/cosmetics`, `theme/cosmetics`, `view/cosmetics/cosmetics`, `view/menu/armory`, `view/menu/cosmetics`,
-`view/menu/topUp`, `view/menu/topUpGuards`, `daily/daily`. `docs/FACTS.md` regenerated.
-
-**Ran** (build of the final tree): `run/characterRuns`, `run/runSessions`, `shared/lobby`, `run/archerUnlock`,
-`shared/wallet`, `shared/cosmetics`, `shared/daily`: 28 suites, 387 tests passed; `shared/theme`: 71 / 834;
-`shared/onboarding`, `shared/codex`, `shared/settings`, `shared/leaderboard`, `shared/characters`, `run/recapAnalytics`,
-`run/dailyAnalytics`, `run/looks`, `run/upgrades`, `run/characterOffers`: 29 / 440; `shared/view`: 231 / 2,992 (after
-the last change; `view/menu` + `view/silver` 24 / 386 again); **`run/mageLock` 9 / 9, no hash moved**. The merge
-sanity check before any change (`shared/theme`, `view/mageArt`, `shared/cosmetics`, `view/cosmetics`,
-`theme/cosmetics`): 74 / 855 passed (the dyeMeans warning did not fire: MG1's guard kept the Mage out until her slot
-joined COSMETIC_SLOTS). `tsc --noEmit`, eslint and prettier on every changed file, `check:docs`, `docs:check`,
-`check:locals` (none at or above 185), `check:kvnames`, `check-asset-ids`, `npm run facts` (then `facts:check` clean),
-`test:l10n` (36), `l10n:check` (0 errors): clean. **Not run**: the full suite / `npm run verify` (per the brief), the
-sim suites (no sim or dungeon file changed), the AR13 census specs, Studio (a Mage start and Ready with a fake wallet
-that owns her, the Armory unchanged).
-
 
 ## MG7 (as built)
 
