@@ -31,7 +31,8 @@ Four things can break it, each something the game already has (SRD2 / SRD3):
 
 Both characters get the same shape of puzzle: the ordinary attack only knocks, the heavy one opens. The Knight's first
 two swings knock, so he has to carry the combo through to its third hit, the finisher. The Archer's stream arrows
-knock, so she needs a charged shot, a Charger she baits into the wall, or Wrecker. Either way the hard part is the same for everyone:
+knock, so she needs a charged shot, a Charger she baits into the wall, or Wrecker. The Mage's missiles knock and her
+Arcane Nova opens it (docs/MAGE.md MG3). Either way the hard part is the same for everyone:
 **noticing the crack**.
 
 The hook is the "wait, what?" moment, so the rules are built to keep it honest: a crack **always** hides a room, the
@@ -213,7 +214,7 @@ SR0's design changes, each the smallest that keeps the plan's intent:
 |---|---|---|
 | A room with a cracked far wall | Two wall cells with a crack pattern across the face and top, slightly darker; every few seconds a thin dust trickle falls from the joints (`SECRET_VIEW.dustEverySec`, none under reduced motion) | Nothing |
 | You hit it the wrong way (sword swings 1 and 2, a stream arrow, an enemy bullet, a barrel's splinters, a blast) | A puff of dust on the face, no damage | `sfx.secret.knock`: hollow, so the knock alone says "different" (SR0 checks what a plain wall hit sounds like today) |
-| The first knock ever (per player) | A first-time card on the sighting slot (SRD5): *A hollow wall. A finishing blow, a Charger's charge or a Wrecker roll could break through.* The Archer's text (a per-character override, `bestiary.secret.crack.archer`) says *a charged arrow* instead of *a finishing blow*. A Knight usually sees it after his first swing at the wall, before his finisher lands | |
+| The first knock ever (per player) | A first-time card on the sighting slot (SRD5): *A hollow wall. A finishing blow, a Charger's charge or a Wrecker roll could break through.* The Archer's text (a per-character override, `bestiary.secret.crack.archer`) says *a charged arrow* instead of *a finishing blow*; the Mage's (`.mage`, docs/MAGE.md) *an Arcane Nova*. A Knight usually sees it after his first swing at the wall, before his finisher lands | |
 | A Knight's combo reaches its third hit on it | The finisher opens it (below) | |
 | It breaks | The wall bursts into rubble (shards, dust, a `stamp` nudge, a 40 ms solo freeze); the rock behind it sinks over 0.5 s and the chamber appears: floor, its own walls, two torches, the chest at the back | `sfx.secret.open` (crumble), then `sfx.jingle.secret` on the reveal |
 | | **SECRET!** floor shout at the opening (the combo shout's construction, priority above the combo, under goldenAppear); the minimap reveals the chamber with a chest mark | |
@@ -361,7 +362,7 @@ For the view track. Presentation data only (no sim, dungeon, hash or replay chan
   a Wrecker roll could break through.") is `BESTIARY_STRING_KEYS`' last, and its sighting id `secret.crack` is
   shared/onboarding `SIGHTING_IDS`' last (the two lists are kept equal by a spec; nothing raises the sighting yet: SR9);
   the Archer's override `bestiary.secret.crack.archer` ("A charged arrow" instead of "A finishing blow") is
-  `CHARACTER_OVERRIDE_KEYS`' last (read through shared/view/hud `characterStringKey`, the SightingCard must pass the
+  in `CHARACTER_OVERRIDE_KEYS` (its last until docs/MAGE.md appended the Mage's, `.mage` "An Arcane Nova") (read through shared/view/hud `characterStringKey`, the SightingCard must pass the
   local character). `score.source.secret` "Secrets" is not required (like `score.source.treasure`): add it to
   shared/view/hud `SCORE_SOURCE_KEYS` once the sim has `ScoreSource.SECRET`. Constants: `SECRET_SHOUT_KEY`,
   `SECRET_TOAST_KEY`, `SECRET_CACHE_TITLE_KEY`, `SECRET_RECAP_KEY`, `SECRET_CODEX_NAME_KEY`, `SECRET_BESTIARY_KEY`,

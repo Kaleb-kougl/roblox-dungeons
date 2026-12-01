@@ -21,7 +21,8 @@ is spent in a new main-menu screen, the **Armory**, on:
 
 1. **Upgrades**: permanent, levelled, small. Characters now start **one heart lower** than today, and the first
    upgrade track, Vigor, buys it back. Phase 1.
-2. **Unlocks**: **the Archer** (every account starts with the Knight only), later characters and weapon skins.
+2. **Unlocks**: **the Archer** (every account starts with the Knight only), later characters (the Mage at tier 6,
+   docs/MAGE.md) and weapon skins.
    Phase 1.
 3. **Cosmetics**: outline colours, roll trails, spark colours, titles. Phase 2. The long tail.
 
@@ -235,7 +236,7 @@ Facts that constrain the design:
 | 3 | 150 | the first or second day | Vigor II, Deep Flask I, Prospector II |
 | 4 | 300 | two or three days | **the Archer**, Prospector III |
 | 5 | 600 | most of a week | Deep Flask II, Plating, Prospector IV |
-| 6 | 1,200 | a week or two | the next character (later), rare colours and trails |
+| 6 | 1,200 | a week or two | the next character (**the Mage**, docs/MAGE.md MGD9), rare colours and trails |
 | 7 | 2,500 | two or three weeks | prestige sparks and titles |
 | 8 | 5,000 | a month or more | the last title |
 

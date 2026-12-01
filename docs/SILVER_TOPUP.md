@@ -5,7 +5,7 @@ Owner calls answered 2026-11-27 (below). Pending: TU8, the owner's Studio check.
 points. Task prefix **TU**, decisions **TUD**.
 
 Goal: when a player goes to buy an item they cannot afford, in the Armory or on the character screen's locked Archer
-card, a `Get N Silver` button opens Roblox's purchase prompt for the **smallest Silver pack that covers the shortfall**.
+card (any locked character's card since docs/MAGE.md MG6 / MG7: the Mage's too), a `Get N Silver` button opens Roblox's purchase prompt for the **smallest Silver pack that covers the shortfall**.
 Once the Silver lands, the item's own buy button is ready and the player buys it as usual.
 
 **This amends docs/SILVER_SHOP.md SHD5**, which rules out "shortfall prompts" and keeps every Robux sale but the

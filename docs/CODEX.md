@@ -69,7 +69,8 @@ and the Daily); affixes `Champions from floor {floor}` (from the affix unlock da
 Vengeful 9); bosses `Waits every {every} floors` (`BOSS_FLOOR_EVERY`); evolutions `Take {boon} three times` once that
 boon is found, else `???`; duos `Recipe: {a} + {b}` once both boons are found, else `Combine two boons`; boons, relics,
 curses, boosts `???`. Weapon-gated entries (Piercing Arrows, Ballista, Riposte, Mirror Cloak, their evolutions and
-duos) count toward 100 % and show `Knight only` / `Archer only` in the detail (R7).
+duos) count toward 100 % and show `Knight only` / `Archer only` in the detail (R7; since docs/MAGE.md MG1 / MG7 the gate
+is a list of characters: Riposte and Mirror Cloak read `Knight and Mage only`).
 
 ### In the run (small, never over the fight)
 
@@ -304,7 +305,8 @@ Per step (commits `665d70f`, `5be1d84`, `b30dd2e`, `f951bc8`, `51ef63d`, `c5b9c5
    a run that found nothing: no row. Compact layout with the tighter 2 px line gap.
 5. Main menu: the badge count (`9+`); the screen's tabs, counts, dots and completion; hovering / tapping / selecting
    tiles clears dots; closing drops the badge. Duo recipe hints only once both boons are found; evolution hints once
-   the boon is found; enemy silhouettes are dark shapes, not readable art; `Knight only` / `Archer only` tags.
+   the boon is found; enemy silhouettes are dark shapes, not readable art; `Knight only` / `Archer only` tags
+   (`Knight and Mage only` on Riposte and Mirror Cloak, docs/MAGE.md MG7).
 6. Co-op (two clients): a teammate's take does not count for you; a party kill does; spectating sightings count; a
    Greed card seen while spectating names the teammate's curse.
 7. A run with `KV_Debug` on claims nothing; the dev world and M1 claim nothing; the tutorial records silently (check
@@ -355,7 +357,8 @@ Lead resolutions of the CX0 findings (2026-11-12):
   slimelets) plus the Goldling, affixes 4, bosses 2; the seed maps `golden` and drops `pellet.power`.
 - **R6. Codex-only descriptions** `codex.desc.<entryKey>` only where no description / tell exists; context entries for
   every new string.
-- **R7. Weapon-gated entries** count toward 100 % with `Knight only` / `Archer only` in the detail.
+- **R7. Weapon-gated entries** count toward 100 % with `Knight only` / `Archer only` in the detail (since docs/MAGE.md
+  MG1 a gate lists every character who can find it: `Knight and Mage only`).
 - **R8. Tutorial:** silent; turrets / dummy are not entries.
 - **R9. Debug gate:** `KV_Debug` at run start (`SimController.isDebugRun()`), the `dev` world and M1, dev / stress runs;
   the "replay / spectate-only client" rule dropped (no such client).

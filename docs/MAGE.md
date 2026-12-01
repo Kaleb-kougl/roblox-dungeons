@@ -17,10 +17,33 @@ the tutorial and **every Knight and Archer replay** keep their hashes (MGD12). T
 
 ## Status (2026-11-30)
 
-Building on branch `mage` from `continue-silver-topup` @ `8f4a5657` (Roblox Dungeons; the owner asked to implement,
-2026-11-30). The owner answered every design call the same day (below) and gave the art (`6Mage`, measured in "Mage
-art"). Open call 1 (the spells' colour) was not answered before the build started: the build takes its recommended
-default, **arcane blue** (MGD14), which is a string and colour-role change to reverse.
+**Built MG0-MG13** on branch `mage` from `continue-silver-topup` @ `8f4a5657` (Roblox Dungeons; the owner asked to
+implement, 2026-11-30): the character, the wand (missiles, splash, the Arcane Nova), her builds, prediction, runs /
+server / wallet / analytics (`DAILY.ruleset` 27), the character screen with three cards, the in-run view, audio and
+haptic, strings, art, the robe's dyes, the tuning tables, these docs. The owner answered every design call the same
+day (below) and gave the art (`6Mage`, measured in "Mage art"). Open call 1 (the spells' colour) was not answered
+before the build started: the build takes its recommended default, **arcane blue** (MGD14), which is a string and
+colour-role change to reverse. The replay lock (`run/mageLock`) held through every task: no Knight / Archer, M1,
+fixture or tutorial hash moved. The task list below is the plan as written; each task's "(as built)" section says
+what was built.
+
+- **Uploads done (2026-11-30, owner):** the 21 `pyromancer-*.png` (7 sheets, 7 rims, 7 dye sheets) and `bullets-3.png`
+  (her missile) have their IDs in `packs/vale/assetIds.ts`, so the bundled vale pack draws her. Her four sounds fall
+  back to uploaded clips (MG8) until the owner picks her own (`art/audio.json` + `audio:build`); the lobby icon
+  `ui.character.mage` has no art (the pyromancer square).
+- **Open, the owner's:**
+  - **Open owner calls 1-12** (below): the spells' colour, then MG12's tuning calls (Shieldwall vs missiles, homing,
+    clear speed, splash, the Nova's cooldown, Mirror Cloak, Thunder Guard, Stillwater, braces, hearts, pools). Nothing
+    was retuned.
+  - **MG14, the Studio pass and playtest**: the checklist (items 1-7 below) is session 7 of docs/STUDIO_PASS.md; then
+    solo as the Mage, a Knight + Archer + Mage party and the Daily as the Mage. None of the client code (character
+    screen, weapon panel, touch ALT, Nova ring, sprite casts, sounds, haptic) has run in Studio.
+  - **The Prismatic Robe game pass**: create a "Prismatic Robe" pass in Creator Hub, put its id in `COSMETIC_PASSES`
+    and remove `dye.mage.prismatic` from `COSMETIC_PASSES_TO_CREATE` (`wallet/passes.ts`); until then the item is off
+    sale (MG6).
+- **Open, code:** `out/shared/sim/combat/combat.luau` has **151 top-level locals** (MG2 took it from 150; CLAUDE.md
+  asks for a split past about 150, `check:locals` warns at 185 and fails at 200). Not split in this branch: a pure-move
+  split into a `combat/` directory with `dump:lists` / `out:digest` proof, before the next feature adds to it.
 
 ## Owner answers (2026-11-30)
 

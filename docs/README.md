@@ -85,6 +85,7 @@ One doc per gameplay or presentation feature: plan, decisions, tasks, as built.
 | [INVITES.md](INVITES.md) | Roblox friend invites |
 | [ITEM_TOOLTIPS.md](ITEM_TOOLTIPS.md) | Item tooltips: plan |
 | [LEGENDARIES.md](LEGENDARIES.md) | Legendaries |
+| [MAGE.md](MAGE.md) | The Mage: a third character, the wand's homing missiles and the Arcane Nova |
 | [MINIMAP.md](MINIMAP.md) | Minimap with fog of war |
 | [MOBILE.md](MOBILE.md) | Mobile play |
 | [MOBILE_IMPL.md](MOBILE_IMPL.md) | Mobile play: implementation guide |
