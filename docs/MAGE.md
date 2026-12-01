@@ -393,13 +393,39 @@ Mirror Cloak's reflections after a Nova; 7. no bow item in her drafts, pedestals
    Blazing Trail's embers); (b) **fire**: a build step turns the effects' hue to orange (only saturated cyan / blue
    pixels; the robe is near black, so it is a clean cut), "Flame Nova" as planned, the orange `class.pyromancer` colour.
 
+Calls 2-12 come from MG12's measurements (the numbers, options and reasons in "MG12 (as built): tuning"; nothing was
+changed):
+
+2. **Missiles and the Shieldwall**: 40 % of her missiles on real floors end on a Shieldwall's front. (a) accept, the
+   Nova is the answer (a codex line) **(suggested, then a closing bot)**; (b) missiles skip a guarding front's covered
+   targets; (c) a shield-blocked missile still bursts.
+3. **Homing in the open**: 99 % hits, no kind outruns them. (a) accept **(suggested for the playtest)**; (b)
+   `missileTurn` 0.25 -> 0.12; (c) `missileSeekRange` 7 -> 4 (first if aim must matter); (d) `missileSpeed` 9 -> 7.
+4. **Clear speed**: rooms mostly 1.3-2.6x the old player, 0.9-1.6x the Archer; 11.3 s a room in the census against the
+   Archer's 6.5. (a) accept; (b) `damage` 2 -> 3; (c) `missileTicks` 24 -> 18; (d) decide 2 first and re-measure
+   **(suggested; then (c) if still past 1.5x the Archer)**.
+5. **The splash**: 1 % of kills. (a) accept; (b) `splashRadius` 0.6 -> 1.0; (c) from the struck body's edge
+   **(suggested)**.
+6. **Nova cooldown** 240: (a) keep **(suggested)**; (b) 180; (c) 300.
+7. **Mirror Cloak off the Nova** (15 % of reflections hit, 1.2 damage a cast vs the Knight's 3.4): (a) accept
+   **(suggested)**; (b) the Nova's reflections home; (c) a 1.5 s life for them.
+8. **Thunder Guard's cap per Nova**: (a) keep 8 per guard tick **(suggested: it costs her the Knight's share)**; (b) 16
+   per Nova.
+9. **Stillwater and the Nova** (3 of 12 cuts restored vs 16 of 19): (a) accept **(suggested)**; (b) a Nova in the
+   window restores without erasing.
+10. **Bastion / Citadel off the Nova** (fewer braces than the guard): no change **(suggested)**.
+11. **Hearts** (1 1/2): (a) keep **(suggested; re-measure after 2 / 4)**; (b) 2 hearts.
+12. **Pools and offers**: no change **(suggested; the Knight's pool exactly)**.
+
 ## Risks
 
 - **Homing trivialises aim.** Slow missiles must be outrun by imps and chargers, or the Mage plays herself. MG12's
-  tables decide `missileSpeed` / `missileTurn`.
+  tables decide `missileSpeed` / `missileTurn`. **MG12:** borne out in the open (99 % of missiles hit, nothing
+  outruns them); on real floors the Shieldwall, not the walls, is what stops them (owner calls 2-3).
 - **A Nova too strong.** All round, parrying, bracing, and now with Riposte and Mirror Cloak riding it: a Nova into a
   dense volley with Mirror Cloak returns every bullet in reach. The cooldown is the lever; MG12 measures Mirror Cloak
-  and Counterstrike on the Nova against the Knight's guard.
+  and Counterstrike on the Nova against the Knight's guard. **MG12:** not borne out (1.6
+  casts and 4.3 bullets a room, Mirror Cloak's reflections mostly expire; owner calls 6-8).
 - **Shared code.** The steering helper, the any-of tags and the guard hooks learning a second source touch code the
   Knight, Archer and Soul Swarm run; the replay lock (MGD12) catches any drift.
 - **Three cards on a phone.** The compact row is already tight; MG7's fit specs gate it.
@@ -1538,3 +1564,289 @@ code). `tsc --noEmit`, eslint and prettier on every changed file, `check:docs`, 
 or above 185, `contract.luau` and `validate.luau` included), `check:kvnames`, `check-asset-ids`, `check:autolocalize`,
 `test:l10n` (36), `l10n:check` (0 errors, 0 warnings), `facts:check`. **Not run**: the full suite / `npm run verify`
 (per the brief).
+
+## MG12 (as built): tuning
+
+Branch `mage-tuning` (from `mage` after the MG7-MG9 merge). **Measurements only: no gameplay number or rule changed**;
+the recommendations at the end are owner calls (copied into "Open owner calls", 2-12). Test support and specs only.
+Mirrors docs/ARCHER.md AR13 and reuses its harnesses; the Knight / Archer / Both numbers below are re-measured on this
+tree (the kind rooms, bosses and pack reproduce AR13's tables exactly; the census rooms and the survival census do not:
+the game moved on since AR13, see the readings).
+
+**Harness changes** (paths under `src/shared/run/testing/`):
+- `characterTune.ts`: **the Mage's fighter**, mode `mage` (`fighterModeOf("mage")` no longer throws): kites at
+  `MAGE_KITE_DISTANCE` 5.5 in line of sight with the bow's kiting move (strafing; the ring is now a parameter of
+  `bowMove`, default the bow's 5), FIRE held, aimed straight at its target (missiles home: no lead); casts the Nova (an
+  ALT press edge, FIRE held too) when it is ready (`wandNovaReady`) and `MAGE_NOVA_BULLETS` 2+ enemy bullets (goo not
+  counted) are within `novaRadius` or an enemy body is within `MAGE_NOVA_BODY` 1.5 (edge distance); else the volley roll
+  every mode shares. No panic roll (the plan's rule). Out of sight it walks the path and holds fire, like every mode.
+  `FighterMemory.novas` (new tally). `characterFight` takes an optional `observe` (sees the state after every step) and
+  grants a `CharacterBuildCase`'s new optional `relics` after its cards. **The Knight / Archer / Both branches are
+  untouched**: `run/mageLock` 9 / 9 and the kind-room table reproduces AR13's Knight / Archer / Both columns digit for
+  digit.
+- `mageTune.ts` (new): `MAGE_BUILD_CASES` (no build, Storm Blade, Soul Swarm, Executioner, Counterstrike for Knight /
+  Mage / Both, Flurry = Swift Strikes III, Mirror Cloak as a relic for Knight / Mage / Both; AR13's Archer-only Fire
+  Arrows and Siege Bolt left out), `MAGE_NOVA_CASES` (none, Bastion, Citadel, Mirror Cloak, Thunder Guard,
+  Stillwater), and **`MageProbe`**: a read-only observer after every step that tracks every player bullet from the tick
+  it appears to the tick it is gone (a missile by `isWandMissile`, else "other": Mirror Cloak's reflections) and tells
+  how it ended (hit: its next position inside an actor's body, the walk's own test; expired: no life left; blocked:
+  anything else, split into a wall tile (fired into a wall at hand: <= 10 ticks old and <= 1.5 from the Mage; no enemy
+  left in seek range; steering at an enemy out of its sight / in sight), a piece (`hitSlots` in its cell), a
+  Shieldwall's shield (`events.shieldBlocks` that tick)); kills by source (missile, other bullet, a Nova cast that tick
+  in reach, the splash of a missile-struck neighbour, else); the Nova (a change of `WAND_V_NOVA_TICK`: erases =
+  `events.bulletsDeleted`, Thunder Guard's sparks by its rule `min(erased, THUNDER_GUARD_MAX)`); the Knight's guard
+  (guard ticks' `guardPlayer` entries); parries (`guardPlayer` entries); braces (`braceTotal` falling, `braceReady`
+  1 -> 0); Stillwater (a cut = `stillTick` set; a restore = cleared within the window; a cut while the Nova's cooldown
+  was over 180 ticks). Checked against the sim: in the arena every enemy is counted dead once (24 kills for 8 swarmers x
+  3 seeds) and a blocked missile never appears where nothing blocks (0 % in the open).
+- The survival census adds the Mage beside the others and reads her runs with the probe (each floor's walls through
+  `simWorldConfig(...).isBulletBlocked`; the setup passed is survivalRun's own default, so the runs are unchanged).
+
+**Specs and runtimes** (2 cores, the box to itself; headless; each prints its tables with a `[mage tune]` /
+`[mage survival]` prefix and asserts loose bounds only): `sim/mage.ttk.rooms` (93 s), `sim/mage.ttk.builds` (101 s),
+`sim/mage.ttk.boss.mayhem` (32 s), `sim/mage.ttk.boss.demonlord` (18 s), `sim/mage.nova` (33 s), `sim/mage.missiles`
+(15 s), `run/mage.offers` (61 s), `run/mage.survival` (23 s smoke; **270 s** with `--census`: 12 seeds x 4 characters
+to floor 20; Knight 55 s, Archer 65 s, Mage 90 s, Both 59 s). The full census was not shrunk.
+
+**Method.** AR13's: arena fights solo, the floor's hp and Depth, god mode (hearts refilled after every step; hits that
+landed counted: "hits / min"), the build granted before tick 0, the target the nearest living actor; ratios are
+character / Both (the old two-weapon player) unless named. The survival census is an honest descent (no god mode), the
+same 12 run seeds for every character, greedy drafts.
+
+### 1. Rooms by kind (no build; seeds 1-3, mean seconds to clear; f2 / f6 / f11 / f20 spawn hp)
+
+Knight, Archer and Both equal AR13's table (section 1 there). Mage x Archer from the rounded means.
+
+| room | Mage s | Archer s | Knight s | Both s | Mage x Archer | Mage x Both | hits / min at f20 K / A / M / B |
+|---|---|---|---|---|---|---|---|
+| 8 swarmer (pack) | 3.1 / 6.4 / 8.0 / 14.3 | 3.2 / 4.5 / 5.1 / 10.2 | 1.4 / 1.4 / 1.8 / 3.5 | 1.4 / 1.4 / 1.8 / 3.5 | 0.97 / 1.42 / 1.57 / 1.40 | 2.24 / 4.57 / 4.51 / 4.04 | 68 / 0 / 0 / 68 |
+| 3 sniper | 3.9 / 6.5 / 11.5 / 22.8 | 2.5 / 7.3 / 12.6 / 26.1 | 4.2 / 5.2 / 8.6 / 15.3 | 3.1 / 4.9 / 7.4 / 13.5 | 1.56 / 0.89 / 0.91 / 0.87 | 1.26 / 1.33 / 1.55 / 1.69 | 9 / 1 / 4 / 6 |
+| 2 bruiser | 4.8 / 8.7 / 16.8 / 32.1 | 4.0 / 6.8 / 11.9 / 21.5 | 2.3 / 3.7 / 7.6 / 12.5 | 2.3 / 3.7 / 7.0 / 12.1 | 1.20 / 1.28 / 1.41 / 1.49 | 2.06 / 2.35 / 2.42 / 2.65 | 69 / 4 / 1 / 69 |
+| 3 imp | 2.9 / 4.9 / 9.0 / 17.4 | 5.0 / 9.3 / 15.7 / 25.8 | 3.9 / 4.9 / 6.8 / 10.3 | 2.5 / 4.1 / 5.0 / 8.8 | 0.58 / 0.53 / 0.57 / 0.67 | 1.15 / 1.21 / 1.80 / 1.97 | 2 / 3 / 2 / 2 |
+| 2 slime (+4 small) | 7.1 / 11.2 / 22.0 / 44.8 | 5.0 / 10.1 / 14.8 / 24.5 | 2.8 / 6.4 / 10.0 / 16.0 | 2.8 / 5.3 / 10.0 / 16.0 | 1.42 / 1.11 / 1.49 / 1.83 | 2.58 / 2.12 / 2.20 / 2.80 | 79 / 0 / 0 / 79 |
+| 1 summoner (+summons) | 1.7 / 4.6 / 8.8 / 22.5 | 1.4 / 2.0 / 4.4 / 9.7 | 1.5 / 1.9 / 3.0 / 5.4 | 0.8 / 1.5 / 2.6 / 4.7 | 1.21 / 2.30 / 2.00 / 2.32 | 2.12 / 3.17 / 3.37 / 4.76 | 15 / 0 / 0 / 13 |
+| 4 bomber | 3.1 / 4.7 / 6.6 / 10.2 | 2.0 / 2.0 / 4.9 / 9.5 | 1.1 / 1.5 / 1.5 / 1.5 | 1.1 / 1.5 / 1.5 / 1.5 | 1.55 / 2.35 / 1.35 / 1.07 | 2.92 / 3.18 / 4.43 / 6.75 | 40 / 0 / 0 / 40 |
+| 2 charger | 5.6 / 10.4 / 19.6 / 40.9 | 3.9 / 8.2 / 14.2 / 28.1 | 4.7 / 6.8 / 10.0 / 20.5 | 3.3 / 5.9 / 9.3 / 19.6 | 1.44 / 1.27 / 1.38 / 1.46 | 1.70 / 1.76 / 2.10 / 2.08 | 9 / 0 / 0 / 9 |
+| 2 stormcaller | 3.2 / 5.5 / 9.3 / 18.2 | 3.6 / 4.7 / 6.6 / 12.8 | 3.1 / 4.1 / 6.0 / 10.3 | 2.5 / 3.4 / 5.1 / 8.8 | 0.89 / 1.17 / 1.41 / 1.42 | 1.28 / 1.60 / 1.85 / 2.07 | 12 / 6 / 3 / 0 |
+| 2 reaper | 3.3 / 6.4 / 11.9 / 25.3 | 2.6 / 4.9 / 7.7 / 14.8 | 3.9 / 4.2 / 7.6 / 13.8 | 1.6 / 4.5 / 7.2 / 13.6 | 1.27 / 1.31 / 1.55 / 1.71 | 2.09 / 1.42 / 1.66 / 1.87 | 23 / 4 / 4 / 24 |
+| warbanner + 2 sniper + 2 swarmer | 5.1 / 9.0 / 14.8 / 29.6 | 5.9 / 9.0 / 15.0 / 30.7 | 3.0 / 4.1 / 8.3 / 17.6 | 2.6 / 3.8 / 7.8 / 16.0 | 0.86 / 1.00 / 0.99 / 0.96 | 1.96 / 2.39 / 1.90 / 1.84 | 10 / 1 / 4 / 10 |
+| 2 turret.sprayer | 6.1 / 11.6 / 34.2 / t/o | 7.0 / 27.3 / t/o / 86.6 | 4.0 / 13.8 / 66.8 / 44.9 | 3.7 / 5.2 / 18.5 / 37.6 | 0.87 / 0.42 / - / - | 1.64 / 2.23 / 1.85 / - | 32 / 12 / - / 30 |
+| 2 turret.caster | 6.4 / 15.1 / t/o / 53.5 | 7.0 / 15.7 / 69.4 / t/o | 16.6 / 25.2 / t/o / t/o | 9.0 / 48.8 / t/o / t/o | 0.91 / 0.96 / - / - | 0.72 / 0.31 / - / - | - / - / 44 / - |
+
+### 2. Builds per character (pack seeds 1-3, census rooms seeds 1-2; f1 / f6 / f11 / f20)
+
+The census rooms are this tree's (`tuneCensusRoom` over solo runs 1-10): f1 run 2 room 0 (4 swarmer, 1 mortar); f6
+run 2 room 11 (1 bomber, 3 swarmer, 1 stormcaller, 1 mender, 1 snatcher); f11 run 5 room 12 (11 enemies with a
+bulwark, a mortar and three affixed); f20 run 3 room 11 (16 enemies, two affixed bulwarks, a chainhook, a pyrekeeper).
+
+| fight | build | Knight s | Archer s | Mage s | Both s | Mage x Both | hits / min at f20 K / A / M / B |
+|---|---|---|---|---|---|---|---|
+| pack | no build | 1.4 / 1.4 / 1.8 / 3.5 | 1.6 / 4.5 / 5.1 / 10.2 | 3.1 / 6.4 / 8.0 / 14.3 | 1.4 / 1.4 / 1.8 / 3.5 | 2.24 / 4.57 / 4.51 / 4.04 | 68 / 0 / 0 / 68 |
+| pack | Storm Blade | 0.3 / 0.5 / 1.2 / 2.5 | 0.5 / 2.6 / 3.4 / 8.1 | 0.7 / 2.6 / 4.8 / 8.6 | 0.4 / 0.5 / 1.0 / 2.5 | 1.77 / 5.06 / 4.80 / 3.47 | 65 / 0 / 0 / 65 |
+| pack | Soul Swarm | 0.4 / 0.4 / 0.7 / 1.1 | 0.3 / 0.9 / 0.9 / 4.8 | 0.4 / 1.2 / 2.1 / 3.5 | 0.3 / 0.4 / 0.7 / 1.1 | 1.39 / 2.81 / 2.93 / 3.31 | 56 / 0 / 0 / 56 |
+| pack | Executioner (Sharpened III) | 1.4 / 1.4 / 1.4 / 1.8 | 1.6 / 3.4 / 4.1 / 5.5 | 3.1 / 3.1 / 3.1 / 6.4 | 1.4 / 1.4 / 1.4 / 1.8 | 2.24 / 2.24 / 2.24 / 3.60 | 68 / 0 / 0 / 68 |
+| pack | Counterstrike (Riposte III) | 1.4 / 1.4 / 1.8 / 3.5 | n/a | 3.1 / 6.4 / 8.0 / 14.3 | 1.4 / 1.4 / 1.8 / 3.5 | 2.24 / 4.57 / 4.51 / 4.04 | 68 / - / 0 / 68 |
+| pack | Flurry (Swift Strikes III) | 0.8 / 0.8 / 1.3 / 2.2 | 0.9 / 4.0 / 4.3 / 9.1 | 1.8 / 3.0 / 4.2 / 7.0 | 0.8 / 0.8 / 1.3 / 2.2 | 2.31 / 3.79 / 3.30 / 3.26 | 65 / 0 / 0 / 65 |
+| pack | Mirror Cloak (relic) | 1.4 / 1.4 / 1.8 / 3.5 | n/a | 3.1 / 6.4 / 8.0 / 14.3 | 1.4 / 1.4 / 1.8 / 3.5 | 2.24 / 4.57 / 4.51 / 4.04 | 68 / - / 0 / 68 |
+| census room | no build | 2.1 / 9.3 / 35.3 / t/o | 1.6 / 10.6 / 75.0 / t/o | 2.7 / 9.8 / 98.0 / t/o | 1.4 / 7.4 / 34.1 / t/o | 1.98 / 1.33 / 2.87 / - | - |
+| census room | Storm Blade | 1.8 / 8.8 / 27.3 / 142.2 | 1.1 / 10.2 / 52.8 / t/o | 1.4 / 7.2 / 71.1 / t/o | 1.2 / 7.2 / 25.1 / 139.7 | 1.13 / 0.99 / 2.83 / - | 28 / - / - / 27 |
+| census room | Soul Swarm | 2.0 / 6.2 / 23.7 / 143.7 | 1.1 / 7.7 / 26.1 / t/o | 1.5 / 9.4 / 56.7 / t/o | 1.2 / 4.8 / 21.0 / 133.2 | 1.24 / 1.94 / 2.71 / - | 30 / - / - / 31 |
+| census room | Executioner | 1.9 / 7.5 / 23.6 / 86.4 | 1.6 / 4.4 / 33.5 / 156.4 | 2.5 / 6.0 / 50.7 / 153.6 | 1.1 / 4.6 / 20.8 / 81.9 | 2.30 / 1.29 / 2.43 / 1.88 | 31 / 13 / 8 / 32 |
+| census room | Counterstrike | 2.1 / 9.3 / 27.4 / 101.1 | n/a | 2.7 / 9.8 / 60.1 / t/o | 1.4 / 7.4 / 26.0 / 100.6 | 1.98 / 1.33 / 2.32 / - | 29 / - / - / 30 |
+| census room | Flurry | 1.9 / 8.5 / 24.6 / 86.0 | 1.8 / 10.1 / 64.8 / t/o | 1.9 / 6.6 / 54.3 / 167.2 | 1.1 / 4.8 / 23.1 / 84.0 | 1.69 / 1.39 / 2.35 / 1.99 | 29 / - / 12 / 30 |
+| census room | Mirror Cloak | 2.1 / 9.3 / 32.7 / 141.8 | n/a | 2.7 / 9.8 / 92.6 / t/o | 1.4 / 7.4 / 31.9 / 147.7 | 1.98 / 1.33 / 2.90 / - | 32 / - / - / 30 |
+
+Every character times out on the f20 census room with no build (180 s cap); the spec allows a floor-20 time-out and
+asserts every other fight is won. The Mage clears it only with Executioner and Flurry.
+
+### 3. Bosses (floors 5 / 10 / 15 = Depth 1 / 2 / 3; seeds 1-2; the cap's floor 45.0 / 67.5 / 101.2 s)
+
+| boss | build | Knight | Archer | Mage | Both | Mage x Both | Mage x Archer | hits / min f15 K / A / M / B |
+|---|---|---|---|---|---|---|---|---|
+| Mother Mayhem | no build | 58.9 / 91.4 / 136.1 | 75.9 / 112.9 / 162.2 | 62.1 / 99.9 / 159.3 | 57.7 / 90.2 / 137.3 | 1.08 / 1.11 / 1.16 | 0.82 / 0.88 / 0.98 | 66 / 9 / 7 / 68 |
+| Mother Mayhem | Soul Swarm | 56.8 / 89.7 / 134.7 | 69.4 / 101.9 / 150.4 | 59.4 / 88.7 / 138.3 | 57.6 / 87.9 / 133.2 | 1.03 / 1.01 / 1.04 | 0.86 / 0.87 / 0.92 | 66 / 9 / 7 / 68 |
+| Demon Lord | no build | 51.8 / 76.3 / 113.3 | 66.0 / 97.0 / 142.2 | 63.1 / 95.2 / 155.7 | 50.8 / 77.2 / 114.3 | 1.24 / 1.23 / 1.36 | 0.96 / 0.98 / 1.09 | 74 / 7 / 2 / 73 |
+| Demon Lord | Soul Swarm | 51.7 / 77.2 / 113.9 | 63.5 / 94.7 / 139.6 | 59.2 / 86.2 / 133.0 | 50.6 / 77.1 / 112.9 | 1.17 / 1.12 / 1.18 | 0.93 / 0.91 / 0.95 | 73 / 8 / 3 / 74 |
+
+### 4. Endless survival census (`run/mage.survival --census`: run seeds 1-12, to floor 20; 270 s)
+
+| character | floor reached mean / median | alive entering f2 / f5 / f6 / f10 | deaths in room / boss / walk | hits per room f1-4 / f5-9 (rooms) | s per room f1-4 / f5-9 | rooms cleared f1-4 / f5-9 | boss fights killed / fought, s per fight | rolls / guards / Novas / heavy arrows |
+|---|---|---|---|---|---|---|---|---|
+| Knight | 4.5 / 5.0 | 11 / 9 / 0 / 0 | 3 / 8 / 1 | 0.41 (328) / 0.73 (52) | 6.6 / 6.6 | 320 / 52 | 0 / 8, 17.7 s | 23 / 174 / 0 / 0 |
+| Archer | 4.7 / 5.0 | 12 / 10 / 0 / 0 | 5 / 6 / 1 | 0.05 (337) / 0.06 (47) | 6.5 / 9.4 | 335 / 44 | 0 / 6, 8.2 s | 169 / 0 / 0 / 1679 |
+| Mage | 4.6 / 5.0 | 12 / 7 / 1 / 0 | 8 / 3 / 1 | 0.05 (329) / 0.19 (62) | 11.3 / 16.6 | 314 / 56 | 1 / 4, 29.8 s | 59 / 0 / 158 / 0 |
+| Both | 5.0 / 5.0 | 12 / 12 / 0 / 0 | 0 / 11 / 1 | 0.23 (362) / 0.51 (68) | 4.1 / 5.4 | 362 / 68 | 0 / 11, 16.5 s | 58 / 107 / 0 / 0 |
+
+**Read with care: the census measures the bots, and the floor-5 boss ends nearly every run.** AR13's census (Archer
+mean floor 8.5, 9 of 17 bosses killed) no longer holds on this tree: every character's runs end at the first boss or
+before it (the game changed since: Silver's base hearts one lower, docs/SILVER.md; the band 4-7 enemies and the
+Shieldwall in early rosters). The Mage is the only one to kill a boss (seed 2, dying on floor 8). The room columns are
+the useful comparison: the Mage takes the Archer's hits per room on floors 1-4 (0.05) and more on 5-9 (0.19 vs 0.06),
+and spends **11.3 / 16.6 s per room against 6.5 / 9.4 (Archer), 6.6 (Knight), 4.1 / 5.4 (Both)**; 15 of her 329 rooms on
+floors 1-4 were not cleared (a death or the 120 s cap), and 8 of her 12 deaths were in rooms (1 1/2 hearts).
+
+### 5. The Arcane Nova (`sim/mage.nova`: floor 6, seeds 1-3)
+
+Per room, no build (Mage / Knight):
+
+| room | Mage s / room | casts / room | erased / cast (max) | empty / over 8 | parries / min | hits / min | Knight s / room | guards / room | erased / guard | parries / min | hits / min |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 3 sniper | 6.5 | 1.0 | 2.00 (2) | 0% / 0% | 18.3 | 0.0 | 5.2 | 2.0 | 3.50 | 81.5 | 0.0 |
+| 2 reaper | 6.4 | 1.0 | 2.00 (2) | 0% / 0% | 18.8 | 9.4 | 4.2 | 2.0 | 6.00 | 172.1 | 14.3 |
+| warbanner + 2 sniper + 2 swarmer | 9.0 | 2.0 | 2.00 (2) | 0% / 0% | 26.7 | 0.0 | 4.1 | 1.0 | 16.00 | 232.3 | 4.8 |
+| 2 stormcaller | 5.5 | 0.0 | - | - | 0.0 | 10.9 | 4.1 | 0.0 | - | 0.0 | 0.0 |
+| 2 turret.sprayer | 11.6 | 3.0 | 4.33 (7) | 0% / 0% | 67.5 | 0.0 | 13.8 | 12.0 | 6.08 | 318.2 | 26.2 |
+| 2 turret.caster | 15.1 | 3.0 | 8.67 (15) | 0% / 33% | 103.1 | 35.7 | 25.2 | 22.0 | 9.77 | 511.2 | 42.8 |
+| census room f6 | 9.8 | 1.0 | 0.00 (0) | 100% / 0% | 0.0 | 0.0 | 9.3 | 0.0 | - | 0.0 | 0.0 |
+
+Per build, the 7 rooms summed (a "cast" is a Nova for the Mage, a guard for the Knight; max: one Nova / one guard tick):
+
+| build | who | casts / room | erased / cast (max) | sparks / cast (cap 8) | Novas / guard ticks over 8 | parries / min | braces / room (room braces spent) | reflections / cast, hit, damage / cast | Stillwater cuts / restores / cuts with the Nova > 180 ticks away | hits / min | s / room |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| no build | Mage | 1.57 | 4.27 (15) | 3.64 | 3 | 44.1 | - | - | - | 10.3 | 9.1 |
+| no build | Knight | 5.57 | 8.28 (18) | 6.90 | 27 | 294.2 | - | - | - | 23.1 | 9.4 |
+| Bastion | Mage | 1.57 | 4.27 (15) | 3.64 | 3 | 44.1 | 0.33 (7 of 21) | - | - | 10.3 | 9.1 |
+| Bastion | Knight | 11.57 | 21.88 (19) | 18.19 | 165 | 852.3 | 0.57 (13 of 21) | - | - | 27.7 | 17.8 |
+| Citadel | Mage | 1.57 | 4.27 (15) | 3.64 | 3 | 44.1 | 0.48 | - | - | 10.3 | 9.1 |
+| Citadel | Knight | 11.57 | 21.88 (19) | 18.19 | 165 | 852.3 | 3.57 | - | - | 27.7 | 17.8 |
+| Mirror Cloak | Mage | 1.57 | 4.09 (13) | 3.64 | 3 | 45.3 | - | 4.09, 15 %, 1.21 | - | 9.1 | 8.5 |
+| Mirror Cloak | Knight | 2.00 | 7.12 (16) | 5.33 | 12 | 175.5 | - | 3.98, 43 %, 3.43 | - | 12.9 | 4.9 |
+| Thunder Guard | Mage | 1.52 | 2.94 (8) | 2.94 | 0 | 36.5 | - | - | - | 9.7 | 7.4 |
+| Thunder Guard | Knight | 1.62 | 8.56 (18) | 6.32 | 11 | 192.8 | - | - | - | 10.6 | 4.3 |
+| Stillwater | Mage | 1.57 | 3.00 (8) | 3.00 | 0 | 35.0 | - | - | 12 / 3 / 0 | 9.5 | 8.1 |
+| Stillwater | Knight | 2.24 | 10.66 (18) | 8.36 | 18 | 273.2 | - | - | 19 / 16 / 0 | 12.0 | 5.2 |
+
+(The Knight's Bastion guard is the 27-tick full ring: the guard bot holds it on every near bullet, which slows its
+clears; AR13 / LG7's reading.) On real floors (the survival census) the Mage cast 169 Novas: 0.99 erased per cast (max
+6), 94 erased nothing (a body set them off), none over the cap; parries 1.5 a minute.
+
+### 6. Missiles (`sim/mage.missiles`: KIND_ROOMS at f6 / f20, seeds 1-3; and the survival census)
+
+Open arena, no build:
+
+| room | floor | s to clear | missiles fired | hit / blocked / expired | s to hit | kills: missile / splash / Nova / other |
+|---|---|---|---|---|---|---|
+| 8 swarmer (pack) | f6 / f20 | 6.4 / 14.3 | 48 / 109 | 100 / 0 / 0 %; 96 / 0 / 4 % | 0.28 / 0.34 | 24: 100 / 0 / 0 / 0 %; 24: 100 / 0 / 0 / 0 % |
+| 3 sniper | f6 / f20 | 6.5 / 22.8 | 48 / 163 | 100 / 0 / 0 %; 99 / 0 / 1 % | 0.56 / 0.52 | 9: all missile; 9: all missile |
+| 2 bruiser | f6 / f20 | 8.7 / 32.1 | 66 / 242 | 100 %; 100 % | 0.38 / 0.35 | all missile |
+| 3 imp | f6 / f20 | 4.9 / 17.4 | 39 / 129 | 100 / 0 / 0 %; 94 / 0 / 6 % | 0.56 / 0.59 | all missile |
+| 2 slime (+4 small) | f6 / f20 | 11.2 / 44.8 | 87 / 336 | 100 %; 100 % | 0.33 / 0.29 | 18: 67 / 17 / 17 / 0 %; 18: all missile |
+| 1 summoner (+summons) | f6 / f20 | 4.6 / 22.5 | 36 / 170 | 100 %; 100 % | 0.52 / 0.47 | 9: all missile; 21: 95 / 0 / 5 / 0 % |
+| 4 bomber | f6 / f20 | 4.7 / 10.2 | 36 / 78 | 100 %; 100 % | 0.29 / 0.23 | 12: all missile; 12: 75 / 0 / 0 / 25 % (their own blasts) |
+| 2 charger | f6 / f20 | 10.4 / 40.9 | 80 / 309 | 100 %; 99 / 0 / 1 % | 0.48 / 0.46 | all missile |
+| 2 stormcaller | f6 / f20 | 5.5 / 18.2 | 42 / 138 | 92 / 0 / 8 %; 98 / 0 / 2 % | 0.69 / 0.65 | all missile |
+| 2 reaper | f6 / f20 | 6.4 / 25.3 | 48 / 182 | 100 %; 98 / 0 / 2 % | 0.41 / 0.36 | all missile |
+| warbanner + 2 sniper + 2 swarmer | f6 / f20 | 9.0 / 29.6 | 65 / 218 | 100 %; 99 / 0 / 1 % | 0.50 / 0.51 | all missile |
+| 2 turret.sprayer | f6 / f20 | 11.6 / t/o | 81 / 588 | 100 %; 100 % | 0.45 / 0.42 | all missile |
+| 2 turret.caster | f6 / f20 | 15.1 / 53.5 | 84 / 258 | 100 %; 100 % | 0.60 / 0.31 | all missile |
+| **every room** | | | **3,680** | **99 / 0 / 1 %** | **0.42** | **279: 96 / 1 / 1 / 1 %** |
+
+**On real floors** (the survival census, 12 runs): **12,317 missiles, 41 % hit, 52 % blocked, 7 % expired**, 0.50 s to
+a hit; 2,332 kills: 90 % missile, 0 % splash, 3 % Nova, 6 % other. The 6,451 blocked: **4,878 on a Shieldwall's
+shield** (76 % of the blocked, 40 % of every missile fired), 1,456 on wall tiles (568 fired into a wall at hand, 614
+with no enemy left in range: overkill missiles flying on, 267 steering at an enemy out of their sight, 7 at one in
+sight), 104 on pieces, 13 none of these. (A one-off diagnostic, not kept: per seed the shield share is 0-1,776
+missiles, all with a bulwark within 1.5 of the missile, floors 2-5.)
+
+Speeds for the homing question: missile 9 world units / s turning up to atan(0.25) = 14 degrees a tick (a turning
+radius of 0.61 tiles); the player walks 6; enemies walk 2 (bruiser) to 5 (Snatcher; imp 3.2, bomber 4, swarmer 4.2,
+jackal 4.6, Goldling 5.1); only dashes reach 11 (the charger's charge, the swarmer's lunge), for a few ticks; the imp
+blinks 4.25-5 from the player and the missile retargets.
+
+### 7. Offers per pool (`run/mage.offers`: 1,000 simulated runs per policy and pool, by floor 6 / 11)
+
+**The Mage's mask is the Knight's** (asserted: `eligibleBoonMask` equal; 18 boons / 16 duos), so every offer number of
+hers is the Knight's to the digit: greedy by floor 11 duos 54.2 % (Knight 54.2, Archer 50.8, both weapons 51.6),
+evolutions 3.34 (3.34 / 3.37 / 3.38), legendaries 0.41 (0.41 / 0.43 / 0.42); random 58.7 % / 2.21 / 0.49;
+duo-seeking 98.3 % / 2.71 / 0.45; Greed's pool empty 0.1 % (mean size 4.05); boss-draft duo available f5 / f10 10.6 /
+20.1 % (greedy). **Relics**: the Mage's pool is 4 (Mirror Cloak, Hourglass, Vampire Fang, Second Wind), the Knight's;
+relic sources by the end of floor 1 / 2 / 3 / 5 / 10: 1.65 / 3.45 / 5.25 / 8.70 / 17.55 (solo runs 1-20), so a
+relic-taker empties a 4-relic pool by floor 3 in 95 % of runs (median floor 2), a 3-relic pool in 100 %.
+
+### Readings
+
+- **Homing makes aim irrelevant in the open.** 99 % of missiles hit in the arena, 0.42 s after launch; no enemy kind
+  escapes them (imps 94-100 %, chargers 99-100 %, bombers 100 %): nothing on foot is faster than 9 and the turning
+  radius is 0.6 tiles; the dashes last a few ticks and a blinking imp is simply retargeted. The plan's risk ("must be
+  outrun by imps and chargers") is borne out: they are not outrun.
+- **On real floors half the missiles never reach an enemy, and it is the Shieldwall, not the walls.** 41 % hit; the
+  Shieldwall's front takes 40 % of every missile fired (homing steers at the nearest enemy, often the Shieldwall, and
+  a guarding front covers the allies behind it); walls take 12 % (fired into a wall at hand, overkill missiles flying
+  on, a few steering at an enemy behind a wall); pieces 1 %. The bot never closes in to break the guard with the Nova
+  (the only Mage tool that does), so Shieldwall rooms stall: this is most of her 11.3 s per room.
+- **She is slow, not fragile, in the arena.** Rooms by kind 1.15-6.8x the old player (mostly 1.3-2.6x) and mostly
+  0.9-1.6x the Archer (faster on imps 0.53-0.67x, snipers and the Warbanner room; slowest against the summoner 2.0-2.3x
+  and Oozes); census rooms 1.3-2.9x Both; bosses 1.03-1.36x Both and 0.82-1.09x the Archer (faster on Mother Mayhem). The
+  kit is the bow stream's 5 dps with perfect aim and no charge; builds narrow the gap (Executioner, Flurry and Soul
+  Swarm halve her f11 census room). God-mode hits / min are the Archer's (0-7 in most rooms).
+- **The splash is invisible.** 1 % of arena kills, 0 % on real floors: 0.6 world units from the struck enemy's centre
+  reaches only a body touching it (two swarmers touching are 0.6 apart).
+- **The Nova is not too strong.** 1.6 casts per arena room, 4.3 bullets each (the Knight's guard: 5.6 a room, 8.3
+  each, parries 294 / min against her 44); on real floors 1 bullet a cast and 56 % of casts erased nothing. The 240-tick
+  cooldown binds only in the caster-turret room (3 casts in 15 s). Hits / min in the bullet rooms 10.3 against the
+  Knight's 23.1 (she is rarely where the bullets are).
+- **Mirror Cloak is weak off the Nova**: as many reflections as the Knight's guard (4.1 a cast) but 15 % hit against
+  43 %, 1.2 damage a cast against 3.4 (cast from 5.5 tiles, the reflections live 0.75 s); census f11 92.6 s against
+  98.0 s without it. The risk's "a Nova into a dense volley returns every bullet" is not borne out.
+- **Thunder Guard's cap does not bind the Nova harder** (MG4's question): 3 of 33 Novas erased more than 8 (all in the
+  caster room, max 15), so the cap cost 15 % of her would-be sparks (3.64 of 4.27) against 17 % of the Knight's per
+  guard (6.90 of 8.28); with Thunder Guard owned, no Nova passed 8.
+- **Stillwater's 180-tick window against the 240-tick cooldown never decided a case** (0 of 12 cuts with the Nova more
+  than 180 ticks away); she restored 3 of 12 cuts against the Knight's 16 of 19 because the bot casts only on a volley
+  and a cut is not always followed by one.
+- **Bastion braces less for her**: 0.33 a room (7 of 21 rooms reach 10 stopped bullets) against 0.57; Citadel 0.48
+  against 3.57.
+- **Counterstrike is her best guard-side build** (f11 census room 60.1 s against 98.0 without; the Knight's 27.4
+  against 35.3). Flurry gives her the only f20 census clear besides Executioner.
+- **Pools: no change** (the Knight's pool exactly).
+
+### Recommendations (owner calls; nothing changed here)
+
+Numbered as in "Open owner calls" (call 1 is the spells' colour).
+
+2. **Missiles and the Shieldwall** (40 % of her missiles on real floors end on a Shieldwall's front). Options: (a)
+   accept: the Shieldwall is her counter, broken by walking in and casting the Nova (a codex / first-meeting line could
+   say so; a player will do it, the bot does not); (b) missiles never steer at a guarding Shieldwall's front: steer at
+   the nearest enemy it does not cover (a rule in `missiles.ts`, Mage replays only); (c) a missile blocked by a shield
+   still bursts (the splash behind the shield; the splash is near zero today, see 5). Suggested: (a) with the codex
+   line, then measure a bot that closes for the Nova; (b) if the playtest shows Mages stalled at Shieldwalls.
+3. **Homing in the open ("plays herself").** 99 % hits, nothing outruns them. Options: (a) accept: her price is clear
+   speed (4) and 1 1/2 hearts; (b) `missileTurn` 0.25 -> 0.12 (a turning radius near 1.3 tiles: missiles fired off
+   target swing wide, a dashing charger or a blinking imp escapes more often); (c) `missileSeekRange` 7 -> 4 (they fly
+   straight until close: the facing matters at launch); (d) `missileSpeed` 9 -> 7. Suggested: (a) for the playtest,
+   (c) first if aim must matter.
+4. **Clear speed** (rooms mostly 1.3-2.6x the old player and 0.9-1.6x the Archer; survival 11.3 s a room against 6.5).
+   Options: (a) accept; (b) `damage` 2 -> 3 (7.5 dps: a third faster everywhere); (c) `missileTicks` 24 -> 18 (6.7
+   dps; more Flurry triples and Storm Blade counts too); (d) decide 2 first (most of the survival gap is the Shieldwall)
+   and re-measure. Suggested: (d), then (c) if she is still past 1.5x the Archer per room.
+5. **The splash** (1 % of kills; owner answer 4 asked for a small splash that does something). Options: (a) accept;
+   (b) `splashRadius` 0.6 -> 1.0; (c) measure it from the struck body's edge (its radius + 0.6). Suggested: (c) (it
+   reaches a neighbour in a pack whatever the body size).
+6. **Nova cooldown** (240). Options: (a) keep; (b) 180 (= Stillwater's window, more Novas in turret rooms); (c) 300.
+   Suggested: (a): not too strong, rarely bound.
+7. **Mirror Cloak off the Nova** (weak: 15 % of reflections hit, 1.2 damage a cast against the Knight's 3.4). Options:
+   (a) accept (a mild relic for her); (b) the Nova's reflections home like missiles; (c) a longer life for them (1.5 s).
+   Suggested: (a); (b) if players skip it.
+8. **Thunder Guard's cap per Nova** (MG4). Options: (a) keep `THUNDER_GUARD_MAX` 8 per guard tick, so per Nova; (b) 16
+   per Nova. Suggested: (a): it costs her the same share as the Knight.
+9. **Stillwater and the Nova** (3 of 12 cuts restored, against 16 of 19). Options: (a) accept; (b) a Nova cast within
+   the window restores even if it erased nothing. Suggested: (a); (b) if a playtest finds the duo dead for her.
+10. **Bastion / Citadel off the Nova** (0.33 / 0.48 braces a room against 0.57 / 3.57). Suggested: no change.
+11. **Hearts** (`MAGE_HEARTS_MAX_DELTA` -3, 1 1/2 hearts): survival mean floor 4.6 (Knight 4.5, Archer 4.7, Both 5.0),
+   8 of 12 deaths in rooms, hits per room the Archer's on floors 1-4. Options: (a) keep; (b) -2 (2 hearts, the Knight's).
+   Suggested: (a); re-measure after 2 / 4 (her room deaths follow her long room times).
+12. **Pools and offers: no change** (the Knight's pool to the digit; relics 4).
+
+**Not measured.** Party play and a Mage beside a teammate (her Nova covers them), the Daily, human aiming (the bot
+aims perfectly; homing makes that close to a human anyway), a bot that closes in on a Shieldwall to Nova its guard, the
+missile's Jackal / Mender / Mortar interactions per room, relics other than Mirror Cloak, curses and boosts, Rebuke,
+Full Heart and Storm Blade's spark counts off missiles (built and specced in MG4, not tabled here), the floors past 5
+(the census's runs end at the first boss).
+
+**Ran** (the final tree): `run/mageLock` 9 / 9 (no hash moved); the new specs `sim/mage.ttk.rooms`, `sim/mage.ttk.builds`
+(2), `sim/mage.ttk.boss.mayhem`, `sim/mage.ttk.boss.demonlord`, `sim/mage.nova` (2), `sim/mage.missiles`,
+`run/mage.offers` (3), `run/mage.survival` (4, smoke; and `--census`, 4, 270 s); the AR13 specs on the harnesses this
+task touched: `sim/archer.ttk.boss.demonlord`, `run/archer.survival` (smoke). `typecheck`, eslint and prettier on every
+changed file, `check:docs`, `check:locals` (none at or above 185). **Not run**: the full suite / `npm run verify` (16 h
+here), the other AR13 specs (their harness paths are unchanged: the Knight / Archer / Both rows above reproduce them),
+`npm run facts` / `tasks:open` (MG13).

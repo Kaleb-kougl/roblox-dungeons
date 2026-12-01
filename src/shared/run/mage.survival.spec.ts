@@ -94,7 +94,7 @@ describe(`MG12 endless survival per character (${
 				print(`[mage survival] mage on real floors: ${missilesHeader()}`);
 				print(`[mage survival] mage on real floors: ${formatMissiles(t)}`);
 				print(
-					`[mage survival] mage blocked missiles (${t.missilesBlocked}): on a wall tile fired into it at hand ${t.wallAtLaunch}, no enemy left in range ${t.wallLostTarget}, steering at an enemy out of sight ${t.wallTargetHidden} / in sight ${t.wallInFlight}; on a piece ${t.missilesOnPieces}; the rest not a wall tile`,
+					`[mage survival] mage blocked missiles (${t.missilesBlocked}): on a wall tile fired into it at hand ${t.wallAtLaunch}, no enemy left in range ${t.wallLostTarget}, steering at an enemy out of sight ${t.wallTargetHidden} / in sight ${t.wallInFlight}; on a piece ${t.missilesOnPieces}; on a Shieldwall's shield ${t.missilesOnShields}; the rest none of these`,
 				);
 				print(
 					`[mage survival] mage Novas: ${t.novas} cast, erased / cast ${

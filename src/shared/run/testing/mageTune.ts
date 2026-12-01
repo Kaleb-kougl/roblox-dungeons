@@ -17,7 +17,8 @@
  *              struck actor (a hit), none means a wall, a piece, a shield or the bounds took it (blocked; a piece when
  *              one in the cell it moved into was hit this tick, BreakablesState.hitSlots; with `blocker` set, a wall tile
  *              is told apart: fired into a wall at hand, a missile with no enemy left in range, one steering at an enemy
- *              out of its sight, one steering at an enemy in sight). The flight
+ *              out of its sight, one steering at an enemy in sight; neither a wall tile nor a piece on a tick a
+ *              Shieldwall's shield blocked a hit: its shield). The flight
  *              time of a hit is the ticks since it appeared. An "other" hit adds its payload damage (no Sharpened in
  *              those fights).
  *   kills      every actor alive after the tick before and dead (or its slot reused) after this one, credited in this
@@ -126,12 +127,17 @@ export interface MageTally {
 	 * Of missilesBlocked, with MageProbe.blocker set (a real floor), the ones whose next position is a wall tile: within
 	 * MISSILE_LAUNCH_TICKS of launch and MISSILE_LAUNCH_RANGE of the Mage (fired into a wall at hand); with no living
 	 * enemy within missileSeekRange (a missile that lost its target flying on); steering at an enemy out of its line
-	 * of sight; steering at one in sight (curving into a corner). The rest of missilesBlocked is a piece or not a wall.
+	 * of sight; steering at one in sight (curving into a corner). The rest of missilesBlocked is a piece, a shield or none.
 	 */
 	wallAtLaunch: number;
 	wallLostTarget: number;
 	wallTargetHidden: number;
 	wallInFlight: number;
+	/**
+	 * Of missilesBlocked: neither a wall tile nor a piece, on a tick a Shieldwall's shield blocked a hit
+	 * (events.shieldBlocks; combat/shield.ts consumes a missile on a guarding front before any actor).
+	 */
+	missilesOnShields: number;
 	missilesExpired: number;
 	/** Flight ticks summed over the missiles that hit. */
 	missileHitTicks: number;
@@ -180,6 +186,7 @@ export function newMageTally(): MageTally {
 		wallLostTarget: 0,
 		wallTargetHidden: 0,
 		wallInFlight: 0,
+		missilesOnShields: 0,
 		missilesExpired: 0,
 		missileHitTicks: 0,
 		otherFired: 0,
@@ -328,7 +335,9 @@ export class MageProbe {
 					struckMissile.add(hit);
 				} else {
 					t.missilesBlocked++;
+					const wall = this.blocker?.(s)?.(nx, nz) === true;
 					if (pieceHitAt(s, nx, nz)) t.missilesOnPieces++;
+					else if (!wall && s.events.shieldBlocks > 0) t.missilesOnShields++;
 					if (this.blocker !== undefined) this.blockedWhy(s, tr, nx, nz, this.blocker(s));
 				}
 			} else if (hit >= 0) {
