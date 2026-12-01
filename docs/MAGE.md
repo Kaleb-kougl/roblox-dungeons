@@ -1330,6 +1330,7 @@ joined COSMETIC_SLOTS). `tsc --noEmit`, eslint and prettier on every changed fil
 sim suites (no sim or dungeon file changed), the AR13 census specs, Studio (a Mage start and Ready with a fake wallet
 that owns her, the Armory unchanged).
 
+
 ## MG7 (as built)
 
 **Built** (2026-11-30): the Mage on every menu. Presentation and client only (no sim, dungeon, lockstep, hash, wallet,
