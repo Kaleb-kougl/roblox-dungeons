@@ -4,6 +4,8 @@
 import { describe, expect, it } from "@rbxts/jest-globals";
 import {
 	ALL_EVENT_FIELDS,
+	BULWARK,
+	BULWARK_GUARDING,
 	BulletKind,
 	BulletPayload,
 	Button,
@@ -11,11 +13,14 @@ import {
 	EMPTY_INPUT,
 	NO_KIND,
 	NO_WEAPON,
+	PLAYER_BULLET_RADIUS,
 	ROLL_TICKS,
 	WAND_DATA,
+	WAND_REFLECT_SOURCE,
 	WAND_V_NOVA_CD,
 	WAND_V_NOVA_TICK,
 	WAND_WEAPON_ID,
+	archetypeIndex,
 	createSimState,
 	eventDefault,
 	step,
@@ -38,7 +43,7 @@ import {
 	TOUCH_STRING_KEYS,
 	type SpriteAnimationDef,
 } from "shared/theme";
-import { VALE_SPRITE_LAYOUTS } from "shared/theme/packs/vale";
+import { VALE_FX, VALE_SPRITE_LAYOUTS } from "shared/theme/packs/vale";
 import { AudioCueList, AudioCueMapper, SFX, SFX_FALLBACK, type FxEventSource } from "./audio";
 import { FxEventBuffer, PlayHapticsInputBuilder, newPlayHapticsFacts } from "./fx";
 import { ALT_COOLDOWN_VIEW, HUD_VIEW, altCooldownShown, altGlyphBox, cooldownWipeKeys, touchAltLabelKey } from "./hud";
@@ -53,6 +58,7 @@ import {
 	WAND_TIMING,
 	altCooldownOf,
 	choosePlayerAnim,
+	isWandMissileShot,
 	isWandShot,
 	mageSpriteInput,
 	missileBurstAt,
@@ -317,18 +323,66 @@ describe("the missile's look and burst (MG8)", () => {
 		expect((BULLET_IDS as ReadonlyArray<string>).includes(MAGE_MISSILE_BULLET_ID)).toBe(true);
 	});
 
-	it("a burst is a wand shot that vanished next to a body (alive or its corpse), never by a wall", () => {
-		const body = { kind: 0, x: 5, z: 5, radius: 0.5 } as unknown as ActorState;
-		const free = { kind: NO_KIND, x: 0, z: 0, radius: 0.5 } as unknown as ActorState;
-		const near = 0.5 + MAGE_VIEW.burstSlackTiles;
-		expect(missileBurstAt([free, body], 5 + near - 0.001, 5)).toBe(true);
-		expect(missileBurstAt([free, body], 5 + near + 0.01, 5)).toBe(false);
-		expect(missileBurstAt([free], 0, 0)).toBe(false);
-		// the flash spans the splash's diameter (fx.bullet.hit is about 0.5 tiles)
-		expect(MAGE_VIEW.burstScale * 0.5).toBe(2 * WAND_DATA.splashRadius);
+	it("Mirror Cloak's returns off the Nova draw as the missile but never burst (their own source)", () => {
+		const back = BulletPayload.with(missile, "source", WAND_REFLECT_SOURCE);
+		expect([isWandShot(back), isWandMissileShot(back), playerBulletLookOf(back, 1)]).toEqual([
+			true,
+			false,
+			PlayerBulletLook.MISSILE,
+		]);
+		expect([isWandMissileShot(missile), isWandMissileShot(arrow)]).toEqual([true, false]);
 	});
 
-	it("MissileBursts counts only wand shots that vanish beside a body", () => {
+	/** An actor stand-in for missileBurstAt: alive unless `deadTicks` is given. */
+	function body(x: number, z: number, radius = 0.5, deadTicks?: number): ActorState {
+		const alive = deadTicks === undefined ? 1 : 0;
+		return { kind: 0, x, z, radius, alive, deadTicks: deadTicks ?? 0, v: [] } as unknown as ActorState;
+	}
+
+	it("a burst is a missile that vanished within a body's hit reach (radius + bullet radius + slack), never by a wall", () => {
+		const free = { kind: NO_KIND, x: 0, z: 0, radius: 0.5, alive: 0, deadTicks: 0, v: [] } as unknown as ActorState;
+		const near = 0.5 + PLAYER_BULLET_RADIUS + MAGE_VIEW.burstSlackTiles;
+		expect(missileBurstAt([free, body(5, 5)], 5 + near - 0.001, 5)).toBe(true);
+		expect(missileBurstAt([free, body(5, 5)], 5 + near + 0.01, 5)).toBe(false);
+		expect(missileBurstAt([free], 0, 0)).toBe(false);
+		// The old 0.4 of slack past the radius no longer counts (a wall a step beyond a body).
+		expect(missileBurstAt([body(5, 5)], 5 + 0.5 + 0.39, 5)).toBe(false);
+		// the flash spans the splash's diameter (fx.bullet.hit's drawn size, from the pack)
+		expect(MAGE_VIEW.burstScale * VALE_FX["fx.bullet.hit"].sizeTiles).toBe(2 * WAND_DATA.splashRadius);
+	});
+
+	it("a corpse counts only on the frame it was killed (the killing missile bursts); an older one never", () => {
+		expect(missileBurstAt([body(5, 5, 0.5, 0)], 5.6, 5)).toBe(true);
+		expect(missileBurstAt([body(5, 5, 0.5, MAGE_VIEW.burstCorpseTicks)], 5.6, 5)).toBe(true);
+		expect(missileBurstAt([body(5, 5, 0.5, MAGE_VIEW.burstCorpseTicks + 1)], 5.6, 5)).toBe(false);
+	});
+
+	it("a guarding Shieldwall's shield takes it from in front (no burst, the ally it covers included); its back bursts", () => {
+		const v: number[] = [];
+		for (let k = 0; k <= BULWARK_GUARDING; k++) v.push(0);
+		v[BULWARK_GUARDING] = 1;
+		// Facing -Z: its front is toward smaller z.
+		const wall = {
+			kind: archetypeIndex(BULWARK.id),
+			x: 5,
+			z: 5,
+			radius: BULWARK.data.radius,
+			alive: 1,
+			deadTicks: 0,
+			faceX: 0,
+			faceZ: -1,
+			v,
+		} as unknown as ActorState;
+		const ally = body(5, 4.2, 0.4);
+		expect(missileBurstAt([wall], 5, 4.5)).toBe(false); // on the shield
+		expect(missileBurstAt([wall, ally], 5, 4.3)).toBe(false); // the ally inside the cover: the shield took it
+		expect(missileBurstAt([wall], 5, 5.6)).toBe(true); // its back
+		v[BULWARK_GUARDING] = 0; // the shield down: a plain body
+		expect(missileBurstAt([wall], 5, 4.5)).toBe(true);
+		expect(missileBurstAt([wall, ally], 5, 4.3)).toBe(true);
+	});
+
+	it("MissileBursts counts only missiles that vanish beside a body (never an arrow or a Nova reflection)", () => {
 		const live = new Array<boolean>();
 		const pos = new Array<{ x: number; y: number; z: number }>();
 		const pay = new Array<number>();
@@ -358,17 +412,19 @@ describe("the missile's look and burst (MG8)", () => {
 			},
 		};
 
-		const body = { kind: 0, x: 5, z: 5, radius: 0.5 } as unknown as ActorState;
+		const body = { kind: 0, x: 5, z: 5, radius: 0.5, alive: 1, deadTicks: 0, v: [] } as unknown as ActorState;
 		const bursts = new MissileBursts();
-		// slot 0: a missile at the body, slot 1: a missile at a wall, slot 2: an arrow at the body
-		live.push(true, true, true);
-		pos.push({ x: 5, y: 0, z: 5 }, { x: 20, y: 0, z: 20 }, { x: 5, y: 0, z: 5 });
-		pay.push(missile, missile, arrow);
+		// slot 0: a missile at the body, slot 1: a missile at a wall, slot 2: an arrow at the body, slot 3: a Nova
+		// reflection (Mirror Cloak) at the body
+		live.push(true, true, true, true);
+		pos.push({ x: 5, y: 0, z: 5 }, { x: 20, y: 0, z: 20 }, { x: 5, y: 0, z: 5 }, { x: 5, y: 0, z: 5 });
+		pay.push(missile, missile, arrow, BulletPayload.with(missile, "source", WAND_REFLECT_SOURCE));
 		expect(bursts.frame(sim as never, [body])).toBe(0);
 		sim.stepCount = 1;
 		live[0] = false;
 		live[1] = false;
 		live[2] = false;
+		live[3] = false;
 		expect(bursts.frame(sim as never, [body])).toBe(1);
 	});
 });

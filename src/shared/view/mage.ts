@@ -2,7 +2,7 @@
  * The Mage's in-run view (docs/MAGE.md MG8; presentation only, read-only on the sim): the Arcane Nova's ring (drawn by
  * the client's WeaponViewController on the drawn Mage from the merged weapon state, as the guard is: MG0 finding 7),
  * the ALT cooldown the weapon panel and the touch button sweep, and the missile burst read from the player bullet
- * impacts (BulletImpacts: a vanished wand-source bullet next to a body burst on it; the sim keeps no burst event).
+ * impacts (BulletImpacts: a vanished missile next to a body burst on it; the sim keeps no burst event).
  *
  * @module
  */
@@ -11,10 +11,13 @@ import {
 	BulletPayload,
 	NO_KIND,
 	NO_WEAPON,
+	PLAYER_BULLET_RADIUS,
 	WAND_DATA,
+	WAND_REFLECT_SOURCE,
 	WAND_V_NOVA_TICK,
 	wandBulletSource,
 	wandNovaCooldown,
+	shieldCoversPoint,
 	weaponsAt,
 	type ActorState,
 	type SimState,
@@ -88,8 +91,22 @@ export function altCooldownOf(
 	return wandNovaCooldown(active);
 }
 
-/** A player bullet payload fired by the wand (kind PLAYER, the wand's source: missiles and Mirror Cloak's returns). */
+/**
+ * A player bullet payload the wand put in the air (kind PLAYER, the wand's source: its missiles; or WAND_REFLECT_SOURCE:
+ * Mirror Cloak's returns off the Nova): both draw with the missile's look.
+ */
 export function isWandShot(payload: number): boolean {
+	if (BulletPayload.get(payload, "kind") !== BulletKind.PLAYER) return false;
+	const source = BulletPayload.get(payload, "source");
+	return source === wandBulletSource() || source === WAND_REFLECT_SOURCE;
+}
+
+/**
+ * A wand shot that can burst (kind PLAYER, the wand's own source: a missile; never a Nova reflection, which the sim
+ * never bursts: docs/MAGE.md "Review fixes (as built)" 1). The sim's speed test (isWandMissile) is left out: the
+ * impacts feed keeps no velocity, and nothing else with the wand's source reaches a body.
+ */
+export function isWandMissileShot(payload: number): boolean {
 	return (
 		BulletPayload.get(payload, "kind") === BulletKind.PLAYER &&
 		BulletPayload.get(payload, "source") === wandBulletSource()
@@ -97,42 +114,48 @@ export function isWandShot(payload: number): boolean {
 }
 
 /**
- * A wand shot that vanished at (x, z) burst on a body: some actor slot holds an actor (alive, or its corpse on the kill
- * tick) whose body reaches within MAGE_VIEW.burstSlackTiles of the point. Otherwise it met a wall, a piece or a shield
- * (no burst in the sim: MG2).
+ * A missile that vanished at (x, z) burst on a body, as closely as the view can tell the sim's rule (docs/MAGE.md
+ * "Review fixes (as built)" 4): some actor the missile could have struck, living or killed within
+ * MAGE_VIEW.burstCorpseTicks (the killing missile bursts too), reaches the point within its radius plus
+ * PLAYER_BULLET_RADIUS (the sim's hit test) plus MAGE_VIEW.burstSlackTiles (its motion since the vanish step); and no
+ * guarding Bulwark's shield covers the point (shieldCoversPoint: the shield consumed it, no burst). A long-dead corpse,
+ * a free slot or a body farther than that: a wall, a piece or a shield (no burst in the sim: MG2).
  */
 export function missileBurstAt(actors: ReadonlyArray<Readonly<ActorState>>, x: number, z: number): boolean {
+	let near = false;
 	for (let i = 0; i < actors.size(); i++) {
 		const a = actors[i];
 		if (a.kind === NO_KIND) continue;
-		const reach = a.radius + MAGE_VIEW.burstSlackTiles;
+		if (shieldCoversPoint(a, x, z)) return false;
+		if (near || (a.alive === 0 && a.deadTicks > MAGE_VIEW.burstCorpseTicks)) continue;
+		const reach = a.radius + PLAYER_BULLET_RADIUS + MAGE_VIEW.burstSlackTiles;
 		const dx = a.x - x;
 		const dz = a.z - z;
-		if (dx * dx + dz * dz <= reach * reach) return true;
+		if (dx * dx + dz * dz <= reach * reach) near = true;
 	}
-	return false;
+	return near;
 }
 
-/** Player bullets that are not wand shots: left out of MissileBursts' diff. */
-function notWandShot(payload: number): boolean {
-	return !isWandShot(payload);
+/** Player bullets that cannot burst (everything but a missile): left out of MissileBursts' diff. */
+function notMissileShot(payload: number): boolean {
+	return !isWandMissileShot(payload);
 }
 
 /**
  * The frame's wand missile bursts, view side (docs/MAGE.md MG8): a BulletImpacts diff over the player bullets that
- * keeps only wand shots, each impact counted when it lands next to a body (missileBurstAt). The client's
+ * keeps only missiles (isWandMissileShot), each impact counted when missileBurstAt says it burst. The client's
  * AudioController owns one (the burst sound); FxSpriteController reads its own impacts feed for the flash.
  * Allocation-free per frame.
  */
 export class MissileBursts {
-	private readonly impacts = new BulletImpacts({ skip: notWandShot });
+	private readonly impacts = new BulletImpacts({ skip: notMissileShot });
 
 	/** Forget the tracked bullets (a new run, a floor change): the next frame starts a fresh diff. */
 	reset(): void {
 		this.impacts.reset();
 	}
 
-	/** This frame's bursts: wand shots that vanished next to an actor in `actors`. */
+	/** This frame's bursts: missiles that vanished where missileBurstAt finds a burst among `actors`. */
 	frame(bullets: BulletImpactSource, actors: ReadonlyArray<Readonly<ActorState>>): number {
 		const n = this.impacts.frame(bullets);
 		const feed = this.impacts.feed;

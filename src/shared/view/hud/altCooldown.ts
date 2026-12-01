@@ -20,6 +20,11 @@ export const ALT_COOLDOWN_VIEW = {
 	shadeTransparency: 0.35,
 	/** The gradient's step width (its keypoints must be increasing). */
 	edge: 0.001,
+	/**
+	 * The shade's UIGradient Rotation, degrees: 90 runs the gradient top to bottom (cooldownWipeKeys' time 0 is the top).
+	 * The weapon panel's ALT glyph and the touch ALT button both read it.
+	 */
+	shadeRotation: 90,
 } as const;
 
 /** A weapon in hand whose ALT has a cooldown the HUD sweeps: the wand (the Arcane Nova). */

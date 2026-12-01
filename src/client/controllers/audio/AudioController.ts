@@ -342,16 +342,19 @@ export class AudioController implements OnStart {
 		this.sim.onRunStarted((ctx) => {
 			this.treasure.reset();
 			this.secrets.reset();
+			this.missileBursts.reset();
 			this.preload(ctx, true);
 		});
 		this.sim.onFloorChanged((ctx) => {
 			this.treasure.reset();
 			this.secrets.reset();
+			this.missileBursts.reset();
 			this.preload(ctx, false);
 		});
 		this.sim.onRunExited(() => {
 			this.treasure.reset();
 			this.secrets.reset();
+			this.missileBursts.reset();
 		});
 
 		// Gamepad focus moves: a quiet, rate-limited tick.

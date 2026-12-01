@@ -1,5 +1,5 @@
 /**
- * 'weapon.wand' (docs/MAGE.md "The wand", "Flame Nova's rules", MG2 / MG3; a Roblox-port weapon, no web source): the
+ * 'weapon.wand' (docs/MAGE.md "The wand", "Arcane Nova's rules", MG2 / MG3; a Roblox-port weapon, no web source): the
  * Mage's one weapon. `weapon.wand` sorts after every web id, so it takes index 4 and no existing index moves (MGD2).
  *
  *   FIRE held  an arcane missile every missileTicks (the first on the press tick; Swift Strikes / Frenzy scale it through
@@ -16,7 +16,7 @@
  *              ONE melee.ts sweepArc around the Mage: the full circle (NOVA_HALF_ANGLE_COS), reach novaRadius,
  *              `record` false (no swing fan, no meleeSwings). It sets WAND_V_NOVA_CD = novaCooldownTicks and
  *              WAND_V_NOVA_TICK = tick + 1 (the view's flash). A cast on cooldown, while rolling or dead does nothing.
- *              What it does (docs/MAGE.md "Flame Nova's rules"):
+ *              What it does (docs/MAGE.md "Arcane Nova's rules"):
  *                actors     every live actor whose body reaches into the ring: a guarding Shieldwall facing the Mage
  *                           has its guard broken and takes nothing (shieldStopsMelee(..., finisher = true), the
  *                           finisher's rule); a lunging Jackal is staggered as by a guard (jackal.ts jackalNovaStop, one
@@ -29,7 +29,8 @@
  *                           a STRIKE never, a HOOK as any bullet; each erase is reported through the guard's erase sink
  *                           (ScoreEvents.guardX / guardZ, one guardPlayer each: the parry feed), scores GUARD points
  *                           (scoreGuardCancels) and reaches the tutorial's block hook. With the Mirror Cloak relic each
- *                           erased bullet comes back as a player bullet (sweepArc's reflectSource, the wand's source).
+ *                           erased bullet comes back as a player bullet (sweepArc's reflectSource: WAND_REFLECT_SOURCE,
+ *                           never the wand's own, so a reflection is never a missile, docs/MAGE.md review fix 1).
  *                builds     as a guard that starts and ends on the cast tick (docs/MAGE.md MG0 finding 4):
  *                           buildsOnGuardCancels(..., starting = true) (Bastion's brace count, Citadel, Stone Heart),
  *                           buildsOnRiposteGuard (Riposte's count, Rebuke's mark, Thunder Guard, Stillwater) and at
@@ -64,6 +65,7 @@ import {
 	WAND_DATA,
 	WAND_FLURRY_MISSILES,
 	WAND_MISSILE,
+	WAND_REFLECT_SOURCE,
 	WAND_V_NOVA_CD,
 	WAND_V_NOVA_TICK,
 	type WandData,
@@ -92,8 +94,6 @@ function castNova(ctx: SimCtx, slot: WeaponSlotState): void {
 	const deletedBefore = ctx.events.bulletsDeleted;
 	const score = ctx.state.score;
 	let sink: ArcEraseSink | undefined;
-	// Riposte's duos (docs/BUILDS_V2.md BV6): where the cast's erased positions start in guardX / guardZ.
-	const guardFrom = score !== undefined ? score.events.guardX.size() : 0;
 	if (score !== undefined) {
 		novaSink.x = score.events.guardX;
 		novaSink.z = score.events.guardZ;
@@ -110,7 +110,7 @@ function castNova(ctx: SimCtx, slot: WeaponSlotState): void {
 		hitNova,
 		true,
 		false, // no swing fan: the view draws the Nova from WAND_V_NOVA_TICK
-		runMods(ctx.state, ctx.playerIndex).mirror ? slot.weapon + 1 : undefined,
+		runMods(ctx.state, ctx.playerIndex).mirror ? WAND_REFLECT_SOURCE : undefined, // never a missile's source
 		WAND_DATA.novaPieceDamage,
 		sink,
 		true, // goo erased quietly (the guard's rule)
@@ -119,6 +119,10 @@ function castNova(ctx: SimCtx, slot: WeaponSlotState): void {
 	);
 	// The guard's block: GUARD points and the parry feed per erased bullet; the tutorial's block hook.
 	const cancels = ctx.events.bulletsDeleted - deletedBefore;
+	// Riposte's duos (docs/BUILDS_V2.md BV6): where the cast's erased positions start in guardX / guardZ. The bullet walk
+	// is the sweep's last pass, so they are its last `cancels` entries: a lunging Jackal the actor walk staggered pushed
+	// its parry entry before them (docs/MAGE.md "Review fixes (as built)" 2).
+	const guardFrom = score !== undefined ? score.events.guardX.size() - cancels : 0;
 	if (score !== undefined) {
 		novaSink.x = NO_SINK_ROW;
 		novaSink.z = NO_SINK_ROW;
