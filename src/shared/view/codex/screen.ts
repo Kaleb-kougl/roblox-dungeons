@@ -19,6 +19,7 @@
  *
  * @module
  */
+import type { CharacterId } from "shared/characters";
 import {
 	CODEX_TABS,
 	CODEX_TAB_GROUPS,
@@ -404,7 +405,7 @@ export interface CodexDetailModel {
 	readonly boon?: CodexDetailBoon;
 	/** `Seen` or the Found line; undefined while unknown. */
 	readonly status?: string;
-	/** R7: `Knight only` / `Archer only` for a weapon-gated entry (in every state). */
+	/** R7: `Knight only` / `Archer only` / `Knight and Mage only` for a weapon-gated entry (in every state). */
 	readonly requires?: string;
 }
 
@@ -507,6 +508,15 @@ function kindLine(entry: CodexEntry, doc: Readonly<CodexDoc> | undefined, s: Cod
 	return s(key);
 }
 
+/**
+ * The tag of a gate (R7): its characters (codexRequiresKey: Riposte and Mirror Cloak read `Knight and Mage only`,
+ * docs/MAGE.md MG7), or undefined for no gate.
+ */
+function codexRequiresText(requires: ReadonlyArray<CharacterId> | undefined, s: CodexStr): string | undefined {
+	if (requires === undefined || requires.size() === 0) return undefined;
+	return s(codexRequiresKey(requires));
+}
+
 /** The detail panel for entry `id` (undefined for an unknown id). */
 export function codexDetail(
 	id: string,
@@ -516,7 +526,7 @@ export function codexDetail(
 	const entry = codexEntry(id);
 	if (entry === undefined) return undefined;
 	const state = codexTileState(doc, id);
-	const requires = entry.requires !== undefined ? s(codexRequiresKey(entry.requires)) : undefined;
+	const requires = codexRequiresText(entry.requires, s);
 	if (state === "unknown") {
 		return {
 			id,

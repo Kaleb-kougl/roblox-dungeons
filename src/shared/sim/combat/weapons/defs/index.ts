@@ -14,4 +14,7 @@ import "./testMelee";
 import "./bow";
 import "./sword";
 
+// --- docs/MAGE.md: the Mage's wand (a stub until MG2; weapon.wand sorts last: index 4)
+import "./wand";
+
 export {};

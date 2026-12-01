@@ -11,7 +11,7 @@ import type { PelletKind } from "../pellets";
 import { SECRET_ART_IDS } from "../secrets";
 
 /** The character ids the theme's strings are written for (shared/characters CHARACTER_IDS; the spec keeps them equal). */
-export const THEME_CHARACTER_IDS: ReadonlyArray<string> = ["knight", "archer"];
+export const THEME_CHARACTER_IDS: ReadonlyArray<string> = ["knight", "archer", "mage"];
 
 /** Every floor modifier sting starts with this. */
 export const FLOOR_MODIFIER_AUDIO_PREFIX = "sfx.floor.modifier.";

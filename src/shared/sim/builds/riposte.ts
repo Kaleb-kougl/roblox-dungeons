@@ -43,6 +43,13 @@
  *       tick, damage min(braceCount, max), from any weapon. Once per guard or roll; a brace that restored nothing marks
  *       nothing.
  *
+ * The Mage's Arcane Nova (combat/weapons/defs/wand.ts; docs/MAGE.md MG3 / MG4) is a guard that starts and ends on its
+ * cast tick: it calls buildsOnRiposteGuard(ctx, cancels, starting = true, ...) and then buildsOnGuardEnd at once. So a
+ * Nova's erases are the whole count and its wave goes out that tick (Counterstrike's ring and returns at 5+), Rebuke's
+ * mark comes only from a brace during the cast, Thunder Guard sparks at most THUNDER_GUARD_MAX a cast, and Stillwater
+ * gives back a cut within STILLWATER_TICKS of it (the window runs from the cut, not from a guard's start, so a one-tick
+ * guard needs no change; with the Nova's 4 s cooldown it works when the Nova is ready within 3 s of the hit).
+ *
  * @module
  */
 import { jsMin } from "shared/jsmath";

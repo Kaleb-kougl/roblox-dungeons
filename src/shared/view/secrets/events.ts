@@ -35,7 +35,7 @@ export interface SecretKnockEvent {
 /** The crack's open (shared/sim SecretOpened, copied, plus the plan's identity and the chest). */
 export interface SecretOpenedEvent {
 	readonly tick: number;
-	/** shared/sim SecretHow (FINISHER / ROLL / HEAVY / CHARGER). */
+	/** shared/sim SecretHow (FINISHER / ROLL / HEAVY / CHARGER / NOVA). */
 	readonly how: number;
 	/** The party index credited with it (SECRET_UNSET for a Charger's charge). */
 	readonly player: number;

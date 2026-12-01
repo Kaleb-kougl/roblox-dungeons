@@ -251,10 +251,10 @@ describe("run-over recap events stay inside the catalog", () => {
 							}
 						}
 		// 7 field01 values (3 closes, 3 team rows, views) x (7 near-miss values + 3 tabs + absent) x (4 flags, each alone
-		// and with each of the 2 characters, + absent).
-		expect(CHARACTER_IDS.size()).toBe(2);
+		// and with each of the 3 characters (docs/MAGE.md MG1: the Mage), + absent).
+		expect(CHARACTER_IDS.size()).toBe(3);
 		expect(analyticsEntryCombinations(analyticsCatalogEntry("custom", ANALYTICS_EVENT.runRecap)!)).toBe(
-			7 * 11 * 13,
+			7 * 11 * 17,
 		);
 		const close = analyticsForRunRecap({
 			runId: "r",
@@ -279,7 +279,8 @@ describe("run-over recap events stay inside the catalog", () => {
 				character,
 			);
 		}
-		expect(analyticsEntryCombinations(analyticsCatalogEntry("custom", ANALYTICS_EVENT.runDuration)!)).toBe(3);
+		// none + the three characters (docs/MAGE.md MG1)
+		expect(analyticsEntryCombinations(analyticsCatalogEntry("custom", ANALYTICS_EVENT.runDuration)!)).toBe(4);
 	});
 
 	it("ArmoryPurchase (docs/SILVER.md SV10): every catalogue item at every level it has", () => {

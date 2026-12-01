@@ -87,6 +87,19 @@ describe("armory cosmetics: the list (docs/COSMETICS.md CS6)", () => {
 		for (const e of items) expect(e.animated).toBe(isPrismaticItem(e.row.itemId));
 	});
 
+	it("docs/MAGE.md MG7: the Mage's dyes are listed under the `Mage dye` header and badged when affordable", () => {
+		const entries = armoryCosmeticEntries(walletStatusOf(emptyWalletDoc(), true, DAY));
+		expect(cosmeticItemsOf("dye.mage").size()).toBe(9);
+		expect(entries.some((e) => e.kind === "header" && e.slot === "dye.mage")).toBe(true);
+		expect(
+			cosmeticItemEntries(entries)
+				.filter((e) => e.slot === "dye.mage")
+				.map((e) => e.row.itemId),
+		).toEqual(cosmeticItemsOf("dye.mage").map((it) => it.id));
+		const rich = fake("100000");
+		expect(affordableKeys(rich).some((k) => k.find("dye.mage", 1, true)[0] !== undefined)).toBe(true);
+	});
+
 	it("actions: poor -> none, affordable -> buy (confirm from CONFIRM_FROM_TIER), owned -> equip / take off", () => {
 		const poor = entryOf(fake("0"), outline.id);
 		expect([poor.action, poor.row.state]).toEqual(["none", "poor"]);

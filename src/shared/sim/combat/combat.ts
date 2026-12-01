@@ -24,6 +24,9 @@
  *                        first live actor in range, slot order (ctx.damageActor,
  *                        consume); piercing ones pass through actors (piercingBulletHit). M2 Sharpened (endless
  *                        runs): the payload damage x 1.25 when it hits (playerHitDamage)
+ *   6a. the wand's missiles (docs/MAGE.md MG2, ./missiles.ts; only a run where someone carries the wand does
+ *      anything): each missile hit queued by the player bullet walk bursts (the other actors within splashRadius of the
+ *      struck one, in hit order, credited like the missile), then every live missile steers (./steer.ts)
  *   6b. builds (only with state.builds, docs/BUILDS.md BU3 / BU5): sim/builds procs.ts stepBuilds: the evolutions'
  *      pre-drain phase (Ricochet splits, Soul Swarm steering, novas, Thrill Seeker), the proc queue (on-kill effects;
  *      sparks damage here, bursts / shards spawn here and first move next tick), Momentum. A player bullet's hit binds
@@ -79,6 +82,8 @@ import {
 } from "./patterns";
 import { BULLET_KIND_COUNT } from "./payload";
 import { SimCtx } from "./ctx";
+// One local for the missile phase (this module sits at the 150 top-level locals line: CLAUDE.md, check:locals).
+import * as Missiles from "./missiles";
 import { nearestLivingPlayer, partySize, playerAt, playerBulletOwner } from "../party";
 import { scoreBulletVisit } from "../score/score";
 import { stepAffixes } from "../affixes/stepAffixes";
@@ -671,6 +676,8 @@ function playerBulletHit(i: number, pos: Readonly<Vec3>, payload: number): boole
 		damageActor(ctx, a, playerHitDamage(ctx.state, ctx.playerIndex, BulletPayload.get(payload, "damage")));
 		// Builds (BU6): the arrow-hit hook (Storm Blade's count).
 		if (buildsOn) buildsOnArrowHit(ctx, a, i, payload, false);
+		// docs/MAGE.md MG2: a wand missile's hit queues its burst (6a); any other bullet: one payload compare.
+		Missiles.missileStruck(ctx, i, payload, a, ctx.playerIndex);
 		return true;
 	}
 	return false;
@@ -757,6 +764,9 @@ export function stepCombat(
 		c.enemyBullets.forEachActive(enemyBulletHit);
 		c.playerBullets.forEachActive(playerBulletHit);
 	}
+	// 6a. The wand's missiles (docs/MAGE.md MG2, ./missiles.ts): this tick's bursts, then their steering. Nothing in a
+	// run where nobody carries the wand.
+	Missiles.stepMissiles(ctx);
 	hitBlocked = undefined;
 	hitPieces = undefined;
 	grazeOn = false;

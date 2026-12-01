@@ -11,7 +11,9 @@
  * the dense fight setup of the replay bench (denseFight.ts), and docs/WALL_SLIDE.md WS5's snag census (snagCensus.ts,
  * split over its shard specs), and docs/NEW_ENEMIES_2.md NX6's room pool census (newEnemies2Census.ts), and
  * docs/NEW_ENEMIES_3.md NT6's (newEnemies3Census.ts) and NT12-lite tuning (newEnemies3Tune.ts), and
- * docs/SWORD_SPACING.md SP0's contact-hit census (spacingCensus.ts: the tidy and greedy Knight, the contact probe).
+ * docs/SWORD_SPACING.md SP0's contact-hit census (spacingCensus.ts: the tidy and greedy Knight, the contact probe), and
+ * docs/MAGE.md MG0's Knight / Archer replay lock (replayLock.ts: the pinned runs of run/mageLock.spec.ts), and MG12's
+ * Mage tuning (mageTune.ts: the build rows, the missile / Nova probe; the Mage's fighter lives in characterTune.ts).
  *
  * @module
  */
@@ -34,3 +36,5 @@ export * from "./newEnemies2Tune";
 export * from "./newEnemies3Census";
 export * from "./newEnemies3Tune";
 export * from "./spacingCensus";
+export * from "./replayLock";
+export * from "./mageTune";

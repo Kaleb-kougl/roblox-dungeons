@@ -22,7 +22,8 @@ cosmetic is a recolour of a sprite the game already draws.
 The atlas pipeline already cuts a second, aligned sheet per body sheet (the 1 px player outline,
 `<sheet>-outline.png`) and SpriteView already draws it as a second ImageLabel with the frame's own rect, tinted at
 runtime by `ImageColor3`. A **dye** is the same trick for the body: `art:build` writes a third aligned sheet per body
-sheet, `<sheet>-dye.png`, holding only the pixels of one region (the Knight's plate, the Archer's leathers) as
+sheet, `<sheet>-dye.png`, holding only the pixels of one region (the Knight's plate, the Archer's leathers; the Mage's
+robe since docs/MAGE.md MG11) as
 normalised greyscale, and SpriteView draws it over the frame tinted by the player's dye colour. **One set of dye sheets
 per character (15 uploads, once) serves every colour we will ever sell:** a new dye is a hex in a data table, not an
 upload. The body sheets do not change (no re-upload), and a player with no dye draws exactly as today. Outline, roll

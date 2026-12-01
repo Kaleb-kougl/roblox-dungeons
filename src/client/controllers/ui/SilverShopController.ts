@@ -272,6 +272,7 @@ export class SilverShopController implements OnStart {
 		const ch = st.menu.character;
 		if (ch === undefined || !characterTopUpShown(ch.origin)) return undefined;
 		const packs = topUpPacks(status, game.GameId);
+		// The screen's cards: every character (docs/MAGE.md MG7).
 		for (const id of CHARACTER_IDS) {
 			const lock = characterLockState(id, status, true, packs);
 			if (lock.kind === "locked" && lock.topUp !== undefined) return "characterCard";

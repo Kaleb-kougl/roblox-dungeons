@@ -16,9 +16,11 @@ import { HUD_VIEW } from "shared/view/hud";
 import {
 	CHARACTER_VIEW,
 	MENU_BACK_HINT,
+	MENU_VIEW,
 	MENU_STRINGS,
 	characterArrangement,
 	characterCards,
+	characterColumnScroll,
 	characterConfirmKey,
 	characterLayout,
 	screenSkin,
@@ -358,17 +360,76 @@ function TopUpRoom(props: {
 }
 
 /**
+ * The cards' frame (docs/MAGE.md MG7): a row, or the portrait column; a column taller than its view (the top-up's room
+ * with three cards: CharacterLayout.viewH) scrolls, and every focus change scrolls the focused card whole into view
+ * (characterColumnScroll; the pad's selection is followed by FocusController too). CanvasPosition is taken in
+ * reference px, as FocusController takes it (GM5).
+ */
+function CardsFrame(props: { layout: CharacterLayout; focusIndex: number; children: React.ReactNode }) {
+	const l = props.layout;
+	const column = l.arrangement === "column";
+	const scrolls = column && l.viewH < l.stackH;
+	const ref = useRef<ScrollingFrame>();
+	useEffect(() => {
+		const frame = ref.current;
+		if (frame === undefined) return;
+		const y = characterColumnScroll(frame.CanvasPosition.Y, props.focusIndex, l);
+		if (y !== frame.CanvasPosition.Y) frame.CanvasPosition = new Vector2(0, y);
+	}, [props.focusIndex, scrolls, l.viewH, l.stackH]);
+	const list = (
+		<uilistlayout
+			FillDirection={column ? Enum.FillDirection.Vertical : Enum.FillDirection.Horizontal}
+			HorizontalAlignment={Enum.HorizontalAlignment.Center}
+			SortOrder={Enum.SortOrder.LayoutOrder}
+			Padding={new UDim(0, V.cardGap)}
+		/>
+	);
+	if (!scrolls) {
+		return (
+			<frame
+				key="Cards"
+				LayoutOrder={3}
+				Size={new UDim2()}
+				AutomaticSize={Enum.AutomaticSize.XY}
+				BackgroundTransparency={HIDDEN}
+			>
+				{list}
+				{props.children}
+			</frame>
+		);
+	}
+	return (
+		<scrollingframe
+			key="Cards"
+			ref={ref}
+			LayoutOrder={3}
+			Size={UDim2.fromOffset(l.cardW, l.viewH)}
+			BackgroundTransparency={HIDDEN}
+			BorderSizePixel={0}
+			CanvasSize={UDim2.fromOffset(0, l.stackH)}
+			ScrollingDirection={Enum.ScrollingDirection.Y}
+			ScrollBarThickness={MENU_VIEW.scrollBarThickness}
+			ScrollBarImageColor3={role("uiTextDim")}
+			Selectable={false}
+		>
+			{list}
+			{props.children}
+		</scrollingframe>
+	);
+}
+
+/**
  * The character screen (docs/ARCHER.md AR7 / AR8, "The character screen"; shared/view/menu character.ts): opened before
  * every run started from the menu (MenuController: Play solo, the Daily card, the tutorial outro's Start my first run,
- * the dev panel's Go), by a lobby member's Ready and by the run-over panel's Character. The title, two cards side by
- * side (a column in portrait; smaller previews on a landscape phone), Start (Ready in a lobby) and Back, and the key
+ * the dev panel's Go), by a lobby member's Ready and by the run-over panel's Character. The title, the cards side by
+ * side (a column in portrait, scrolling with the top-up's room: docs/MAGE.md MG7; smaller previews on a landscape phone), Start (Ready in a lobby) and Back, and the key
  * hint (keyboard) or the pad hint bar (gamepad). The last pick is focused (the store's `menu.character.focus`).
  * Keyboard: arrows / A-D move the focus and Enter / Space confirm (MenuController); mouse / touch: tap a card, then
  * Start; pad: a `screen` focus scope starting on the focused card, the D-pad moves between the cards (each one it lands
  * on is focused), A on a card confirms it, B goes back. Fitted on touch and a console (MenuFit). No timer.
  *
  * The Silver top-up (docs/SILVER_TOPUP.md): on every opening but the tutorial outro's (characterTopUpShown), with the
- * shop on here, the locked Archer card short of its price shows `Get N Silver` and the pack's Robux price under
+ * shop on here, a locked card (the Archer's, the Mage's) short of its price shows `Get N Silver` and the pack's Robux price under
  * `Need N more` (actions.silverTopUp: Roblox's prompt). Once the Silver lands the card's `Unlock 300` hold is ready,
  * with `Silver added: hold to buy`. The cards keep the top-up's room for the rest of the visit once it showed.
  */
@@ -445,7 +506,6 @@ export function CharacterScreen() {
 			<MenuFit
 				render={(fit) => {
 					const l = characterLayout(characterArrangement(fit.compact, fit.narrow), room);
-					const column = l.arrangement === "column";
 					return (
 						<Panel
 							width={l.panelW}
@@ -477,19 +537,13 @@ export function CharacterScreen() {
 									/>
 								)}
 							</Row>
-							<frame
-								key="Cards"
-								LayoutOrder={3}
-								Size={new UDim2()}
-								AutomaticSize={Enum.AutomaticSize.XY}
-								BackgroundTransparency={HIDDEN}
+							<CardsFrame
+								layout={l}
+								focusIndex={math.max(
+									0,
+									cards.findIndex((c) => c.id === screen.focus),
+								)}
 							>
-								<uilistlayout
-									FillDirection={column ? Enum.FillDirection.Vertical : Enum.FillDirection.Horizontal}
-									HorizontalAlignment={Enum.HorizontalAlignment.Center}
-									SortOrder={Enum.SortOrder.LayoutOrder}
-									Padding={new UDim(0, V.cardGap)}
-								/>
 								{cards.map((c, i) => (
 									<CardButton
 										key={`Card_${c.id}`}
@@ -526,7 +580,7 @@ export function CharacterScreen() {
 										}}
 									/>
 								))}
-							</frame>
+							</CardsFrame>
 							<Row order={4} align={Enum.HorizontalAlignment.Center}>
 								<MenuButton
 									order={1}

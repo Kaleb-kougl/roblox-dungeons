@@ -1780,3 +1780,48 @@ Superseded in older entries (kept as written):
   matters in every golden fixture, and all of them already call that setter) and every fixture still matches bit for
   bit. A sim change in every world with a sword (M1, the tutorial, endless): their live replays and scores change;
   `DAILY.ruleset` 26 -> 27. No hash group, prediction mirror or theme change. Pending: the AR14 playtest feel check.
+- **The Mage (2026-11-30, docs/MAGE.md).** Gameplay plus a client screen, view, audio, server / wallet rows and art.
+  A third character (`CharacterId` "mage", `class.pyromancer` named "Mage", MGD1): loadout `[weapon.wand]`, the
+  Knight's roll, `MAGE_HEARTS_MAX_DELTA` -3 (1 1/2 hearts); the tutorial stays the Knight's (MGD11). **The weapon id
+  sort rule:** weapon indices are positions among the registered ids in code-unit order and are hashed (and are a
+  player bullet's `source` - 1), so the wand is `weapon.wand`, index 4, after bow 0 / sword 1 / test 2 / test.melee 3
+  (MGD2; `PORT_WEAPON_IDS`, the golden weapon-list specs check the fixture's ids followed by it). **Any later weapon id
+  must also sort after every existing one: an id that sorts before `weapon.test.melee` (e.g. `weapon.staff`) moves
+  every hash, golden fixtures included.** `requires` is now a list read as **any of** (`carriesAnyWeapon`; MGD8):
+  Riposte and Mirror Cloak `[sword, wand]`, Piercing Arrows and Ballista `[bow]`; the Knight's and Archer's pools are
+  unchanged and the Mage's is the Knight's exactly; the Codex's gate is a list of characters (`codex.requires.mage`,
+  `codex.requires.knight.mage` "Knight and Mage only"). The wand (`defs/wand.ts`, `WAND_DATA`): FIRE holds slow homing
+  missiles (24 ticks, damage 2, speed 9, life 1.4 s) steered by Soul Swarm's rule, moved verbatim into one shared
+  helper `combat/steer.ts` `steerToward` (Soul Swarm's replays unchanged), in a new missile phase after the player
+  bullet walk that steers only when some player carries the wand; a missile hit bursts for 1 on every other body
+  within 0.6 tiles of the struck one's centre (a guarding Shieldwall blocks it, `shieldBlocksBurst`); missiles are
+  `PLAYER` bullets told by the wand's source and their speed (`isWandMissile`). ALT casts the **Arcane Nova** (MGD5 /
+  MGD14: code name `nova`), one full-circle `sweepArc` of 2.4 tiles, 3 damage, `novaPieceDamage` to pieces, 240-tick
+  cooldown in the wand's scratch slot (no new `SimConfig` field, **no new hash group**): **the Nova is a one-tick guard
+  through the guard's hooks**: its erases go through the erase sink (parry feed, MGD6), `scoreGuardCancels` (GUARD
+  points), `buildsOnGuardCancels` (braces, MGD7) and `buildsOnRiposteGuard` with `starting` true and then
+  `buildsOnGuardEnd` at once, so Riposte / Counterstrike / Thunder Guard (8 a cast) / Stillwater / Rebuke and Mirror
+  Cloak work off it unchanged; it breaks a Shieldwall's guard, staggers a lunging Jackal (`jackalNovaStop`) and opens a
+  secret crack as **`SecretHow.NOVA` (4)**. `SecretsState.byHow` is hashed with its length, so it is **grown lazily**
+  (`openCrack` pushes entries up to the way's index on its first open) and `SECRET_HOW_COUNT` stays 4: a run that
+  never Novas a crack hashes as before. Builds: Flurry's every-6th missile triple (the `arrows` counter, the web
+  table's (3, 0.12) shape: no `arcTablePort.ts` row; `FlurryKind.MISSILES`), Storm Blade's every 5th missile hit (the
+  existing `bigHits`), Full Heart's beam on a cast at full hearts. **Replays:** M1, every golden fixture, the tutorial
+  and **every Knight and Archer replay keep their hashes** (MGD12): the replay lock `run/mageLock` (6 solo endless runs
+  with Riposte / Mirror Cloak / Flurry / Storm Blade / Full Heart / Soul Swarm builds, a Knight + Archer party, the
+  Daily's floors 1-3 for each; recorded on the base) passed 9 / 9 after every task; the Mage's own runs are new.
+  **`DAILY.ruleset` 27 -> 28** (MGD10; in no seed or hash); the all-time boards stay `_v1`. Prediction: the wand never
+  moves the body, so `predictMotion` mirrors nothing for it (spec over recorded Mage walks). Server and wallet: the
+  union everywhere, catalogue row `character.mage` (`unlock`, tier 6, 1,200 Silver, MGD9) appended last; the robe's
+  dyes `dye.mage.*` (8 colours + Prismatic) appended to `COSMETIC_ITEMS`; analytics combinations recounted within the
+  budget (docs/FACTS.md). Client: three cards on the character screen (the portrait column's previews 96 -> 84 px and
+  a scrolling column with the top-up's room), the Mage on every menu; her sprite casts (`SPRITE_ANIM_MARKS.mage`), the
+  Nova ring (dashed markings, no art), the ALT cooldown shade on the weapon panel and the touch ALT (`Nova`), the
+  missile look `bullet.player.missile` (vale `bullets-3.png`), the burst flash, four sounds `sfx.mage.*` (falling back
+  to uploaded clips), the Nova haptic. Theme: `class.pyromancer` arcane blue `#4a8cff`; the strings
+  `character.mage.line.*`, `weapon.wand.name`, `touch.alt.nova`, the robe's names, eleven `<key>.mage` overrides
+  (`bestiary.secret.crack.mage` among them: "An Arcane Nova"). Art: SmallScaleInt's `6Mage` (paid edition, the Archer's
+  licence), set `class.pyromancer` built `--only`; the 21 PNGs and `bullets-3.png` uploaded 2026-11-30. Tuning measured
+  (MG12; nothing retuned). Pending: the open owner calls 1-12 (the spells' colour, MG12's tuning calls), the Studio
+  check and playtest (MG14, docs/STUDIO_PASS.md session 7), the Prismatic Robe's game pass (off sale until it exists),
+  and the split of `combat.luau` (151 top-level locals).

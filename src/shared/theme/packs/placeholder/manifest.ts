@@ -59,7 +59,8 @@ export const PLACEHOLDER_MANIFEST: ThemeManifest = {
 		"rarity.glyphword": "#d8c48a",
 		"class.vanguard": "#c9b37e",
 		"class.ranger": "#7fae6a",
-		"class.pyromancer": "#d9784a",
+		// docs/MAGE.md MG9 (MGD14): the Mage's arcane blue (her spells' colour too, theme mage.ts MAGE_SPELL_ROLE)
+		"class.pyromancer": "#4a8cff",
 		"class.tinkerer": "#8a9bb0",
 		"class.hexblade": "#8e6fb8",
 		"enemy.swarmer": "#9fb84a",
@@ -412,6 +413,8 @@ export const PLACEHOLDER_MANIFEST: ThemeManifest = {
 		"bullet.player.shard": PLACEHOLDER,
 		"bullet.player.ember": PLACEHOLDER,
 		"bullet.player.bolt": PLACEHOLDER,
+		// docs/MAGE.md MG8: the wand's missile
+		"bullet.player.missile": PLACEHOLDER,
 		"tile.biome.1.floor": PLACEHOLDER,
 		"tile.biome.1.wall": PLACEHOLDER,
 		"tile.biome.2.floor": PLACEHOLDER,
@@ -636,6 +639,11 @@ export const PLACEHOLDER_MANIFEST: ThemeManifest = {
 		"sfx.enemy.healcut": SILENT,
 		"sfx.enemy.lunge": SILENT,
 		"sfx.enemy.spooked": SILENT,
+		// docs/MAGE.md MG8: the Mage's four (each falls back one step while silent: SFX_FALLBACK)
+		"sfx.mage.missile": SILENT,
+		"sfx.mage.burst": SILENT,
+		"sfx.mage.nova": SILENT,
+		"sfx.mage.ready": SILENT,
 		"music.menu": SILENT,
 		"music.biome.1": SILENT,
 		"music.biome.2": SILENT,
@@ -659,7 +667,8 @@ export const PLACEHOLDER_MANIFEST: ThemeManifest = {
 		// docs/ARCHER.md AR11 (owner answer 11): the Knight is class.vanguard, the Archer class.ranger (ARD1).
 		"class.vanguard.name": "Knight",
 		"class.ranger.name": "Archer",
-		"class.pyromancer.name": "Pyromancer",
+		// docs/MAGE.md MGD1: the Mage draws as class.pyromancer (its name checked in MG9).
+		"class.pyromancer.name": "Mage",
 		"class.tinkerer.name": "Tinkerer",
 		"class.hexblade.name": "Hexblade",
 		// docs/ARCHER.md AR11: the character screen (theme characters.ts; working text, owner answer 11).
@@ -670,6 +679,9 @@ export const PLACEHOLDER_MANIFEST: ThemeManifest = {
 		"character.knight.line.2": "Guard blocks bullets.",
 		"character.archer.line.1": "Bow: pew, pew. Hold to charge.",
 		"character.archer.line.2": "Better agility but less sturdy.",
+		// docs/MAGE.md MG9 (MGD14: arcane missiles, the Arcane Nova)
+		"character.mage.line.1": "Wand: arcane missiles that seek and burst.",
+		"character.mage.line.2": "Arcane Nova clears nearby bullets.",
 		"enemy.swarmer.name": "Swarmer",
 		"enemy.sprayer.name": "Sprayer",
 		"enemy.sniper.name": "Sniper",
@@ -734,6 +746,8 @@ export const PLACEHOLDER_MANIFEST: ThemeManifest = {
 		"hud.weaponSwap": "{key} swap",
 		"weapon.sword.name": "Sword",
 		"weapon.bow.name": "Bow",
+		// docs/MAGE.md MG9 (MGD2): the weapon panel's slot
+		"weapon.wand.name": "Wand",
 		"menu.play": "Play",
 		"menu.options": "Options",
 		"menu.quit": "Quit",
@@ -1200,10 +1214,12 @@ export const PLACEHOLDER_MANIFEST: ThemeManifest = {
 		"boon.bastion.desc": "+1 armor pip; omni-guard; stop 10 bullets in a room: +1 pip",
 		// docs/ARCHER.md AR10: per-character overrides (`<key>.<character>`, theme characters.ts; placeholder wording).
 		"boon.bastion.desc.archer": "+1 armor pip; roll through 10 bullets in a room: +1 pip",
+		"boon.bastion.desc.mage": "+1 armor pip; stop 10 bullets in a room with Arcane Novas or rolls: +1 pip",
 		"boon.bastion.icon": "BST",
 		// docs/BUILDS_V2.md BV1: builds v2's three boons (placeholder wording from the plan; BV10 polishes it).
 		"boon.riposte.name": "Riposte",
 		"boon.riposte.desc": "A full guard that blocks bullets fires a counter-wave: 1 damage per bullet, up to 6",
+		"boon.riposte.desc.mage": "Bullets your Arcane Nova erases fire a counter-wave: 1 damage per bullet, up to 6",
 		"boon.riposte.icon": "RIP",
 		"boon.ballista.name": "Ballista",
 		"boon.ballista.desc": "Charged arrows burst into 6 projectiles",
@@ -1218,6 +1234,7 @@ export const PLACEHOLDER_MANIFEST: ThemeManifest = {
 		"boon.swiftStrikes.evo.name": "Flurry",
 		"boon.swiftStrikes.evo.desc": "40% faster; finishers release a crescent of projectiles",
 		"boon.swiftStrikes.evo.desc.archer": "40% faster; arrows fly in threes",
+		"boon.swiftStrikes.evo.desc.mage": "40% faster; missiles fly in threes",
 		"boon.piercingArrows.desc.2": "Arrows pierce two more enemies",
 		"boon.piercingArrows.evo.name": "Ricochet",
 		"boon.piercingArrows.evo.desc": "An arrow's last pierce on a kill splits it in two",
@@ -1254,6 +1271,7 @@ export const PLACEHOLDER_MANIFEST: ThemeManifest = {
 		"boon.riposte.desc.2": "The counter-wave deals up to 10",
 		"boon.riposte.evo.name": "Counterstrike",
 		"boon.riposte.evo.desc": "Blocking 5+ fires projectiles back",
+		"boon.riposte.evo.desc.mage": "An Arcane Nova that erases 5+ fires projectiles back",
 		"boon.ballista.desc.2": "10 projectiles; charging takes 25% less time",
 		"boon.ballista.evo.name": "Siege Bolt",
 		"boon.ballista.evo.desc": "Charged arrows pin an enemy and slam it into a wall",
@@ -1270,6 +1288,7 @@ export const PLACEHOLDER_MANIFEST: ThemeManifest = {
 		"duo.stormBlade.desc": "Finishers and every 5th arrow hit spark",
 		"duo.stormBlade.desc.knight": "Finishers spark",
 		"duo.stormBlade.desc.archer": "Every 5th arrow hit sparks",
+		"duo.stormBlade.desc.mage": "Every 5th missile hit sparks",
 		"duo.stormBlade.icon": "STM",
 		"duo.conductor.name": "Conductor",
 		"duo.conductor.desc": "Arrows passing through an enemy spark",
@@ -1299,6 +1318,7 @@ export const PLACEHOLDER_MANIFEST: ThemeManifest = {
 		"duo.citadel.name": "Citadel",
 		"duo.citadel.desc": "Every 10 bullets you stop restore a pip",
 		"duo.citadel.desc.archer": "Every 10 bullets you roll through restore a pip",
+		"duo.citadel.desc.mage": "Every 10 bullets your Arcane Novas and rolls stop restore a pip",
 		"duo.citadel.icon": "CTD",
 		"duo.stoneHeart.name": "Stone Heart",
 		"duo.stoneHeart.desc": "A brace at full armor heals half a heart",
@@ -1306,9 +1326,12 @@ export const PLACEHOLDER_MANIFEST: ThemeManifest = {
 		// docs/BUILDS_V2.md BV1: builds v2's seven duos.
 		"duo.thunderGuard.name": "Thunder Guard",
 		"duo.thunderGuard.desc": "Every bullet your guard blocks sparks to an enemy",
+		"duo.thunderGuard.desc.mage": "Every bullet your Arcane Nova erases sparks to an enemy",
 		"duo.thunderGuard.icon": "TGD",
 		"duo.stillwater.name": "Stillwater",
 		"duo.stillwater.desc": "Blocking a bullet within 3 s of a hit gives back the combo it cut",
+		"duo.stillwater.desc.mage":
+			"An Arcane Nova that erases a bullet within 3 s of a hit gives back the combo it cut",
 		"duo.stillwater.icon": "STW",
 		"duo.rebuke.name": "Rebuke",
 		"duo.rebuke.desc": "A brace fires Riposte's counter-wave as a full ring",
@@ -1323,12 +1346,14 @@ export const PLACEHOLDER_MANIFEST: ThemeManifest = {
 		"duo.fullHeart.desc": "At full hearts, finishers and charged arrows fire a beam",
 		"duo.fullHeart.desc.knight": "At full hearts, finishers fire a beam",
 		"duo.fullHeart.desc.archer": "At full hearts, charged arrows fire a beam",
+		"duo.fullHeart.desc.mage": "At full hearts, the Arcane Nova fires a beam",
 		"duo.fullHeart.icon": "FHT",
 		"duo.happyHour.name": "Happy Hour",
 		"duo.happyHour.desc": "Drinking a flask doubles kill points for 5 s",
 		"duo.happyHour.icon": "HHR",
 		"relic.mirrorCloak.name": "Mirror Cloak",
 		"relic.mirrorCloak.desc": "Guarded bullets fly back at your foes",
+		"relic.mirrorCloak.desc.mage": "Bullets your Arcane Nova erases fly back at your foes",
 		"relic.mirrorCloak.icon": "MIR",
 		"relic.hourglass.name": "Hourglass",
 		"relic.hourglass.desc": "Bullets slow for 1 s after you are hit",
@@ -1494,6 +1519,8 @@ export const PLACEHOLDER_MANIFEST: ThemeManifest = {
 		"touch.hint.shrine": "Tap Accept to take the curse.",
 		"touch.hint.spectate": "Next / Prev switch who you watch.",
 		"touch.hint.mapClose": "Tap anywhere to close.",
+		// docs/MAGE.md MG8: the ALT button while the wand is in hand (the Arcane Nova)
+		"touch.alt.nova": "Nova",
 		// --- room.clear.* (docs/ROOM_CLEAR.md RC3: the room clear stamp, tally and chips) ------------------------
 		"room.clear.stamp.clear": "CLEAR",
 		"room.clear.stamp.perfect": "PERFECT",
@@ -1568,11 +1595,14 @@ export const PLACEHOLDER_MANIFEST: ThemeManifest = {
 		// docs/GOLDLING_RUMOURS.md GR7: the first Goldling rumour heard (its first-time card)
 		"bestiary.golden.rumour": "Hear coins? A Goldling is hiding in a barrel or crate on this floor. Find it!",
 		// docs/SECRET_ROOMS.md SR10 (SRD5): the first knock on a secret room's crack (its first-time card); the Archer's
-		// override names her charged arrow (docs/ARCHER.md "Text per character")
+		// override names her charged arrow (docs/ARCHER.md "Text per character"), the Mage's her Arcane Nova
+		// (docs/MAGE.md MG13)
 		"bestiary.secret.crack":
 			"A hollow wall. A finishing blow, a Charger's charge or a Wrecker roll could break through.",
 		"bestiary.secret.crack.archer":
 			"A hollow wall. A charged arrow, a Charger's charge or a Wrecker roll could break through.",
+		"bestiary.secret.crack.mage":
+			"A hollow wall. An Arcane Nova, a Charger's charge or a Wrecker roll could break through.",
 		// --- pact.* / Fortune (docs/FORTUNE.md FO6: the shrine room's two altars, their cards (`{curse}` the curse's name,
 		// `{key}` the shrine key) and the dimmed altar's lines; the Greed deal's draft title; the Horde's chip and floor
 		// shouts; the Goldling's shout and escape line, `{points}` formatted by the view) --------------------------------
@@ -1645,6 +1675,9 @@ export const PLACEHOLDER_MANIFEST: ThemeManifest = {
 		"codex.hint.duoLocked": "Combine two boons",
 		"codex.requires.knight": "Knight only",
 		"codex.requires.archer": "Archer only",
+		// docs/MAGE.md MG1 (placeholder wording; MG9 refines): the Mage's tag and the Knight's and Mage's shared gate
+		"codex.requires.mage": "Mage only",
+		"codex.requires.knight.mage": "Knight and Mage only",
 		"codex.kind.boon": "{rarity} boon",
 		"codex.kind.evolution": "Evolution of {boon}",
 		"codex.kind.duo": "Duo",
@@ -1973,11 +2006,13 @@ export const PLACEHOLDER_MANIFEST: ThemeManifest = {
 		"armory.item.plating": "Plating",
 		"armory.item.prospector": "Prospector",
 		"armory.item.character.archer": "The Archer",
+		"armory.item.character.mage": "The Mage",
 		"armory.desc.vigor": "+1 half heart, maximum and start, per level.",
 		"armory.desc.deepFlask": "+1 flask charge per level.",
 		"armory.desc.plating": "Start with 1 armor pip, refilled at checkpoints.",
 		"armory.desc.prospector": "+{percent} % Silver on every run's amount, per level.",
 		"armory.desc.character.archer": "Unlocks the Archer: the bow and a longer roll.",
+		"armory.desc.character.mage": "Unlocks the Mage: arcane missiles and the Arcane Nova.",
 		"armory.title": "Armory",
 		"armory.balance": "Silver {silver}",
 		"armory.tab.upgrades": "Upgrades",
@@ -2071,6 +2106,7 @@ export const PLACEHOLDER_MANIFEST: ThemeManifest = {
 		"cosmetic.robux.added": "{name} unlocked",
 		"cosmetic.slot.dye.knight": "Knight dye",
 		"cosmetic.slot.dye.archer": "Archer dye",
+		"cosmetic.slot.dye.mage": "Mage dye",
 		"cosmetic.slot.outline": "Outline",
 		"cosmetic.slot.trail": "Roll trail",
 		"cosmetic.slot.spark": "Sparks",
@@ -2092,6 +2128,15 @@ export const PLACEHOLDER_MANIFEST: ThemeManifest = {
 		"cosmetic.dye.archer.bronze.name": "Bronze Leathers",
 		"cosmetic.dye.archer.scarlet.name": "Scarlet Leathers",
 		"cosmetic.dye.archer.prismatic.name": "Prismatic Leathers",
+		"cosmetic.dye.mage.frost.name": "Frost Robe",
+		"cosmetic.dye.mage.ivory.name": "Ivory Robe",
+		"cosmetic.dye.mage.teal.name": "Teal Robe",
+		"cosmetic.dye.mage.verdant.name": "Verdant Robe",
+		"cosmetic.dye.mage.cobalt.name": "Cobalt Robe",
+		"cosmetic.dye.mage.amethyst.name": "Amethyst Robe",
+		"cosmetic.dye.mage.bronze.name": "Bronze Robe",
+		"cosmetic.dye.mage.scarlet.name": "Scarlet Robe",
+		"cosmetic.dye.mage.prismatic.name": "Prismatic Robe",
 		"cosmetic.outline.azure.name": "Azure Outline",
 		"cosmetic.outline.silver.name": "Silver Outline",
 		"cosmetic.outline.jade.name": "Jade Outline",

@@ -62,6 +62,8 @@ export const TOUCH_STRING_KEYS = [
 	"touch.hint.shrine",
 	"touch.hint.spectate",
 	"touch.hint.mapClose",
+	// docs/MAGE.md MG8 (mage.ts MAGE_TOUCH_ALT_KEY): the ALT button's word while the wand is in hand
+	"touch.alt.nova",
 ] as const;
 
 /**
@@ -131,6 +133,8 @@ export const REQUIRED_STRING_KEYS: ReadonlyArray<string> = ((): string[] => [
 	"character.knight.line.2",
 	"character.archer.line.1",
 	"character.archer.line.2",
+	"character.mage.line.1",
+	"character.mage.line.2",
 	...ENEMY_ARCHETYPES.map((e) => `enemy.${e}.name`),
 	...BOSS_IDS.map((b) => `${b}.name`),
 	...RARITIES.map((r) => `rarity.${r}.name`),

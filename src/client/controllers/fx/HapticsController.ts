@@ -261,6 +261,7 @@ export class HapticsController implements OnStart {
 		scanHapticEvents(events, f.events);
 		f.inRun = ctx !== undefined;
 		f.hurt = "none";
+		f.nova = false;
 		f.viewPops = 0;
 		f.teamPops = 0;
 		if (ctx !== undefined) {
@@ -280,6 +281,8 @@ export class HapticsController implements OnStart {
 			this.watch.update(state, view);
 			if (view < this.watch.players()) {
 				f.hurt = hurtKindLanded(this.watch.hurtKind[view], this.sim.getFrameEvents()?.playerHits);
+				// docs/MAGE.md MG8: the view player's own Arcane Nova
+				f.nova = this.watch.novaEdge[view] === true;
 			}
 		}
 		const out = this.director.frame(this.builder.build(f), os.clock());

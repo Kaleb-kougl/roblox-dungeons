@@ -116,6 +116,29 @@ export const ARCHER_SPRITE = {
 	streamYieldsToRun: true,
 } as const;
 
+/**
+ * The Mage's sprite (docs/MAGE.md MG8): the player visual that draws the wand's casts (playerSpriteInputFor,
+ * mageSpriteInput). Every other visual chooses exactly as before.
+ */
+export const MAGE_SPRITE = {
+	/** The player visual id (theme class slot) whose sprite plays the wand's animations (MGD1). */
+	visualId: "class.pyromancer",
+	/**
+	 * A missile (FIRE held): one whole throw per missile's cooldown, phased so the release (SPRITE_ANIM_MARKS.mage
+	 * .missileRelease) shows on the fire tick and wrapping from the end to the start (the clip loops).
+	 */
+	missileAnim: "attack.1",
+	/** The Arcane Nova (ALT): its burst [novaRelease, end) from the cast tick over `novaTicks`. */
+	novaAnim: "attack.2",
+	/** The Nova's burst-and-settle, ticks (six kept frames at the set's 14 fps: 6 / 14 s, about 26 ticks at 60 Hz). */
+	novaTicks: 26,
+	/**
+	 * Moving at run speed while a missile's throw plays shows `run` instead (Attack1 is a planted throw; she kites); the
+	 * Nova plays whatever the speed.
+	 */
+	missileYieldsToRun: true,
+} as const;
+
 /** Actors and the player (web src/sim/PlayerView.tsx, src/bullets/ActorsView.tsx). */
 export const ACTOR_VIEW = {
 	/**
@@ -378,6 +401,25 @@ export const SPRITE_ANIM_MARKS = {
 		 * at the loose); one cycle [0, streamCycle) or [streamCycle, end) plays over each arrow's cooldown, alternating.
 		 */
 		streamCycle: 4 / 8,
+	},
+	/**
+	 * The Mage (class.pyromancer, SmallScaleInt's 6Mage; docs/MAGE.md MG10). Both attacks carry their spell effects baked
+	 * in (cyan and blue), so the release frame is where the spell visibly leaves her.
+	 */
+	mage: {
+		/**
+		 * `attack.1` (one missile, Attack1's kept frames 1, 3, 5, 6 | 7, 8, 10, 12): the orb gathers in the hand and the
+		 * swing [0, missileRelease), the orb out in front at index 4 [f7] (the release; its white burst at 5 [f8]), a new orb
+		 * re-forming [5, end). The clip loops (source f14 = f0), so the view may play one throw per missile's cooldown
+		 * phased to show this frame on the fire tick, wrapping from the end back to index 0.
+		 */
+		missileRelease: 4 / 8,
+		/**
+		 * `attack.2` (the Nova, Attack3's kept frames 4, 7 | 8, 9, 10, 11, 12, 14): the glowing gather [0, novaRelease) (two
+		 * frames, a lead-in at most: the Nova is cast on the press tick), the burst with its white flash at index 2 [f8],
+		 * arms spread 3-4 [f9-f10], the settle 5-7 [f11-f14].
+		 */
+		novaRelease: 2 / 8,
 	},
 	/** The bruiser (enemy.bruiser, Demon Beast 3; its `attack` is Attack 4, a leap and ground slam, 8 frames). */
 	bruiser: {

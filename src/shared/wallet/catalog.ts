@@ -92,8 +92,10 @@ export function cosmeticArmoryItems(): ArmoryItem[] {
 }
 
 /**
- * Catalogue v1 (docs/SILVER.md): power and the Archer, tiers 1-5; then the cosmetics (docs/COSMETICS.md), tiers 2-8.
- * Append only.
+ * Catalogue v1 (docs/SILVER.md): power and the Archer, tiers 1-5; then the cosmetics (docs/COSMETICS.md), tiers 2-8;
+ * then the Mage's unlock (docs/MAGE.md MG6, MGD9: tier 6, the ladder's "next character"). Append only: a row added
+ * after the cosmetics stays after them, so the cosmetics' block (COSMETIC_ITEMS' spread) is the one place a later
+ * cosmetic lands (before `character.mage`; catalog.spec's order lock shows where). No stored value is an index.
  */
 export const ARMORY_CATALOG: ReadonlyArray<ArmoryItem> = table.freeze([
 	item({ id: UPGRADE_ITEM.vigor, kind: "upgrade", tiers: [1, 3], simLever: true }),
@@ -102,6 +104,7 @@ export const ARMORY_CATALOG: ReadonlyArray<ArmoryItem> = table.freeze([
 	item({ id: UPGRADE_ITEM.prospector, kind: "upgrade", tiers: [2, 3, 4, 5], simLever: false }),
 	item({ id: characterUnlockId("archer"), kind: "unlock", tiers: [4], simLever: false, character: "archer" }),
 	...cosmeticArmoryItems(),
+	item({ id: characterUnlockId("mage"), kind: "unlock", tiers: [6], simLever: false, character: "mage" }),
 ]);
 
 /** The catalogue item `id`, or undefined. */

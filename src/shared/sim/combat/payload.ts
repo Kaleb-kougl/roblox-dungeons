@@ -5,7 +5,9 @@
  * Fields, lowest bits first (fixed: recordings and hashes depend on it; APPEND fields, never reorder or resize):
  *   damage  6 bits  enemy bullets: half hearts passed to damagePlayer(); player bullets: enemy hit points
  *   kind    4 bits  BulletKind: what it looks like / sounds like
- *   source  8 bits  enemy bullets = archetype index + 1, player bullets = weapon index + 1, 0 = unknown
+ *   source  8 bits  enemy bullets = archetype index + 1, player bullets = weapon index + 1, 0 = unknown (Roblox port:
+ *                   build effects from sim/builds BUILD_SOURCE_BASE 128; 127 the Mage's Nova reflections,
+ *                   WAND_REFLECT_SOURCE)
  *   pierce  3 bits  player bullets: actors it may still pass through
  *   lastHit 7 bits  player bullets: actor slot + 1 of the last actor a piercing bullet hit (0 = none)
  *

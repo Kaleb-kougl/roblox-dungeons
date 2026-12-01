@@ -14,8 +14,9 @@
  *   buildsOnPerfectRoom(state)         score.ts clearRoom, a PERFECT clear: Lionheart (Hearty III) heals every living
  *                                      owner LIONHEART_HEAL_HALF_HEARTS (up to the maximum); BuildEvents lionPlayer /
  *                                      lionHealed for each heal that restored anything.
- *   buildsFlurryArrow(ctx) / buildsFlurryArrowsFired(ctx, x, z, n)   bow.ts (which ./evolutions.ts's melee import
- *                                      would cycle back to): Flurry's arrow count, see ./evolutions.ts.
+ *   buildsFlurryArrow(ctx) / buildsFlurryArrowsFired(ctx, x, z, n, kind)   bow.ts and wand.ts (which ./evolutions.ts's
+ *                                      melee import would cycle back to): Flurry's arrow (or missile) count, see
+ *                                      ./evolutions.ts.
  *
  * Duo hooks (docs/BUILDS.md "Duo boons", BU6; nothing for a player without the duo or who left):
  *   buildsOnGraze                      also Close Call (Soul Shards + Daredevil): the graze counts in `closeGrazes`;
@@ -43,6 +44,9 @@
  * (Bastion + Hearty) heals half a heart when no pip is missing (BraceKind.HEAL).
  *   buildsOnGuardCancels(state, i, cancels, starting)   sword.ts, every guard tick: `cancels` bullets erased this tick
  *                                      (goo outside it; strikes are never erased), `starting` on the guard's first tick.
+ *                                      wand.ts, every Arcane Nova (docs/MAGE.md MG3 / MG4): a one-tick guard, `starting`
+ *                                      true, so `braceCount` holds that one cast's erases (as a guard's holds that
+ *                                      guard's); the room's `braceTotal` adds up over Novas and rolls.
  *   bastionRollOn(state, i)            combat.ts, once a tick per player (the bastionRolling mask): player i owns
  *                                      Bastion and rolls with i-frames running (rollTicks > 0 and iframeTicks > 0).
  *   buildsOnRollThrough(state, i)      combat.ts enemy bullet walk: an enemy bullet (not goo, not a strike) not counted
@@ -202,7 +206,10 @@ export function pushFlurry(s: BuildsState, x: number, z: number, owner: number, 
 	e.flurryFired.push(n);
 }
 
-/** The bow fires a stream arrow for the acting player: true when Flurry makes it a triple. See the file comment. */
+/**
+ * The bow fires a stream arrow (or the wand a missile, docs/MAGE.md MG4: the same count in `arrows`; no player carries
+ * both) for the acting player: true when Flurry makes it a triple. See the file comment.
+ */
 export function buildsFlurryArrow(ctx: SimCtx): boolean {
 	const p = ctx.state.builds?.players[ctx.playerIndex];
 	if (p === undefined || !isEvolved(p, Boon.SWIFT_STRIKES)) return false;
@@ -212,11 +219,20 @@ export function buildsFlurryArrow(ctx: SimCtx): boolean {
 	return true;
 }
 
-/** The bow fired Flurry's triple from (x, z): `n` arrows spawned (BuildEvents only). */
-export function buildsFlurryArrowsFired(ctx: SimCtx, x: number, z: number, n: number): void {
+/**
+ * The bow (or the wand) fired Flurry's triple from (x, z): `n` bullets spawned, `kind` FlurryKind ARROWS (the bow's
+ * default) or MISSILES (the wand's, docs/MAGE.md MG4). BuildEvents only.
+ */
+export function buildsFlurryArrowsFired(
+	ctx: SimCtx,
+	x: number,
+	z: number,
+	n: number,
+	kind: number = FlurryKind.ARROWS,
+): void {
 	const s = ctx.state.builds;
 	if (s === undefined || n <= 0) return;
-	pushFlurry(s, x, z, ctx.playerIndex, FlurryKind.ARROWS, n);
+	pushFlurry(s, x, z, ctx.playerIndex, kind, n);
 }
 
 // ---------------------------------------------------------------------------------------------

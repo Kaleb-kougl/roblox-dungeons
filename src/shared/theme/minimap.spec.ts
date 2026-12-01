@@ -134,7 +134,8 @@ describe("minimap: validator", () => {
 		expect(fixed2(value("minimap.enemy", "minimap.floor+roomEdge.waiting"))).toBe("3.49");
 		expect(fixed2(value("minimap.enemy", "minimap.floor+roomEdge.live"))).toBe("3.08");
 		expect(fixed2(value("minimap.boss", "minimap.floor+roomEdge.live"))).toBe("4.43");
-		// the nearest class colour is the pyromancer's orange
+		// the nearest class colour: the hexblade's purple. (Before docs/MAGE.md MG9 it was the pyromancer's orange #d9784a
+		// at 42.5; the Mage's arcane blue #4a8cff is far from the enemy dot's pink.)
 		let minDiff = math.huge;
 		let closest = "";
 		for (const e of report) {
@@ -142,7 +143,9 @@ describe("minimap: validator", () => {
 			minDiff = e.value;
 			closest = e.against;
 		}
-		expect([closest, fixed1(minDiff)]).toEqual(["class.pyromancer", "42.5"]);
+		print(`[minimap] nearest to the enemy dot: ${closest} CIE76 ${fixed1(minDiff)}`);
+		expect([closest, fixed1(minDiff)]).toEqual(["class.hexblade", "61.9"]);
+		expect(fixed1(value("minimap.enemy", "class.pyromancer"))).toBe("91.3");
 		// The tiles are not checked, but they read on the panel: walls outline the map, the floor recedes.
 		const c = PLACEHOLDER_MANIFEST.colors;
 		print(
@@ -218,5 +221,49 @@ describe("minimap: validator", () => {
 			expect([role, errors[0].find(role, 1, true)[0] !== undefined]).toEqual([role, true]);
 			expect(minimapReport(m).some((e) => e.role === role)).toBe(false);
 		}
+	});
+});
+
+describe("minimap: the Mage's teammate dot (docs/MAGE.md MG9)", () => {
+	// Teammate dots are by player index (MINIMAP_VIEW.teammateRoles: vanguard, ranger, pyromancer, tinkerer for a party
+	// of four; hexblade only past four). MGD14 made class.pyromancer arcane blue: the third player's dot.
+	const c = PLACEHOLDER_MANIFEST.colors;
+	const blue = c["class.pyromancer"];
+
+	it("is the arcane blue in every bundled pack", () => {
+		expect(blue).toBe("#4a8cff");
+		for (const id of sortedKeys(THEME_PACKS))
+			expect([id, THEME_PACKS[id].colors["class.pyromancer"]]).toEqual([id, blue]);
+	});
+
+	it("reads on the map (>= 3:1 on the floor and the panel) and apart from every other mark and teammate dot (>= 40)", () => {
+		const backgrounds: ReadonlyArray<ColorRole> = ["minimap.floor", "uiPanel"];
+		const cells: string[] = [];
+		for (const bg of backgrounds) {
+			const r = contrastRatio(blue, c[bg]);
+			cells.push(`${bg} ${fixed2(r)}:1`);
+			expect([bg, r >= MIN_MINIMAP_MARKER_CONTRAST]).toEqual([bg, true]);
+		}
+		const marks: ReadonlyArray<ColorRole> = [
+			"minimap.self",
+			"minimap.enemy",
+			"minimap.boss",
+			"minimap.stairs",
+			"minimap.boost",
+			"class.vanguard",
+			"class.ranger",
+			"class.tinkerer",
+		];
+		for (const m of marks) {
+			const d = colorDifference(blue, c[m]);
+			cells.push(`${m} CIE76 ${fixed1(d)}`);
+			expect([m, d >= MIN_MINIMAP_ENEMY_DIFFERENCE]).toEqual([m, true]);
+		}
+		// the fifth class (a party past four) is the nearest, still a clearly other hue
+		cells.push(`class.hexblade CIE76 ${fixed1(colorDifference(blue, c["class.hexblade"]))}`);
+		print(`[minimap] class.pyromancer ${blue}: ${cells.join(", ")}`);
+		expect(fixed2(contrastRatio(blue, c["minimap.floor"]))).toBe("3.84");
+		expect(fixed1(colorDifference(blue, c["minimap.stairs"]))).toBe("52.5");
+		expect(fixed1(colorDifference(blue, c["class.vanguard"]))).toBe("95.8");
 	});
 });

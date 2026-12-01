@@ -3,6 +3,7 @@
 // for a missing pick), the tutorial is always the Knight, the M1 worlds ignore characters (both weapons, no traits:
 // golden runs unchanged), the dev world's "Both weapons" keeps the character's traits, RunSetup.characters echoes the
 // picks, and a run replayed from a fresh setup hashes the same every tick for a Knight, an Archer and a mixed party.
+// docs/MAGE.md MG6: the same for the Mage (the wand alone, the Knight's roll, 1 1/2 hearts), solo and in a party.
 import { describe, expect, it } from "@rbxts/jest-globals";
 import {
 	BOW_WEAPON_ID,
@@ -11,6 +12,7 @@ import {
 	EMPTY_INPUT,
 	NO_WEAPON,
 	SWORD_WEAPON_ID,
+	WAND_WEAPON_ID,
 	createSimState,
 	hashState,
 	runReplay,
@@ -68,7 +70,7 @@ function idsOf(loadout: ReadonlyArray<string | undefined>): string[] {
 describe("run configs: characters per world (AR4)", () => {
 	for (const kind of [ENDLESS_WORLD_KIND, DAILY_WORLD_KIND, DEV_WORLD_KIND]) {
 		it(`${kind} solo: each character's loadout and traits on SimConfig; no pick is the Knight`, () => {
-			for (const id of ["knight", "archer"] as const) {
+			for (const id of ["knight", "archer", "mage"] as const) {
 				const setup = setupOf(kind, { characters: [id] });
 				expect(setup.config.loadout).toEqual(characterLoadout(id));
 				expect(setup.config.traits).toEqual(characterTraits(id));
@@ -108,6 +110,39 @@ describe("run configs: characters per world (AR4)", () => {
 		});
 	}
 
+	// (The dev world is solo only: a party throws, docs/DEV_MODE.md.)
+	for (const kind of [ENDLESS_WORLD_KIND, DAILY_WORLD_KIND]) {
+		it(`${kind} co-op with a Mage (docs/MAGE.md MG6): each player's own loadout and traits, duplicates allowed`, () => {
+			const picks: CharacterId[] = ["mage", "knight", "archer", "mage"];
+			const setup = setupOf(kind, { partySize: 4, characters: picks });
+			const party = setup.config.party!;
+			expect(party.loadouts).toEqual(picks.map((c) => characterLoadout(c)));
+			expect(party.traits).toEqual(picks.map((c) => characterTraits(c)));
+			expect(setup.characters).toEqual(picks);
+			const s = stateOf(setup);
+			expect([0, 1, 2, 3].map((i) => characterOfWeapons(weaponsAt(s, i)))).toEqual(picks);
+			// The Mage carries the wand alone (set 1 empty); the Knight's roll traits, a heart less than his.
+			expect(weaponIdsOf(s, 0)).toEqual(idsOf([WAND_WEAPON_ID]));
+			expect(weaponIdsOf(s, 3)).toEqual(idsOf([WAND_WEAPON_ID]));
+			expect(characterTraits("mage").heartsMaxDelta).toBe(characterTraits("archer").heartsMaxDelta);
+			expect(characterTraits("mage").heartsMaxDelta < characterTraits("knight").heartsMaxDelta).toBe(true);
+		});
+	}
+
+	it("dev with a Mage: her wand and traits; Both weapons is DEFAULT_LOADOUT (sword and bow, never the wand)", () => {
+		const dev = { startFloor: 3, invulnerable: true, bothWeapons: false };
+		const setup = setupOf(DEV_WORLD_KIND, { dev, characters: ["mage"] });
+		expect([setup.config.loadout, setup.config.traits, setup.characters]).toEqual([
+			characterLoadout("mage"),
+			characterTraits("mage"),
+			["mage"],
+		]);
+		expect(setup.config.loadout).toEqual([WAND_WEAPON_ID]);
+		const both = setupOf(DEV_WORLD_KIND, { dev: { ...dev, bothWeapons: true }, characters: ["mage"] });
+		expect([both.config.loadout, both.config.traits]).toEqual([DEFAULT_LOADOUT, characterTraits("mage")]);
+		expect(weaponIdsOf(stateOf(both), 0)).toEqual(idsOf(DEFAULT_LOADOUT));
+	});
+
 	it("dev: Both weapons is DEFAULT_LOADOUT with the picked character's traits", () => {
 		const dev = { startFloor: 1, invulnerable: false, bothWeapons: true };
 		const setup = setupOf(DEV_WORLD_KIND, { dev, characters: ["archer"] });
@@ -122,7 +157,12 @@ describe("run configs: characters per world (AR4)", () => {
 	});
 
 	it("tutorial: the Knight whatever is passed", () => {
-		for (const characters of [undefined, ["archer"] as CharacterId[], ["knight"] as CharacterId[]]) {
+		for (const characters of [
+			undefined,
+			["archer"] as CharacterId[],
+			["knight"] as CharacterId[],
+			["mage"] as CharacterId[],
+		]) {
 			const setup = setupOf(TUTORIAL_WORLD_KIND, { characters });
 			expect([setup.config.loadout, setup.config.traits, setup.characters]).toEqual([
 				characterLoadout(TUTORIAL_CHARACTER),
@@ -137,7 +177,7 @@ describe("run configs: characters per world (AR4)", () => {
 		for (const kind of ["game", "dungeonNoEncounter", "greybox"]) {
 			for (const partySize of [1, 2]) {
 				const plain = setupOf(kind, { partySize });
-				const picked = setupOf(kind, { partySize, characters: ["archer", "archer"] });
+				const picked = setupOf(kind, { partySize, characters: ["mage", "archer"] });
 				expect([kind, picked.config.loadout, picked.config.traits, picked.characters]).toEqual([
 					kind,
 					undefined,
@@ -180,6 +220,10 @@ describe("run configs: characters per world (AR4)", () => {
 		expect(pcall(() => setupOf(ENDLESS_WORLD_KIND, { characters: ["wizard" as CharacterId] }))[0]).toBe(false);
 		const solo = withCharacters({}, ["archer"]);
 		expect([solo.loadout, solo.traits]).toEqual([[BOW_WEAPON_ID], characterTraits("archer")]);
+		const mage = withCharacters({}, ["mage"]);
+		expect([mage.loadout, mage.traits]).toEqual([[WAND_WEAPON_ID], characterTraits("mage")]);
+		expect(partyCharacters(["mage"], 2)).toEqual(["mage", "knight"]);
+		expect(pcall(() => partyCharacters(["Mage" as CharacterId], 1))[0]).toBe(false);
 		const both = withCharacters({}, ["knight"], { bothWeapons: true });
 		expect([both.loadout, both.traits]).toEqual([DEFAULT_LOADOUT, characterTraits("knight")]);
 		expect(withCharacters({ party: { size: 1 } }, ["knight"]).loadout).toEqual([SWORD_WEAPON_ID]);
@@ -250,5 +294,16 @@ describe("run configs: a run replayed from its setup hashes the same every tick 
 		expect(knight.player.x).never.toBe(archer.player.x);
 		const [party] = liveAndReplay(["archer", "knight", "archer"]);
 		expect([0, 1, 2].map((i) => characterOfWeapons(weaponsAt(party, i)))).toEqual(["archer", "knight", "archer"]);
+	});
+
+	it("docs/MAGE.md MG6: a Mage (her own run) and a Knight + Archer + Mage party", () => {
+		const [, kh] = liveAndReplay(["knight"]);
+		const [, ah] = liveAndReplay(["archer"]);
+		const [mage, mh] = liveAndReplay(["mage"]);
+		expect(mh[TICKS - 1]).never.toBe(kh[TICKS - 1]);
+		expect(mh[TICKS - 1]).never.toBe(ah[TICKS - 1]);
+		expect(characterOfWeapons(weaponsAt(mage, 0))).toBe("mage");
+		const [party] = liveAndReplay(["knight", "archer", "mage"]);
+		expect([0, 1, 2].map((i) => characterOfWeapons(weaponsAt(party, i)))).toEqual(["knight", "archer", "mage"]);
 	});
 });

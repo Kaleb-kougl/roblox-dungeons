@@ -8,21 +8,21 @@ instead of copying a number (docs/CODEBASE_SCALE.md DX10).
 
 | Fact | Value | Where |
 |---|---|---|
-| `DAILY.ruleset` | 27 | `shared/daily` config.ts |
+| `DAILY.ruleset` | 28 | `shared/daily` config.ts |
 | `SIM_BUTTONS` | 114687 | `shared/sim` input.ts |
 | Boons (`BOON_COUNT`) | 20 | `shared/sim` progression |
 | Codex entries | 94 | `shared/codex` `CODEX_CATALOG` |
 | Analytics custom event names | 41 of 100 | `shared/onboarding` `ANALYTICS_CATALOG` |
-| Analytics field value combinations | 6,124 of 8,000 | `analyticsCatalogCombinations()` |
+| Analytics field value combinations | 6,833 of 8,000 | `analyticsCatalogCombinations()` |
 | Analytics funnels | 3 | `ANALYTICS_CATALOG` (funnel + onboarding) |
 
 ## Theme lists
 
 | List | Entries |
 |---|---|
-| `PORT_AUDIO_EVENTS` | 115 |
-| `REQUIRED_ASSET_IDS` | 219 |
-| `REQUIRED_STRING_KEYS` | 698 |
+| `PORT_AUDIO_EVENTS` | 119 |
+| `REQUIRED_ASSET_IDS` | 224 |
+| `REQUIRED_STRING_KEYS` | 715 |
 | `COLOR_ROLES` | 137 |
 | `ENEMY_ARCHETYPES` (theme slots) | 23 |
 
@@ -69,4 +69,4 @@ Every compiled module at or above 150:
 | Module | Top-level locals |
 |---|---|
 | `out/shared/sim/score/score.luau` | 158 |
-| `out/shared/sim/combat/combat.luau` | 150 |
+| `out/shared/sim/combat/combat.luau` | 151 |

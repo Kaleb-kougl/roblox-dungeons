@@ -45,14 +45,16 @@ describe("build bullets: looks by kind", () => {
 			"bullet.player.shard",
 			"bullet.player.bolt",
 			"bullet.player.ember",
+			// docs/MAGE.md MG8: a wand shot (mage.spec.ts)
+			"bullet.player.missile",
 		]);
 		for (const id of BUILD_BULLET_IDS) expect(PLAYER_BULLET_LOOK_IDS.includes(id)).toBe(true);
 	});
 
-	it("only burst and shard bolts trail", () => {
+	it("only burst and shard bolts and the Mage's missile trail", () => {
 		const trailed: number[] = [];
 		for (let i = 0; i < PLAYER_BULLET_LOOK_IDS.size(); i++) if (lookHasTrail(i as never)) trailed.push(i);
-		expect(trailed).toEqual([PlayerBulletLook.BURST, PlayerBulletLook.SHARD]);
+		expect(trailed).toEqual([PlayerBulletLook.BURST, PlayerBulletLook.SHARD, PlayerBulletLook.MISSILE]);
 	});
 
 	it("embers go to the decal pool while it is on, every other bullet to the player pool", () => {

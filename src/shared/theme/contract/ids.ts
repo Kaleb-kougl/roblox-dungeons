@@ -189,6 +189,8 @@ export const BULLET_IDS = [
 	"bullet.player.shard",
 	"bullet.player.ember",
 	"bullet.player.bolt",
+	// docs/MAGE.md MG8 (mage.ts MAGE_MISSILE_BULLET_ID): the wand's missile, a bolt in the spell colour
+	"bullet.player.missile",
 ] as const;
 
 /**
@@ -611,6 +613,12 @@ export const PORT_AUDIO_EVENTS = [
 	"sfx.enemy.healcut",
 	"sfx.enemy.lunge",
 	"sfx.enemy.spooked",
+	// docs/MAGE.md MG8 (mage.ts MAGE_AUDIO_IDS, the same list): a missile cast, a missile's burst, the Arcane Nova's
+	// burst, the Nova ready again (each with a one-step SFX_FALLBACK while silent)
+	"sfx.mage.missile",
+	"sfx.mage.burst",
+	"sfx.mage.nova",
+	"sfx.mage.ready",
 ] as const;
 
 /**

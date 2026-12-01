@@ -37,7 +37,8 @@
  *   fx.bullet.hit    `bulletHit(x, z)` (called by FxSpriteController from its BulletImpacts feed over the PLAYER bullets,
  *                    embers left out; never enemy bullets, docs/PROJECTILE_ART.md PA7, PAD11): at most bulletHitQueue a
  *                    frame, only while the live count is under bulletHitBudgetShare of the budget, none under reduced
- *                    motion
+ *                    motion; a wand missile's burst on a body (docs/MAGE.md MG8) at the splash's size
+ *                    (`bulletHit(x, z, MAGE_VIEW.burstScale)`)
  *   fx.stairwell     loop (`loop`): while state.endless.stairsOpen and the spots' floor is the state's floor
  * Sources are taken in that order (most important first) against the budget: at most FX_SPRITE_VIEW.maxSprites live
  * effects for the effective particle level (24 / 48 / 64; one level lower under reduced motion; none when off). A cue
@@ -340,6 +341,7 @@ export class FxCueMapper {
 	// player bullet impacts queued by the client: x, z
 	private readonly bulletX: number[] = [];
 	private readonly bulletZ: number[] = [];
+	private readonly bulletScale: number[] = [];
 	// this frame's telegraph spots: x, z, radius
 	private readonly tgX: number[] = [];
 	private readonly tgZ: number[] = [];
@@ -388,12 +390,14 @@ export class FxCueMapper {
 
 	/**
 	 * A player bullet hit something at sim (x, z) (BulletImpacts, via FxSpriteController; never an enemy bullet): its
-	 * impact burst in the next `frame()`, the lowest-ranked cue (dropped past bulletHitQueue a frame).
+	 * impact burst in the next `frame()`, the lowest-ranked cue (dropped past bulletHitQueue a frame). `scale`: the
+	 * effect's size (1; a wand missile's burst on a body MAGE_VIEW.burstScale, docs/MAGE.md MG8).
 	 */
-	bulletHit(x: number, z: number): void {
+	bulletHit(x: number, z: number, scale = 1): void {
 		if (this.bulletX.size() >= FX_SPRITE_VIEW.bulletHitQueue) return;
 		this.bulletX.push(x);
 		this.bulletZ.push(z);
+		this.bulletScale.push(scale);
 	}
 
 	/** Forget everything (live effects, pending bursts, snapshots): the next frame adopts the state silently. */
@@ -483,6 +487,7 @@ export class FxCueMapper {
 	private clearBulletHits(): void {
 		this.bulletX.clear();
 		this.bulletZ.clear();
+		this.bulletScale.clear();
 	}
 
 	private forgetLive(): void {
@@ -772,7 +777,7 @@ export class FxCueMapper {
 				this.stats.overBudget++;
 				continue;
 			}
-			this.emit("fx.bullet.hit", this.bulletX[i], this.bulletZ[i], 0, 1);
+			this.emit("fx.bullet.hit", this.bulletX[i], this.bulletZ[i], 0, this.bulletScale[i]);
 		}
 	}
 

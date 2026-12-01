@@ -221,6 +221,38 @@ describe("top-up: the character screen's Archer card (TU2)", () => {
 		expect(characterLockState("archer", { loaded: false }, true)).toEqual({ kind: "unavailable" });
 	});
 
+	it("docs/MAGE.md MG6: the Mage's lock reads the same way at 1,200 (a Chest at 500, a Hoard short at 0)", () => {
+		const MAGE_PRICE = ARMORY_TIERS[5];
+		expect(MAGE_PRICE).toBe(1200);
+		expect(characterLockState("mage", fake("500"), true)).toEqual({
+			kind: "locked",
+			itemId: "character.mage",
+			price: MAGE_PRICE,
+			canBuy: false,
+			need: MAGE_PRICE - 500,
+			topUp: {
+				packId: "chest",
+				silver: 1000,
+				covers: true,
+				leftover: 300,
+				stillShort: 0,
+				target: { itemId: "character.mage", level: 1, from: "characterCard" },
+			},
+		});
+		// at 0 Silver: the Hoard covers it (1,300 left over)
+		const empty = characterLockState("mage", fake("0"), true);
+		expect(empty.kind === "locked" ? [empty.topUp?.packId, empty.topUp?.leftover] : undefined).toEqual([
+			"hoard",
+			1300,
+		]);
+		// Owning the Archer is not owning the Mage; her own unlock opens her; affordable: the hold, no top-up.
+		expect(characterLockState("mage", fake("0;character.archer:1"), true).kind).toBe("locked");
+		expect(characterLockState("mage", fake("0;character.mage:1"), true)).toEqual({ kind: "open" });
+		const rich = characterLockState("mage", fake("1200"), true);
+		expect(rich.kind === "locked" ? [rich.canBuy, rich.need, rich.topUp] : undefined).toEqual([true, 0, undefined]);
+		expect(CHARACTER_IDS.includes("mage")).toBe(true);
+	});
+
 	it("every opening shows it but the tutorial outro (OC2b)", () => {
 		expect(characterTopUpShown("outro")).toBe(false);
 		const shown = CHARACTER_SCREEN_ORIGINS.filter((o) => characterTopUpShown(o));
@@ -272,6 +304,7 @@ describe("the packs a top-up may offer here (TU5: topUpPacks)", () => {
 });
 
 describe("the character screen's top-up room (TU5: characterTopUpRoom)", () => {
+	// The screen's cards (offeredCharacters: every character, the Mage's 1,200 card too since docs/MAGE.md MG7).
 	const locks = (status: WalletStatus, shopOn: boolean) =>
 		CHARACTER_IDS.map((id) => characterLockState(id, status, shopOn));
 
@@ -281,8 +314,11 @@ describe("the character screen's top-up room (TU5: characterTopUpRoom)", () => {
 		expect(
 			characterTopUpRoom(locks(fake("160"), topUpShopOn(fake("160")) && characterTopUpShown("outro")), false),
 		).toBe(false);
-		expect(characterTopUpRoom(locks(fake("500"), true), false)).toBe(false);
-		expect(characterTopUpRoom(locks(fake("0;character.archer:1"), true), false)).toBe(false);
+		// 500 covers the Archer (300) but not the Mage (1,200): her card keeps the room; 1,500 covers both
+		expect(characterTopUpRoom(locks(fake("500"), true), false)).toBe(true);
+		expect(characterTopUpRoom(locks(fake("1500"), true), false)).toBe(false);
+		expect(characterTopUpRoom(locks(fake("0;character.archer:1"), true), false)).toBe(true);
+		expect(characterTopUpRoom(locks(fake("0;character.archer:1;character.mage:1"), true), false)).toBe(false);
 		expect(characterTopUpRoom(locks({ loaded: false }, true), false)).toBe(false);
 	});
 

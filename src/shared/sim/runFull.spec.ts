@@ -15,6 +15,7 @@ import {
 import runFull from "shared/fixtures-generated/run-full-1337";
 import runFullDumps from "shared/fixtures-generated/run-full-1337_dumps";
 import {
+	PORT_WEAPON_IDS,
 	DEFAULT_SIM_CONFIG,
 	PLAYER_RADIUS,
 	archetypeAt,
@@ -68,7 +69,8 @@ describe("run-full-1337.json parity", () => {
 
 	it("uses the web build's archetype and weapon index tables", () => {
 		expect([...webArchetypeIds()]).toEqual([...runFull.archetypeIds]);
-		expect([...weaponIds()]).toEqual([...runFull.weaponIds]);
+		// docs/MAGE.md MG1: the port's weapons (PORT_WEAPON_IDS, weapon.wand) sort after the web's, whose indices stay put.
+		expect([...weaponIds()]).toEqual([...runFull.weaponIds, ...PORT_WEAPON_IDS]);
 	});
 
 	it(`matches the hash after every tick (0..${runFull.ticks})`, () => {

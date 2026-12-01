@@ -11,6 +11,7 @@ import { NO_KIND, type ActorState } from "../actors/types";
 import { BulletKind, BulletPayload, fireBurstRaw, packPayload } from "../patterns";
 import { MIRROR_BULLET_DAMAGE, MIRROR_BULLET_LIFE } from "../../progression/progressionData";
 import { meleeHitBreakables } from "../../breakables/breakables";
+import { SecretHow, type SecretHowId } from "../../secrets/secretsData";
 
 /** Called for each live actor inside the arc (slot order). Usually: ctx.damageActor(actor, damage). */
 export type ArcActorHit = (ctx: SimCtx, actor: ActorState) => void;
@@ -118,7 +119,8 @@ function bulletInArc(i: number, pos: Readonly<Vec3>, payload: number): boolean {
  *    Without it a sweep leaves them on the floor.
  *  - Strikes (BulletKind.STRIKE, docs/NEW_ENEMIES.md NED7) are never erased: every sweep, the guard included, leaves them.
  *  - `finisher` (docs/SECRET_ROOMS.md SR3): the sword's third hit only; a secret's cracked wall the breakables pass reaches
- *    opens instead of knocking. Absent or false (every other sweep): exactly as before.
+ *    opens instead of knocking, as `crackHow` (default SecretHow.FINISHER; the Mage's Nova passes NOVA, docs/MAGE.md
+ *    MG3). Absent or false (every other sweep): exactly as before.
  * Returns the number of actors hit.
  */
 export function sweepArc(
@@ -137,6 +139,7 @@ export function sweepArc(
 	eraseSink?: ArcEraseSink,
 	eraseGoo = false,
 	finisher = false,
+	crackHow: SecretHowId = SecretHow.FINISHER,
 ): number {
 	arc.x = x;
 	arc.z = z;
@@ -179,6 +182,7 @@ export function sweepArc(
 			breakableDamage,
 			ctx.playerIndex,
 			finisher,
+			crackHow,
 		);
 	}
 	if (deleteEnemyBullets) {

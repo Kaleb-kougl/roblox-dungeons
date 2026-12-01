@@ -1,6 +1,6 @@
 /**
  * The character screen (docs/ARCHER.md AR7 / AR8, "The character screen"; owner answers 2 and 8), pure: the cards (one
- * per character, in CHARACTER_IDS order: left to right, top to bottom in portrait), which card is focused (the last
+ * per character, in CHARACTER_IDS order: Knight, Archer, Mage, left to right, top to bottom in portrait; docs/MAGE.md MG7), which card is focused (the last
  * pick, the remembered DisplaySettings.character) and how keys move it, what Confirm does and where Back goes for each
  * screen that opens it, the layout per arrangement (row / compact row / column) for MenuFit, the idle preview's facing
  * and frame, and the run-over panel's Character button and its exits rows. client/ui/menu CharacterScreen draws it;
@@ -30,6 +30,7 @@ import {
 import { HUD_VIEW, RECAP_UI, type RecapLayout } from "shared/view/hud";
 import { MENU_VIEW } from "./config";
 import { MENU_FIT } from "./fit";
+import { scrollToShow } from "./focus";
 import { canGoBack, type MenuNav } from "./nav";
 import { LOBBY_STRINGS } from "./strings";
 // By file: the shared/view barrel is this one's parent.
@@ -68,7 +69,7 @@ function cardOf(id: CharacterId): CharacterCard {
 	return { id, visualId, role: visualId as ColorRole, nameKey: `${visualId}.name`, lineKeys };
 }
 
-/** The cards in focus order (CHARACTER_IDS: the Knight, then the Archer). */
+/** The cards in focus order (CHARACTER_IDS: the Knight, the Archer, the Mage). */
 export function characterCards(): ReadonlyArray<CharacterCard> {
 	return CHARACTER_IDS.map((id) => cardOf(id));
 }
@@ -84,7 +85,7 @@ export function characterFocusIndex(focus: unknown): number {
 	return i < 0 ? 0 : i;
 }
 
-/** The card `delta` steps from `focus` in the focus order, held at the ends (no wrap: two cards, a press is a choice). */
+/** The card `delta` steps from `focus` in the focus order, held at the ends (no wrap: a few cards, a press is a choice). */
 export function characterFocusStep(focus: unknown, delta: number): CharacterId {
 	const n = CHARACTER_IDS.size();
 	const i = math.clamp(characterFocusIndex(focus) + (delta > 0 ? 1 : delta < 0 ? -1 : 0), 0, n - 1);
@@ -172,14 +173,18 @@ export function characterConfirmKey(origin: CharacterScreenOrigin): string {
 export const CHARACTER_VIEW = {
 	/** A card's width: side by side, and stacked in portrait (wider: the column has the room, and Start + Back fit). */
 	cardWidth: { row: 232, compact: 232, column: 280 },
-	/** The idle preview's square: the full row, the compact row (a landscape phone), the portrait column. */
-	previewPx: { row: 128, compact: 72, column: 96 },
+	/**
+	 * The idle preview's square: the full row, the compact row (a landscape phone), the portrait column. docs/MAGE.md
+	 * MG7: the column's 84 (96 before the third card) keeps three plain cards on the shortest portrait phone above the
+	 * fit's floor (character.spec.ts); with the top-up's room the column scrolls (characterLayout `viewH`).
+	 */
+	previewPx: { row: 128, compact: 72, column: 84 },
 	/**
 	 * docs/SILVER_TOPUP.md: the preview's square while the cards keep the top-up's room (characterTopUpHeight), smaller
 	 * by about the room's height so the screen keeps its size: the smallest landscape phone (693 x 320) stays above the
 	 * fit's floor and a 720 p console at full size (character.spec.ts).
 	 */
-	topUpPreviewPx: { row: 100, compact: 36, column: 96 },
+	topUpPreviewPx: { row: 100, compact: 36, column: 84 },
 	/** Inside a card, around its content. */
 	cardPad: 8,
 	/** Between the cards. */
@@ -233,6 +238,18 @@ export interface CharacterLayout {
 	readonly cardH: number;
 	/** The Panel's width (its padding included). */
 	readonly panelW: number;
+	/** Every card's height together: the row's card height, the column's stack (the card gap between cards). */
+	readonly stackH: number;
+	/**
+	 * The cards' drawn height: `stackH`, except the column with the top-up's room (docs/MAGE.md MG7), which shows at
+	 * most the plain cards' stack and scrolls the rest (characterColumnScroll keeps the focused card in view).
+	 */
+	readonly viewH: number;
+}
+
+/** A column of `n` cards `cardH` tall, the card gap between them. */
+function columnStack(n: number, cardH: number): number {
+	return n * cardH + math.max(0, n - 1) * CHARACTER_VIEW.cardGap;
 }
 
 function line(size: number): number {
@@ -274,24 +291,30 @@ export function characterLayout(arrangement: CharacterArrangement, topUp = false
 	const n = CHARACTER_IDS.size();
 	const cardW = v.cardWidth[arrangement];
 	const cards = arrangement === "column" ? cardW : n * cardW + (n - 1) * v.cardGap;
-	return {
-		arrangement,
-		previewPx,
-		cardW,
-		cardH: characterCardHeight(previewPx, topUp),
-		panelW: cards + 2 * v.panelPad,
-	};
+	const cardH = characterCardHeight(previewPx, topUp);
+	const column = arrangement === "column";
+	const stackH = column ? columnStack(n, cardH) : cardH;
+	const viewH = column ? math.min(stackH, columnStack(n, characterCardHeight(v.previewPx.column))) : stackH;
+	return { arrangement, previewPx, cardW, cardH, panelW: cards + 2 * v.panelPad, stackH, viewH };
+}
+
+/**
+ * docs/MAGE.md MG7: the column's scroll (canvas Y, reference px) that shows card `focusIndex` whole, moving as little as
+ * possible from `canvasY` (menu focus scrollToShow); 0 when the column does not scroll (viewH = stackH) or for a row.
+ */
+export function characterColumnScroll(canvasY: number, focusIndex: number, layout: Readonly<CharacterLayout>): number {
+	if (layout.arrangement !== "column" || layout.viewH >= layout.stackH) return 0;
+	const top = focusIndex * (layout.cardH + CHARACTER_VIEW.cardGap);
+	return scrollToShow(canvasY, top, layout.cardH, layout.viewH, 0, layout.stackH);
 }
 
 /**
  * The panel's size as drawn (reference px, before any fit), for the fit specs: the title (the balance beside it), the cards (a column stacks
- * them with the card gap; `topUp`: with the top-up's room, docs/SILVER_TOPUP.md), the buttons row, and on a desktop / pad
+ * them with the card gap, at most `viewH` of it; `topUp`: with the top-up's room, docs/SILVER_TOPUP.md), the buttons row, and on a desktop / pad
  * the key hint or hint bar line; the vertical padding is the caller's (it depends on the frame art's snapped scale).
  */
 export function characterContentHeight(arrangement: CharacterArrangement, hintLine: boolean, topUp = false): number {
-	const l = characterLayout(arrangement, topUp);
-	const n = CHARACTER_IDS.size();
-	const cards = arrangement === "column" ? n * l.cardH + (n - 1) * CHARACTER_VIEW.cardGap : l.cardH;
+	const cards = characterLayout(arrangement, topUp).viewH;
 	// docs/SILVER.md SV18: the balance (or `Characters unavailable`) sits beside the title, in its row.
 	const rows = [line(HUD_VIEW.titleText), cards, CHARACTER_VIEW.startButton.y];
 	if (hintLine) rows.push(line(HUD_VIEW.smallText));

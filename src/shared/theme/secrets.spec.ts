@@ -32,6 +32,7 @@ import {
 	SECRET_AUDIO_IDS,
 	SECRET_BESTIARY_ARCHER_KEY,
 	SECRET_BESTIARY_KEY,
+	SECRET_BESTIARY_MAGE_KEY,
 	SECRET_CACHE_TITLE_KEY,
 	SECRET_CODEX_NAME_KEY,
 	SECRET_CRACK_ID,
@@ -108,20 +109,29 @@ describe("secret rooms: strings", () => {
 		expect(pack.str(SECRET_SCORE_SOURCE_KEY)).toBe("Secrets");
 	});
 
-	it("the first-knock card: BESTIARY_STRING_KEYS' last (required), the Archer's override optional (SRD5)", () => {
+	it("the first-knock card: BESTIARY_STRING_KEYS' last (required), the Archer's and Mage's overrides optional (SRD5)", () => {
 		expect(SECRET_BESTIARY_KEY).toBe("bestiary.secret.crack");
 		expect(BESTIARY_STRING_KEYS[BESTIARY_STRING_KEYS.size() - 1]).toBe(SECRET_BESTIARY_KEY);
 		expect(has(REQUIRED_STRING_KEYS, SECRET_BESTIARY_KEY)).toBe(true);
 		expect(has(THEME_CHARACTER_IDS, "archer")).toBe(true);
 		expect(characterOverrideKey(SECRET_BESTIARY_KEY, "archer")).toBe(SECRET_BESTIARY_ARCHER_KEY);
-		expect(CHARACTER_OVERRIDE_KEYS[CHARACTER_OVERRIDE_KEYS.size() - 1]).toBe(SECRET_BESTIARY_ARCHER_KEY);
+		// In the list, never pinned to its end (docs/MAGE.md MG4 appended the Mage's overrides after it).
+		expect(has(CHARACTER_OVERRIDE_KEYS, SECRET_BESTIARY_ARCHER_KEY)).toBe(true);
 		expect(has(REQUIRED_STRING_KEYS, SECRET_BESTIARY_ARCHER_KEY)).toBe(false);
+		// docs/MAGE.md MG13: the Mage's names the Arcane Nova (her opener; her missiles only knock)
+		expect(has(THEME_CHARACTER_IDS, "mage")).toBe(true);
+		expect(characterOverrideKey(SECRET_BESTIARY_KEY, "mage")).toBe(SECRET_BESTIARY_MAGE_KEY);
+		expect(has(CHARACTER_OVERRIDE_KEYS, SECRET_BESTIARY_MAGE_KEY)).toBe(true);
+		expect(has(REQUIRED_STRING_KEYS, SECRET_BESTIARY_MAGE_KEY)).toBe(false);
 		const s = PLACEHOLDER_MANIFEST.strings;
 		expect(s[SECRET_BESTIARY_KEY]).toBe(
 			"A hollow wall. A finishing blow, a Charger's charge or a Wrecker roll could break through.",
 		);
 		expect(s[SECRET_BESTIARY_ARCHER_KEY]).toBe(
 			"A hollow wall. A charged arrow, a Charger's charge or a Wrecker roll could break through.",
+		);
+		expect(s[SECRET_BESTIARY_MAGE_KEY]).toBe(
+			"A hollow wall. An Arcane Nova, a Charger's charge or a Wrecker roll could break through.",
 		);
 		// the Knight reads the base line (no Knight override)
 		expect(s[characterOverrideKey(SECRET_BESTIARY_KEY, "knight")]).toBe(undefined);
@@ -130,11 +140,12 @@ describe("secret rooms: strings", () => {
 		expect(s[SECRET_BESTIARY_KEY].find(s["boon.wrecker.name"], 1, true)[0] !== undefined).toBe(true);
 		for (const p of sortedKeys(THEME_PACKS)) {
 			const pack = new ThemePack(THEME_PACKS[p], { warn: quiet });
-			expect([p, pack.hasString(SECRET_BESTIARY_KEY), pack.hasString(SECRET_BESTIARY_ARCHER_KEY)]).toEqual([
+			expect([
 				p,
-				true,
-				true,
-			]);
+				pack.hasString(SECRET_BESTIARY_KEY),
+				pack.hasString(SECRET_BESTIARY_ARCHER_KEY),
+				pack.hasString(SECRET_BESTIARY_MAGE_KEY),
+			]).toEqual([p, true, true, true]);
 		}
 	});
 

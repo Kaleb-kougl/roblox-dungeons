@@ -52,6 +52,7 @@ import { FLAME_BULLET_ID, HOOK_BULLET_ID } from "./newEnemies2";
 import { pelletId } from "./pellets";
 import { TREASURE_CAGE_ID, TREASURE_CHEST_ID, TREASURE_CHEST_OPEN_ID } from "./treasure";
 import { PACT_ALTAR_ID } from "./fortune";
+import { MAGE_MISSILE_BULLET_ID, MAGE_SPELL_ROLE } from "./mage";
 
 /**
  * Part shapes. Ball/Block/Cylinder/Wedge are Enum.PartType names; Capsule = a Cylinder capped by two Balls;
@@ -473,6 +474,8 @@ function buildTable(): Record<string, PlaceholderVisual> {
 	t["bullet.player.burst"] = playerBulletVisual(PLACEHOLDER_PROPORTIONS.playerBolt, "build.burst");
 	t["bullet.player.shard"] = playerBulletVisual(PLACEHOLDER_PROPORTIONS.playerBolt, "build.shard");
 	t["bullet.player.bolt"] = playerBulletVisual(PLACEHOLDER_PROPORTIONS.playerBolt, "build.spark");
+	// docs/MAGE.md MG8: the wand's missile, a neon bolt in the Mage's spell colour
+	t[MAGE_MISSILE_BULLET_ID] = playerBulletVisual(PLACEHOLDER_PROPORTIONS.playerBolt, MAGE_SPELL_ROLE);
 	t["bullet.player.ember"] = visual({
 		shape: "Cylinder",
 		cell: BULLET_CELL,

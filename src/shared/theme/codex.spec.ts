@@ -12,6 +12,7 @@ import {
 	CODEX_KIND_OF_GROUP,
 	CODEX_NEW_SOUND,
 	CODEX_REQUIRES_CHARACTERS,
+	CODEX_REQUIRES_GATES,
 	CODEX_STRING_KEYS,
 	CODEX_SUBHEADER_GROUPS,
 	CODEX_TAB_NAMES,
@@ -31,8 +32,8 @@ const quiet = () => {};
 
 describe("codex: theme contract", () => {
 	it("the strings are REQUIRED_STRING_KEYS' last ones before the secret rooms', distinct, and every bundled pack has each", () => {
-		// 54 (CX5) + docs/SECRET_ROOMS.md SRD12's sub-header, kind line and description
-		expect(CODEX_STRING_KEYS.size()).toBe(57);
+		// 54 (CX5) + docs/SECRET_ROOMS.md SRD12's sub-header, kind line and description + docs/MAGE.md MG1's two tags
+		expect(CODEX_STRING_KEYS.size()).toBe(59);
 		expect(runOf(REQUIRED_STRING_KEYS, CODEX_STRING_KEYS)).toEqual([...CODEX_STRING_KEYS]);
 		expect(new Set(CODEX_STRING_KEYS).size()).toBe(CODEX_STRING_KEYS.size());
 		expect(new Set(REQUIRED_STRING_KEYS).size()).toBe(REQUIRED_STRING_KEYS.size());
@@ -73,6 +74,13 @@ describe("codex: theme contract", () => {
 		for (const g of CODEX_SUBHEADER_GROUPS) expect([g, keys.has(codexGroupNameKey(g))]).toEqual([g, true]);
 		for (const g of CODEX_GROUPS) expect([g, keys.has(codexKindKey(g)!)]).toEqual([g, true]);
 		for (const c of CODEX_REQUIRES_CHARACTERS) expect([c, keys.has(codexRequiresKey(c))]).toEqual([c, true]);
+		// docs/MAGE.md MG1: the gates of several characters (`codex.requires.knight.mage`)
+		for (const g of CODEX_REQUIRES_GATES) {
+			expect([g.join("."), g.size() > 1, keys.has(codexRequiresKey(g))]).toEqual([g.join("."), true, true]);
+			for (const c of g) expect((CODEX_REQUIRES_CHARACTERS as ReadonlyArray<string>).includes(c)).toBe(true);
+		}
+		expect(codexRequiresKey(["knight", "mage"])).toBe("codex.requires.knight.mage");
+		expect(codexRequiresKey(["archer"])).toBe(codexRequiresKey("archer"));
 		expect(codexKindKey("nope")).toBe(undefined);
 		// R6: the catalog's codex-only descriptions are codex strings
 		for (const key of codexDescKeys()) expect([key, keys.has(key)]).toEqual([key, true]);

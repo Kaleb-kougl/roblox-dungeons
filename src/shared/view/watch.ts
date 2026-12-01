@@ -21,7 +21,10 @@
  *              was last frame (it sweeps every tick while up), or a swing landed (swings delete bullets too). The sim
  *              sums bulletsDeleted over the party and keeps no per-player count, so this is who MAY have made them
  *   shot       (local player only) a ranged weapon slot's cooldown rose (fire() or a heavy arrow sets it)
+ *   nova       docs/MAGE.md MG8: the player's wand slot's WAND_V_NOVA_TICK moved (an Arcane Nova was cast)
  *   charged    (local player only) the bow slot's charge reached BOW_DATA.chargeTicks
+ *   wand shot  (local player only) the shot came from a wand slot (the Mage's missile: its own cast sound)
+ *   nova ready (local player only) the wand slot's WAND_V_NOVA_CD reached 0 (the Nova is ready again)
  *              ("local" is the index update() is given: the view index, the watched teammate while spectating,
  *              docs/SPECTATE.md; a frame whose index differs from the last one is a fresh baseline for these two
  *              only, so a switch never plays the new player's earlier shot or full charge)
@@ -44,6 +47,9 @@ import {
 	SWORD,
 	SWORD_FINISHER,
 	SWORD_V_LAST,
+	WAND_V_NOVA_CD,
+	WAND_V_NOVA_TICK,
+	WAND_WEAPON_ID,
 	aegisPips,
 	isPartyWiped,
 	swordGuard,
@@ -117,6 +123,12 @@ function weaponId(index: number): string {
  * Player `i`'s sword guard of the active weapon set is up, over its own length (swordGuardTicks: Bastion's 27,
  * docs/LEGENDARIES.md LG6). The length is read only while the guard's timer runs (it never changes whether it is up).
  */
+/** The wand slot's WAND_V_NOVA_TICK (docs/MAGE.md MG8: the tick after the last Nova), 0 without a wand. */
+function wandNovaTick(w: Readonly<WeaponsState>): number {
+	for (const set of w.sets) if (weaponId(set.weapon) === WAND_WEAPON_ID) return set.v[WAND_V_NOVA_TICK];
+	return 0;
+}
+
 function guardUp(state: Readonly<SimState>, i: number, w: Readonly<WeaponsState>): boolean {
 	const active = w.sets[w.activeSet];
 	if (active === undefined || weaponId(active.weapon) !== SWORD.id || swordGuard(active) <= 0) return false;
@@ -144,6 +156,10 @@ export class StateWatch {
 	private readonly swingTick = new Array<number>();
 	private readonly activeSet = new Array<number>();
 	private readonly guard = new Array<boolean>();
+	/** Per player: their wand slot's WAND_V_NOVA_TICK last frame (0 without a wand). */
+	private readonly novaTick = new Array<number>();
+	/** The local player's wand slot's WAND_V_NOVA_CD last frame (0 without a wand). */
+	private localNovaCd = 0;
 	private readonly localCooldown = new Array<number>();
 	private localCharge = 0;
 	/** The index the local reads (localCooldown, localCharge) were taken for; -1 before any. */
@@ -165,9 +181,15 @@ export class StateWatch {
 	readonly swapEdge = new Array<boolean>();
 	/** The player could have deleted this frame's enemy bullets (guard up now or last frame, or a swing). */
 	readonly mayDeflect = new Array<boolean>();
+	/** docs/MAGE.md MG8: the player cast an Arcane Nova this frame. */
+	readonly novaEdge = new Array<boolean>();
 	/** The local player fired a ranged weapon / its bow charge became full. */
 	localShot = false;
 	localCharged = false;
+	/** docs/MAGE.md MG8: the local player's shot this frame came from a wand slot (a missile). */
+	localWandShot = false;
+	/** docs/MAGE.md MG8: the local player's Arcane Nova became ready again this frame. */
+	localNovaReady = false;
 	roomCleared = false;
 	relicTaken = false;
 	shrineUsed = false;
@@ -212,6 +234,9 @@ export class StateWatch {
 			this.swapEdge[i] = known && !left && w.activeSet !== this.activeSet[i];
 			const swung = known && !left && w.swingTick !== NO_SWING && w.swingTick !== this.swingTick[i];
 			this.swingEdge[i] = !swung ? SwingEdge.none : this.isFinisher(w) ? SwingEdge.finisher : SwingEdge.swing;
+			const nova = wandNovaTick(w);
+			this.novaEdge[i] = known && !left && nova !== this.novaTick[i] && nova > 0;
+			this.novaTick[i] = nova;
 			const guard = guardUp(state, i, w);
 			this.mayDeflect[i] = known && !left && (guard || this.guard[i] || swung);
 			this.guard[i] = guard;
@@ -254,19 +279,28 @@ export class StateWatch {
 	private readLocal(state: Readonly<SimState>, localIndex: number, baseline: boolean): void {
 		const w = weaponsAt(state, localIndex);
 		let shot = false;
+		let wandShot = false;
 		let charge = 0;
+		let novaCd = 0;
 		for (let k = 0; k < w.sets.size(); k++) {
 			const set = w.sets[k];
 			const known = !baseline && k < this.localCooldown.size();
 			if (set.weapon !== NO_WEAPON) {
 				const def = weaponAt(set.weapon);
-				if (known && def.data.style === "ranged" && set.cooldown > this.localCooldown[k]) shot = true;
+				if (known && def.data.style === "ranged" && set.cooldown > this.localCooldown[k]) {
+					shot = true;
+					if (def.id === WAND_WEAPON_ID) wandShot = true;
+				}
+				if (def.id === WAND_WEAPON_ID) novaCd = set.v[WAND_V_NOVA_CD];
 				if (def.id === BOW.id && set.v[BOW_V_CHARGE] > charge) charge = set.v[BOW_V_CHARGE];
 			}
 			this.localCooldown[k] = set.cooldown;
 		}
 		const full = BOW_DATA.chargeTicks;
 		this.localShot = shot;
+		this.localWandShot = wandShot;
+		this.localNovaReady = !baseline && novaCd === 0 && this.localNovaCd > 0;
+		this.localNovaCd = novaCd;
 		this.localCharged = !baseline && charge >= full && this.localCharge < full;
 		this.localCharge = charge;
 	}

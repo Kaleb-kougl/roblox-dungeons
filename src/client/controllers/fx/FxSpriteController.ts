@@ -6,8 +6,11 @@ import { CAMERA_YAW_DEG, STUDS_PER_TILE } from "shared/config";
 import { BULLET_ART, FX_IDS, type FxId, type FxSprite, type ThemePack } from "shared/theme";
 import {
 	BulletImpacts,
+	MAGE_VIEW,
 	RENDER_ORDER,
 	degToRad,
+	isWandMissileShot,
+	missileBurstAt,
 	floorImageSize,
 	floorStudsY,
 	spriteBillboard,
@@ -194,7 +197,12 @@ export class FxSpriteController implements OnStart {
 		if (impacts !== undefined) {
 			const hits = impacts.frame(ctx.run.state.combat.playerBullets);
 			const feed = impacts.feed;
-			for (let i = 0; i < hits; i++) mapper.bulletHit(feed.x[i], feed.z[i]);
+			// docs/MAGE.md MG8: a wand missile that vanished next to a body burst on it: the impact at the splash's size.
+			const actors = ctx.run.state.combat.actors;
+			for (let i = 0; i < hits; i++) {
+				const burst = isWandMissileShot(feed.payload[i]) && missileBurstAt(actors, feed.x[i], feed.z[i]);
+				mapper.bulletHit(feed.x[i], feed.z[i], burst ? MAGE_VIEW.burstScale : 1);
+			}
 		}
 		const n = mapper.frame(f);
 		if (mapper.dropAll) this.parkAll();

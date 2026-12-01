@@ -182,7 +182,9 @@ describe("codex detail", () => {
 		expect(d("affix:shielded").body).toBe("Champions from floor 7");
 		expect(d("boss:act1").body).toBe("Waits every 5 floors");
 		expect(d("boon:volatile").body).toBe("???");
-		expect(d("relic:mirrorCloak").requires).toBe("Knight only");
+		// docs/MAGE.md MG7: the guard's items are the Knight's and the Mage's (the Nova)
+		expect(d("relic:mirrorCloak").requires).toBe("Knight and Mage only");
+		expect(d("boon:riposte").requires).toBe("Knight and Mage only");
 		expect(d("boon:piercingArrows").requires).toBe("Archer only");
 		expect(d("boon:volatile").requires).toBe(undefined);
 		expect(codexDetail("nope", undefined, s)).toBe(undefined);

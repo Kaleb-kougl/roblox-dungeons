@@ -265,6 +265,7 @@ rest of it closes. The log was not edited in this pass.
 | Co-op name tags (docs/PLAYER_NAMES.md, 2026-11-19) | studio-pass 2-3 |
 | Breakable outline (docs/DECOR.md "Breakable outline", 2026-11-19) | studio-pass 1E-1 |
 | Sword spacing (port retune, 2026-11-19, docs/SWORD_SPACING.md) | studio-pass 1E-23, 1G-3, 2-12, 3-5, 4B-6 |
+| The Mage (2026-11-30, docs/MAGE.md; added after this triage) | studio-pass 7-1 to 7-8 (MG14); owner calls 1-12: issue T2; the Prismatic Robe pass and the `combat.luau` split: issue F11 |
 
 ## Issues to file
 
@@ -309,6 +310,9 @@ gh issue create --label follow-up --title 'Secret rooms: bot census of discovery
 # F10
 gh issue create --label follow-up --title 'Cosmetics: earned cosmetics (docs/COSMETICS.md CS11)' \
   --body 'docs/COSMETICS.md CS11, left out of the first pass.'
+# F11
+gh issue create --label follow-up --title 'The Mage: the Prismatic Robe game pass and the combat.luau split (docs/MAGE.md Status)' \
+  --body 'docs/MAGE.md Status: create the Prismatic Robe pass in Creator Hub, put its id in COSMETIC_PASSES and drop dye.mage.prismatic from COSMETIC_PASSES_TO_CREATE (wallet/passes.ts); split out/shared/sim/combat/combat.luau (151 top-level locals) into a directory as a pure move, proved with dump:lists / out:digest.'
 # A1
 gh issue create --label art-upload --title 'Floor modifier icons (docs/FLOOR_MODIFIERS.md FM11, optional)' \
   --body 'docs/FLOOR_MODIFIERS.md FM11: the icon sheet, its lock, the card and chip with and without the art.'
@@ -332,5 +336,5 @@ gh issue create --label tuning --title 'Tune vault locks: SWIFT par and UNTOUCHE
   --body 'docs/TREASURE.md TR11: solo and co-op 2 / 4, PC and phone. Open item from the TR5 census: SWIFT kept 30 / 30 at swiftParPercent 100 against a 40-60 % target (try 30-40 after measuring players); UNTOUCHED 32 %; a co-op census is part of the task.'
 # T2
 gh issue create --label tuning --title 'Tuning round after the Studio pass (open owner calls)' \
-  --body 'What the Studio pass leaves to tune: BOOKSHELVES BK8 (theme weights, run lengths, shelfShare), KENNEY_DECOR KN13, FLOOR_MODIFIERS OC2 / OC3 (Plunder'\''s strength, the kind mix) and FM12'\''s question, SECRET_ROOMS SR15'\''s question, SILVER SV15'\''s first-hour pacing, COSMETICS CS9'\''s playtest, and the measured-tuning notes in docs/DECISIONS.md (Builds BU13, Builds v2 BV12, New enemies NE12-NE13, New enemies 2 NX12, The Archer AR13).'
+  --body 'What the Studio pass leaves to tune: BOOKSHELVES BK8 (theme weights, run lengths, shelfShare), KENNEY_DECOR KN13, FLOOR_MODIFIERS OC2 / OC3 (Plunder'\''s strength, the kind mix) and FM12'\''s question, SECRET_ROOMS SR15'\''s question, SILVER SV15'\''s first-hour pacing, COSMETICS CS9'\''s playtest, and the measured-tuning notes in docs/DECISIONS.md (Builds BU13, Builds v2 BV12, New enemies NE12-NE13, New enemies 2 NX12, The Archer AR13, The Mage MG12 and its owner calls 1-12).'
 ```

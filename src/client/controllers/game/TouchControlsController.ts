@@ -31,8 +31,11 @@ import { PORTRAIT, RENDER_ORDER, floorStudsY, studsX, studsZ } from "shared/view
 import { motionScale } from "shared/view/fx";
 import { pactRole } from "shared/view/pacts";
 import {
+	ALT_COOLDOWN_VIEW,
 	HUD_SKIN,
 	TOUCH_LAYOUT,
+	cooldownWipeKeys,
+	touchAltLabelKey,
 	TUTORIAL_VIEW,
 	TouchRingTracker,
 	touchRingLookFor,
@@ -106,8 +109,12 @@ interface Control {
 	readonly ring: UIStroke;
 	/** The face the last layout gave it (what the label shows: word, word and count, or the count by the icon). */
 	face: TouchFace["kind"];
-	/** The label without the count (the theme string of touch.<id>; re-read on a locale switch). */
+	/** The label without the count (the theme string of `nameKey`; re-read on a locale switch). */
 	name: string;
+	/** The label's key: touch.<id>, or the ALT's word for the weapon in hand (docs/MAGE.md MG8: `touch.alt.nova`). */
+	nameKey: string;
+	/** docs/MAGE.md MG8: the ALT button's cooldown shade (the Nova's sweep) and the fraction last written; else undefined. */
+	readonly shade: { readonly frame: Frame; readonly gradient: UIGradient; fraction: number } | undefined;
 	/** Placed by the current layout (the mode's buttons). */
 	placed: boolean;
 	fillT: number;
@@ -153,6 +160,29 @@ function roundCorners(parent: GuiObject): void {
 	const corner = new Instance("UICorner");
 	corner.CornerRadius = new UDim(HALF, 0);
 	corner.Parent = parent;
+}
+
+/**
+ * docs/MAGE.md MG8: the ALT button's cooldown shade: a circle over the whole button, hidden while the ALT is ready;
+ * its gradient (shared/view/hud cooldownWipeKeys) shades the cooling share from the top. A child of the button: no box
+ * moves (the touch layout is unchanged).
+ */
+function makeShade(parent: GuiObject): { frame: Frame; gradient: UIGradient; fraction: number } {
+	const frame = new Instance("Frame");
+	frame.Name = "Cooldown";
+	frame.Size = UDim2.fromScale(1, 1);
+	frame.BackgroundColor3 = role("uiPanel");
+	frame.BorderSizePixel = 0;
+	frame.Active = false;
+	frame.Visible = false;
+	// Over the ring art, under the word (the label stays readable).
+	frame.ZIndex = ART_Z.icon;
+	roundCorners(frame);
+	const gradient = new Instance("UIGradient");
+	gradient.Rotation = ALT_COOLDOWN_VIEW.shadeRotation; // docs/MAGE.md MG8: top to bottom
+	gradient.Parent = frame;
+	frame.Parent = parent;
+	return { frame, gradient, fraction: 0 };
 }
 
 /** A stick's knob: a centred circle at TOUCH_LAYOUT.knobShare of its parent; the offset is set each frame. */
@@ -289,6 +319,7 @@ function makeControl(id: TouchButtonId, gui: ScreenGui): Control {
 	}
 	const knob = id === "attack" || id === "alt" ? makeKnob(button) : undefined;
 	if (knob !== undefined) knob.ZIndex = ART_Z.knob;
+	const shade = id === "alt" ? makeShade(button) : undefined;
 	const ring = makeHighlightRing(button);
 	button.Parent = gui;
 	return {
@@ -304,6 +335,8 @@ function makeControl(id: TouchButtonId, gui: ScreenGui): Control {
 		ring,
 		face: "word",
 		name,
+		nameKey: touchButtonLabelKey(id),
+		shade,
 		placed: false,
 		fillT: NOT_SET,
 		textT: NOT_SET,
@@ -445,8 +478,8 @@ export class TouchControlsController implements OnStart {
 				const ui = this.ui;
 				if (ui === undefined) return;
 				const font = currentHudFont();
-				for (const [id, c] of ui.controls) {
-					c.name = str(touchButtonLabelKey(id));
+				for (const [, c] of ui.controls) {
+					c.name = str(c.nameKey);
 					c.text.Font = font;
 					c.label = "";
 				}
@@ -755,6 +788,9 @@ export class TouchControlsController implements OnStart {
 				if (c.text.TextColor3 !== tint) c.text.TextColor3 = tint;
 			}
 
+			// docs/MAGE.md MG8: the ALT button reads `Nova` with the wand in hand, and sweeps the Nova's cooldown.
+			if (c.id === "alt") this.updateAlt(c, snapshot);
+
 			const count = c.id === "ember" ? `${snapshot.embers}` : c.id === "flask" ? `${snapshot.flask}` : "";
 			const label = c.face === "iconCount" ? count : c.face === "wordCount" ? `${c.name} ${count}` : c.name;
 			if (c.label !== label) {
@@ -777,6 +813,26 @@ export class TouchControlsController implements OnStart {
 				}
 				c.knob.Position = new UDim2(HALF, dx, HALF, dy);
 			}
+		}
+	}
+
+	/** docs/MAGE.md MG8: the ALT button's word for the weapon in hand and its cooldown shade (only changes written). */
+	private updateAlt(c: Control, snapshot: GameSnapshot): void {
+		const key = touchAltLabelKey(snapshot.weapons[snapshot.activeSet] ?? "");
+		if (c.nameKey !== key) {
+			c.nameKey = key;
+			c.name = str(key);
+			c.label = "";
+		}
+		const shade = c.shade;
+		if (shade === undefined || shade.fraction === snapshot.altCooldown) return;
+		shade.fraction = snapshot.altCooldown;
+		const keys = cooldownWipeKeys(shade.fraction);
+		shade.frame.Visible = keys.size() > 0;
+		if (keys.size() > 0) {
+			shade.gradient.Transparency = new NumberSequence(
+				keys.map((k) => new NumberSequenceKeypoint(k.time, k.value)),
+			);
 		}
 	}
 

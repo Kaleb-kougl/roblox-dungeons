@@ -73,6 +73,8 @@ export class PartyDriver {
 	/** Per player: the boons they drafted (Boon indices), in order. */
 	readonly drafted: number[][] = [];
 	maxActors = 0;
+	/** Called after every step with the merged frames (docs/MAGE.md MG0's replay lock: its checkpoint hashes). */
+	onStep: ((s: SimState, frames: ReadonlyArray<InputFrame>) => void) | undefined;
 	private readonly prev: number[] = [];
 
 	constructor(readonly setup: EndlessRunSetup, readonly seed: number) {
@@ -103,6 +105,7 @@ export class PartyDriver {
 		let present = 0;
 		for (const a of s.combat.actors) if (a.kind !== NO_KIND) present++;
 		if (present > this.maxActors) this.maxActors = present;
+		this.onStep?.(s, frames);
 	}
 
 	/** Every player idle except player `who`, who sends `buttons` (one tick down, one up). */
@@ -341,6 +344,13 @@ export interface PartyRunScript {
 	 * weapons, no traits), the run every older spec pins.
 	 */
 	readonly characters?: ReadonlyArray<CharacterId>;
+	/**
+	 * docs/MAGE.md MG0's replay lock: called once on the fresh state before tick 0 (builds and relics granted there).
+	 * Absent: nothing.
+	 */
+	readonly prepare?: (s: SimState) => void;
+	/** docs/MAGE.md MG0's replay lock: PartyDriver.onStep for the whole run. Absent: none. */
+	readonly onStep?: (s: SimState, frames: ReadonlyArray<InputFrame>) => void;
 }
 
 /** Plays and records the run in the file comment for a party of `n` on `seed`. */
@@ -350,6 +360,8 @@ export function recordPartyRun(seed: number, n: number, plan: PartyRunScript = {
 			? buildEndlessRunConfig(seed, n, { characters: plan.characters })
 			: buildEndlessRunConfig(seed, n);
 	const drv = new PartyDriver(setup, seed);
+	drv.onStep = plan.onStep;
+	plan.prepare?.(drv.state);
 	const log: string[] = [];
 	const note = (what: string) => {
 		let hearts = "";

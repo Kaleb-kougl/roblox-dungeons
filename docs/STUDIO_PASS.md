@@ -229,6 +229,25 @@ Hub. `KV_Fake*` attributes off.
 | [ ] | 6-12 | The same group plays: pacing on against off, the lead on against off, a 60 Hz and a 120 Hz+ screen, one phone. Do players notice; holds and lates per minute. Then decide whether the broadcast cadence (FP7) is needed, and note how the predicted knight feels. | `KV_PacingOff`, `KV_LeadOff` | FRAME_PACING FP6, FP15, FP7 (decision); LOCAL_PREDICTION optional playtest |
 | [ ] | 6-13 | The Daily with two accounts: the same seed, roster and modifier banners; day-scoped boards, percentile and yesterday's podium; the DS0 spike's answers. | none | log: Daily dungeon |
 
+## Session 7: the Mage (docs/MAGE.md MG14)
+
+Added 2026-11-30 for the Mage, after the pass above was built: her checklist (docs/MAGE.md "Tasks", Studio checklist
+1-7) as one session, then the playtest. Setup as session 1 (`npm run dev`, Play solo, the dev panel on F2); a wallet
+that owns her is `KV_FakeWallet` = `0;character.mage:1` (`0` alone shows her locked). Lines 7-2 and 7-8's party need
+the local server of session 2; line 7-1's phones and console are the Studio device emulator of session 4A, plus a pad.
+The detail of each line is in the "(as built)" section it names.
+
+| | # | Do, and look for | Switch | Closes |
+|---|---|---|---|---|
+| [ ] | 7-1 | Three cards on every screen size (1280 x 720, iPhone SE landscape, the 693 x 320 phone, iPhone 14 and iPhone SE portrait, console 1080p) with mouse, pad and touch: focus Knight -> Archer -> Mage held at the ends; the Mage locked until bought (`Unlock 1200` / `Need N more`); her card's `Get N Silver`; in portrait with the top-up's room the column scrolls her card fully into view (docs/MAGE.md MG7 "Studio" 1). The Armory's `The Mage` and `Mage dye`, the Codex's Riposte `Knight and Mage only`. | `KV_FakeWallet` = `0`, then `500` with `KV_FakeShop` | MAGE MG14 (item 1) |
+| [ ] | 7-2 | A lobby of three: each member picks the Mage; every row shows her icon; a member without her is refused at Ready (`Unlock that character first`) (MG7 "Studio" 2). | `KV_FakeWallet` presets | MAGE MG14 (item 2) |
+| [ ] | 7-3 | Solo as the Mage: idle, run, roll, hit, death; her rim on every biome (dev-floor jumps through the biomes), her near-black robe readable; holding FIRE standing plays the throw with the orb leaving her hand as each missile appears, walking the run loop; ALT plays the burst with its white flash; the effects arcane blue (MG8 "Studio" 3). | `KV_FakeWallet` = `0;character.mage:1` | MAGE MG14 (item 3) |
+| [ ] | 7-4 | Missiles: an arcane-blue bolt with a trail curving onto enemies; a larger flash on a body (about 1.2 tiles), the small one on a wall; in a Knight + Mage party they read as hers (MG8 "Studio" 4). | as 7-3 | MAGE MG14 (item 4) |
+| [ ] | 7-5 | The Nova: the blue dashed ring growing to about 2.4 tiles in 0.2 s then holding faintly; its sound; PARRY! and the parry sound when it erases; a pad thump and a phone buzz even with nothing erased; the weapon panel's ALT glyph shaded after a cast, draining over 4 s, then lit with the ready ping; touch ALT reads `Nova` with the same shade; a teammate's ring shows too (MG8 "Studio" 5). | as 7-3 | MAGE MG14 (item 5) |
+| [ ] | 7-6 | A Shieldwall's guard broken, a lunging Jackal stopped and a cracked wall opened by the Nova; her first knock's card names the Arcane Nova; Riposte's wave and Mirror Cloak's returns after a Nova (MG8 "Studio" 6). | dev panel: floor 10+, Riposte / Mirror Cloak forced | MAGE MG14 (item 6) |
+| [ ] | 7-7 | No bow item (Piercing Arrows, Ballista, their duos) in her drafts, pedestals or vaults over a few floors; Riposte and Mirror Cloak are dealt. | as 7-3 | MAGE MG14 (item 7) |
+| [ ] | 7-8 | The playtest: a solo run as the Mage, a Knight + Archer + Mage party (session 2's server), the Daily as the Mage; notes into docs/MAGE.md, then the owner calls 2-12. | none | MAGE MG14 (playtest) |
+
 ## Not in this pass
 
 Tasks that no Studio session can close are in docs/OPEN_TASKS_TRIAGE.md as `issue` (unbuilt plans, leftover docs,

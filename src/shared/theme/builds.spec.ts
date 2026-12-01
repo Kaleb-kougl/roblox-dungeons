@@ -31,6 +31,7 @@ import {
 	BUILD_EFFECT_ROLES,
 	BUILD_STRING_KEYS,
 } from "./builds";
+import { runOf } from "./testing";
 
 const has = (list: ReadonlyArray<string>, id: string) => list.includes(id);
 const fixed1 = (n: number) => "%.1f".format(n);
@@ -80,10 +81,9 @@ describe("builds: contract", () => {
 	});
 
 	it("appends the four effect bullet visuals (required, placeholder neon in their effect colours; the ember a disc)", () => {
-		const n = BULLET_IDS.size();
-		const tail = new Array<string>();
-		for (let i = n - BUILD_BULLET_IDS.size(); i < n; i++) tail.push(BULLET_IDS[i]);
-		expect(tail).toEqual([...BUILD_BULLET_IDS]);
+		// in the list, together, in order (docs/CODEBASE_SCALE.md DX4: never pinned from the list's end; the Mage's
+		// missile, docs/MAGE.md MG8, follows them)
+		expect(runOf(BULLET_IDS, BUILD_BULLET_IDS)).toEqual([...BUILD_BULLET_IDS]);
 		BUILD_BULLET_IDS.forEach((id, k) => {
 			expect([id, has(REQUIRED_ASSET_IDS, id)]).toEqual([id, true]);
 			const v = PLACEHOLDER_VISUALS[id];

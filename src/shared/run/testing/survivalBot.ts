@@ -46,7 +46,7 @@ import {
 	type RoomScore,
 	type SimState,
 } from "shared/sim";
-import { buildEndlessRunConfig } from "../endless";
+import { buildEndlessRunConfig, type EndlessRunSetup } from "../endless";
 import { pickOffer } from "./buildOffers";
 import {
 	fighterFrame,
@@ -131,6 +131,16 @@ export interface SurvivalOptions {
 	 * that tick is stepped; `fight` says which (docs/SWORD_SPACING.md SP0's greedy fighter and its observer).
 	 */
 	readonly fighter?: SurvivalFighter;
+	/**
+	 * The run's setup (default: buildEndlessRunConfig(seed, 1, { characters: [who] }), or without characters for
+	 * "both"). docs/MAGE.md MG0's replay lock passes the Daily world's setup here.
+	 */
+	readonly setup?: EndlessRunSetup;
+	/**
+	 * Called once on the fresh state before tick 0 (docs/MAGE.md MG0's replay lock grants its builds and relics here,
+	 * as AR13's harnesses do with grantBuild).
+	 */
+	readonly prepare?: (s: SimState) => void;
 }
 
 /** A fight frame for survivalRun (SurvivalOptions.fighter): fighterFrame's arguments plus the kind of fight. */
@@ -226,10 +236,12 @@ function resolveGreedy(drv: Driver, rng: Rng): void {
 /** One survival run (file comment). */
 export function survivalRun(seed: number, who: TuneCharacter, options: SurvivalOptions): SurvivalRun {
 	const setup =
-		who === "both" ? buildEndlessRunConfig(seed, 1) : buildEndlessRunConfig(seed, 1, { characters: [who] });
+		options.setup ??
+		(who === "both" ? buildEndlessRunConfig(seed, 1) : buildEndlessRunConfig(seed, 1, { characters: [who] }));
 	const drv = new Driver(setup, seed, options.immortal === true);
 	drv.onStep = options.onStep;
 	const s = drv.state;
+	options.prepare?.(s);
 	const mode = fighterModeOf(who);
 	const mem = newFighterMemory();
 	const pickRng = new Rng(seed);

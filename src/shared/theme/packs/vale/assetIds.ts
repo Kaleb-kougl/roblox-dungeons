@@ -16,7 +16,10 @@
  * -taunt.png, plus one -outline.png per sheet (14 files). class.ranger (the Archer, docs/ARCHER.md AR12; built alone by
  * `node scripts/art/build-atlases.js --only class.ranger`): required ranger-idle / -run / -roll / -hit / -death.png,
  * optional ranger-attack1 / -attack2.png (the bow's stream and charged shot), plus one -outline.png per sheet (14
- * files; all 14 uploaded 2026-11-09); until the five required ones have IDs the Archer is the placeholder capsule. An enemy sheet's outline
+ * files; all 14 uploaded 2026-11-09); until the five required ones have IDs the Archer is the placeholder capsule.
+ * class.pyromancer (the Mage, docs/MAGE.md MG10; `--only class.pyromancer`): the same seven sheets as pyromancer-*.png,
+ * each with -outline and -dye (21 files, all uploaded 2026-11-30); bullets-3.png (her missile, MG8) the same day.
+ * An enemy sheet's outline
  * (swarmer-move-outline.png, swarmer-death-outline.png) adds the baked rim once its ID is here; without it the set still
  * switches, rimless.
  * An image switches once its file has one. Re-upload (and paste the new ID) whenever `art:build` changes a PNG.
@@ -390,6 +393,27 @@ export const VALE_ASSET_IDS: Readonly<Record<string, RobloxAssetId>> = {
 	"ranger-roll.png": "rbxassetid://128683520092482",
 	"ranger-run-outline.png": "rbxassetid://71973016283729",
 	"ranger-run.png": "rbxassetid://86548765714980",
+	"pyromancer-attack1.png": "rbxassetid://112145038866576",
+	"pyromancer-attack1-dye.png": "rbxassetid://95267819296949",
+	"pyromancer-attack1-outline.png": "rbxassetid://105045906317564",
+	"pyromancer-attack2.png": "rbxassetid://89180407105975",
+	"pyromancer-attack2-dye.png": "rbxassetid://97297271873624",
+	"pyromancer-attack2-outline.png": "rbxassetid://72281324350094",
+	"pyromancer-death.png": "rbxassetid://73277978972283",
+	"pyromancer-death-dye.png": "rbxassetid://137819041289243",
+	"pyromancer-death-outline.png": "rbxassetid://125003408461299",
+	"pyromancer-hit.png": "rbxassetid://116266974518068",
+	"pyromancer-hit-dye.png": "rbxassetid://101407119889463",
+	"pyromancer-hit-outline.png": "rbxassetid://139161331939320",
+	"pyromancer-idle.png": "rbxassetid://116401603096463",
+	"pyromancer-idle-dye.png": "rbxassetid://104537347257920",
+	"pyromancer-idle-outline.png": "rbxassetid://83394276879384",
+	"pyromancer-roll.png": "rbxassetid://109896312210573",
+	"pyromancer-roll-dye.png": "rbxassetid://128125949075381",
+	"pyromancer-roll-outline.png": "rbxassetid://102006166786227",
+	"pyromancer-run.png": "rbxassetid://108717845409981",
+	"pyromancer-run-dye.png": "rbxassetid://110664917814923",
+	"pyromancer-run-outline.png": "rbxassetid://130778033531015",
 	"reaper-attack-outline.png": "rbxassetid://95992799302634",
 	"reaper-attack.png": "rbxassetid://81078161742843",
 	"reaper-body-outline.png": "rbxassetid://130853749528261",
@@ -637,6 +661,7 @@ export const VALE_ASSET_IDS: Readonly<Record<string, RobloxAssetId>> = {
 	"chainhook-death.png": "rbxassetid://119305560778614",
 	"pyrekeeper-death.png": "rbxassetid://110438728889861",
 	"bullets-2.png": "rbxassetid://115441648353626",
+	"bullets-3.png": "rbxassetid://113021176853215",
 	"bulwark-death-outline.png": "rbxassetid://123106695134496",
 	"chainhook-move.png": "rbxassetid://126460734244096",
 	"chainhook-body-outline.png": "rbxassetid://118517695487902",

@@ -132,6 +132,15 @@ describe("topUpOfferNow: a press acts on the wallet as it is now", () => {
 		expect(topUpOfferNow(fake("0;character.archer:1"), ARCHER_CARD, SILVER_PACKS)).toBe(undefined);
 	});
 
+	it("docs/MAGE.md MG6: the Mage's card at 500 Silver: a Chest; owned or affordable: none; the Archer's card stays hers", () => {
+		const MAGE_CARD = { itemId: "character.mage", level: 1, from: "characterCard" } as const;
+		expect(topUpOfferNow(fake("500"), MAGE_CARD, SILVER_PACKS)?.packId).toBe("chest");
+		expect(topUpOfferNow(fake("500"), MAGE_CARD, SILVER_PACKS)?.target).toEqual(MAGE_CARD);
+		expect(topUpOfferNow(fake("1200"), MAGE_CARD, SILVER_PACKS)).toBe(undefined);
+		expect(topUpOfferNow(fake("0;character.mage:1"), MAGE_CARD, SILVER_PACKS)).toBe(undefined);
+		expect(topUpOfferNow(fake("0;character.mage:1"), ARCHER_CARD, SILVER_PACKS)?.packId).toBe("purse");
+	});
+
 	it("an Armory item toward its next level only: Vigor II at 0 Silver with Vigor I owned", () => {
 		const owned = fake("0;vigor:1");
 		expect(topUpOfferNow(owned, VIGOR_2, SILVER_PACKS)?.target).toEqual(VIGOR_2);

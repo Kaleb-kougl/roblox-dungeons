@@ -52,8 +52,11 @@ describe("armory: rows", () => {
 			["deepFlask", 3],
 			["plating", 5],
 		]);
-		expect(armoryRows("unlocks", poor).map((r) => r.itemId)).toEqual(["character.archer"]);
-		// docs/COSMETICS.md CS4: the Cosmetics tab holds every cosmetic (shared/cosmetics COSMETIC_ITEMS)
+		// docs/MAGE.md MG7: the Mage's unlock (1,200) after the Archer's (300).
+		expect(armoryRows("unlocks", poor).map((r) => r.itemId)).toEqual(["character.archer", "character.mage"]);
+		// docs/COSMETICS.md CS4: the Cosmetics tab holds every cosmetic (shared/cosmetics COSMETIC_ITEMS), the Mage's
+		// dyes included (docs/MAGE.md MG7)
+		expect(COSMETIC_ITEMS.some((it) => it.slot === "dye.mage")).toBe(true);
 		expect(armoryRows("cosmetics", poor).size()).toBe(COSMETIC_ITEMS.size());
 		expect([...ARMORY_TABS]).toEqual(["upgrades", "unlocks", "cosmetics"]);
 	});
@@ -97,7 +100,13 @@ describe("armory: rows", () => {
 		const last = rows[rows.size() - 1];
 		expect([last.itemId, last.state, last.price]).toEqual(["vigor", "maxed", undefined]);
 		expect(armoryPips(last)).toEqual([true, true]);
-		const archer = armoryRows("unlocks", st)[0];
+		// docs/MAGE.md MG7: the Mage's unlock (affordable) before the owned Archer's
+		const unlocks = armoryRows("unlocks", st);
+		expect(unlocks.map((r) => [r.itemId, r.state])).toEqual([
+			["character.mage", "affordable"],
+			["character.archer", "owned"],
+		]);
+		const archer = unlocks[1];
 		expect([archer.state, armoryPips(archer).size()]).toEqual(["owned", 0]);
 		expect(armoryDetail(archer, s).buy).toBe("none");
 		expect(armoryDetail(archer, s).price).toBe("Owned");
@@ -138,9 +147,19 @@ describe("armory: rows", () => {
 
 describe("armory: the detail", () => {
 	it("exact effect lines per character, from the traits (Knight 2 -> 2 1/2, Archer 1 1/2 -> 2), top level `now`", () => {
-		expect(armoryEffectLines("vigor", 0, 2, s)).toEqual(["Knight 2 -> 2 1/2", "Archer 1 1/2 -> 2"]);
-		expect(armoryEffectLines("vigor", 1, 2, s)).toEqual(["Knight 2 1/2 -> 3", "Archer 2 -> 2 1/2"]);
-		expect(armoryEffectLines("vigor", 2, 2, s)).toEqual(["Knight 3", "Archer 2 1/2"]);
+		// docs/MAGE.md MG7: the Mage's line too (her 1 1/2 hearts, MGD3)
+		expect(armoryEffectLines("vigor", 0, 2, s)).toEqual([
+			"Knight 2 -> 2 1/2",
+			"Archer 1 1/2 -> 2",
+			"Mage 1 1/2 -> 2",
+		]);
+		expect(armoryEffectLines("vigor", 1, 2, s)).toEqual([
+			"Knight 2 1/2 -> 3",
+			"Archer 2 -> 2 1/2",
+			"Mage 2 -> 2 1/2",
+		]);
+		expect(armoryEffectLines("vigor", 2, 2, s)).toEqual(["Knight 3", "Archer 2 1/2", "Mage 2 1/2"]);
+		expect(armoryEffectLines("character.mage", 0, 1, s)).toEqual([]);
 		expect(armoryEffectLines("deepFlask", 0, 2, s)).toEqual(["Flask 3 -> 4"]);
 		expect(armoryEffectLines("plating", 0, 1, s)).toEqual(["Armor 0 -> 1"]);
 		expect(armoryEffectLines("prospector", 1, 4, s)).toEqual(["Silver +5 % -> +10 %"]);
@@ -173,8 +192,10 @@ describe("armory: the detail", () => {
 describe("armory: the main menu badge, the hold, the upgrades line", () => {
 	it("the badge: an affordable next level not seen in the Armory yet", () => {
 		const st = fake("90");
-		// docs/COSMETICS.md CS4: tier 2 cosmetics (80) are affordable too, after the upgrades (catalogue order)
+		// docs/COSMETICS.md CS4: tier 2 cosmetics (80) are affordable too, after the upgrades (catalogue order); the
+		// Mage's among them (docs/MAGE.md MG7)
 		const tier2 = COSMETIC_ITEMS.filter((c) => c.tier <= 2).map((c) => `${c.id}:1`);
+		expect(tier2.some((k) => k.find("dye.mage", 1, true)[0] !== undefined)).toBe(true);
 		expect(affordableKeys(st)).toEqual(["vigor:1", "prospector:1", ...tier2]);
 		expect(armoryBadge(st, [])).toBe(true);
 		expect(armoryBadge(st, affordableKeys(st))).toBe(false);

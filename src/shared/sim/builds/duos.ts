@@ -13,7 +13,12 @@
  *   buildsOnArrowHit(ctx, a, i, payload, passing)   combat.ts, after each actor a player bullet damages (`passing`:
  *                                   a piercing bullet that flies on). For bow arrows:
  *                                   Storm Blade (Chain Spark + Swift Strikes): the hit counts in `bigHits`; every
- *                                   STORM_BLADE_ARROW_HITS-th queues a spark from the enemy hit.
+ *                                   STORM_BLADE_ARROW_HITS-th queues a spark from the enemy hit. A wand missile's hit
+ *                                   (docs/MAGE.md MG4: wandData.ts isWandMissile; Flurry's triples are missiles, the
+ *                                   Nova's Mirror Cloak reflections and the wand-held Ember Wake ring are not) counts
+ *                                   the same way in the same `bigHits` (only a wand carrier fires missiles, and no
+ *                                   loadout carries the bow and the wand, so the Knight's and the Archer's counts and
+ *                                   hashes are unchanged).
  *                                   Conductor (Chain Spark + Piercing Arrows): a passing arrow queues a one-hop spark
  *                                   from the enemy it passed through.
  *   stormBladeFinisher(ctx, first)  ./evolutions.ts buildsOnFinisher (sword.ts): a finisher that hit (`first`: the
@@ -68,6 +73,7 @@ import type { ActorState } from "../combat/actors/types";
 import type { BowData } from "../combat/weapons/defs/bow";
 import { BulletKind, BulletPayload } from "../combat/patterns";
 import { weaponAt, weaponIndex } from "../combat/weapons/registry";
+import { isWandMissile } from "../combat/weapons/defs/wandData";
 import { playerBulletOwner } from "../party";
 import { ROLL_TICKS } from "../playerData";
 import { SIM_HZ } from "../units";
@@ -230,15 +236,22 @@ export function buildsOnArrowHit(
 	const conduct = passing && hasDuo(p, Duo.CONDUCTOR);
 	if ((!storm && !conduct) || buildPlayerLeft(ctx.state, owner)) return;
 	const v = ctx.combat.playerBullets.velocityAt(i);
-	if (bowArrowLife(payload, v.x, v.z) < 0) return;
-	if (storm) {
-		p.bigHits += 1;
-		if (p.bigHits >= STORM_BLADE_ARROW_HITS) {
-			p.bigHits -= STORM_BLADE_ARROW_HITS;
-			queueSpark(ctx, Duo.STORM_BLADE, owner, a);
-		}
+	if (bowArrowLife(payload, v.x, v.z) < 0) {
+		// docs/MAGE.md MG4: Storm Blade counts the wand's missiles too (never Conductor: missiles never pierce).
+		if (storm && isWandMissile(payload, v.x, v.z)) stormBladeHit(ctx, p, owner, a);
+		return;
 	}
+	if (storm) stormBladeHit(ctx, p, owner, a);
 	if (conduct) queueSpark(ctx, Duo.CONDUCTOR, owner, a);
+}
+
+/** Storm Blade: `owner`'s arrow or missile hit on `a` counts in `bigHits`; every STORM_BLADE_ARROW_HITS-th sparks. */
+function stormBladeHit(ctx: SimCtx, p: BuildPlayerState, owner: number, a: Readonly<ActorState>): void {
+	p.bigHits += 1;
+	if (p.bigHits >= STORM_BLADE_ARROW_HITS) {
+		p.bigHits -= STORM_BLADE_ARROW_HITS;
+		queueSpark(ctx, Duo.STORM_BLADE, owner, a);
+	}
 }
 
 /** Scratch proc for Storm Blade and Chain Reaction (never re-entered: chainSpark / volatileBurst only queue procs). */

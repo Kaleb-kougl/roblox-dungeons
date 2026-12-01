@@ -34,7 +34,7 @@
  *        b. Soul Swarm steering: every live SOUL_SWARM shard turns toward the nearest living enemy within
  *           SOUL_SWARM_RANGE of it (never the actor it last pierced): v' = |v| x normalize(v / |v| + SOUL_SWARM_TURN x d),
  *           d the unit direction to the target (sqrt only); BulletSimulation.setVelocity. At most atan(SOUL_SWARM_TURN)
- *           of turn per tick
+ *           of turn per tick. The rule is combat/steer.ts steerToward (docs/MAGE.md MG2: shared with the wand's missiles)
  *        c. novas, players in index order: Overflowing (Deep Flask III) on the drink tick (flaskTicks ===
  *           FLASK_USE_TICKS), radius OVERFLOWING_NOVA_RADIUS; then Bulwark (Warding III), one per pending armor break
  *           (bulwarkPending), BULWARK_NOVA_RADIUS. A nova is melee.ts sweepArc around the player, full circle
@@ -86,7 +86,8 @@ import {
 	THRILL_SEEKER_GRAZES,
 	THRILL_SEEKER_RING,
 } from "./effectsData";
-import { NO_SKIP_ID, fireAimedVolley, fireEffect, nearestEnemy } from "./effects";
+import { NO_SKIP_ID, fireAimedVolley, fireEffect } from "./effects";
+import { steerToward } from "../combat/steer";
 import { buildPlayerLeft, buildPlayerStateAt, isEvolved, pushFlurry } from "./hooks";
 import { stormBladeFinisher } from "./duos";
 import { fullHeartBeam } from "./fullHeart";
@@ -207,26 +208,12 @@ const steerExclude: number[] = [];
 function steerVisit(i: number, pos: Readonly<Vec3>, payload: number): boolean {
 	if (BulletPayload.get(payload, "kind") !== BulletKind.SHARD) return false;
 	if (sourceEffect(BulletPayload.get(payload, "source")) !== BuildEffect.SOUL_SWARM) return false;
-	const ctx = steerCtx!;
 	steerExclude.clear();
 	const lastHit = BulletPayload.get(payload, "lastHit");
 	if (lastHit > 0) steerExclude.push(lastHit - 1);
-	const k = nearestEnemy(ctx, pos.x, pos.z, SOUL_SWARM_RANGE2, NO_SKIP_ID, steerExclude);
+	// docs/MAGE.md MG2: the rule moved to combat/steer.ts (shared with the wand's missiles), unchanged.
+	steerToward(steerCtx!, i, pos, SOUL_SWARM_TURN, SOUL_SWARM_RANGE2, steerExclude);
 	steerExclude.clear();
-	if (k < 0) return false;
-	const sim = ctx.combat.playerBullets;
-	const v = sim.velocityAt(i);
-	const speed = math.sqrt(v.x * v.x + v.z * v.z);
-	const a = ctx.actors[k];
-	const dx = a.x - pos.x;
-	const dz = a.z - pos.z;
-	const d = math.sqrt(dx * dx + dz * dz);
-	if (!(speed > 0) || !(d > 0)) return false;
-	const ux = v.x / speed + SOUL_SWARM_TURN * (dx / d);
-	const uz = v.z / speed + SOUL_SWARM_TURN * (dz / d);
-	const u = math.sqrt(ux * ux + uz * uz);
-	if (!(u > 0)) return false;
-	sim.setVelocity(i, (ux / u) * speed, (uz / u) * speed);
 	return false;
 }
 

@@ -91,6 +91,10 @@
 		"note": "Per-character version of \"bestiary.secret.crack\": shown instead of it when the local player plays the Archer (the character with the bow: a stream of arrows and a charged shot). Same style and terms as \"bestiary.secret.crack\", but it names a charged arrow (the bow's held, fully charged shot) instead of a finishing blow. Base line's note: First-time card the first time the player hits a cracked wall that hides a secret room and it only knocks; it says what can break it, never where. The enemy and boon names must be the same words as enemy.charger.name and boon.wrecker.name.",
 		"max": 100
 	},
+	"bestiary.secret.crack.mage": {
+		"note": "Per-character version of \"bestiary.secret.crack\": shown instead of it when the local player plays the Mage (the character with the wand: slow homing arcane missiles and the Arcane Nova, a ring around her on a cooldown). Same style and terms as \"bestiary.secret.crack\", but it names an Arcane Nova (her ring spell; her missiles only knock) instead of a finishing blow. Base line's note: First-time card the first time the player hits a cracked wall that hides a secret room and it only knocks; it says what can break it, never where. The enemy and boon names must be the same words as enemy.charger.name and boon.wrecker.name.",
+		"max": 100
+	},
 	"bestiary.slime": {
 		"note": "First-sighting toast, shown once per account (top centre, during combat) the first time the player meets the Ooze (enemy.slime.name). Format \"Name: short survival tip\"; the name before the colon must be the same word as that name string. Brief, direct, second person."
 	},
@@ -147,6 +151,9 @@
 	},
 	"boon.bastion.desc.archer": {
 		"note": "Per-character version of \"boon.bastion.desc\": shown instead of it when the local player plays the Archer (the character with the bow (a stream of arrows and a charged shot) and a longer roll). Same style and terms as \"boon.bastion.desc\"; keep numbers exactly. Base line's note: Effect line of the boon \"Bastion\" on its draft card (wraps over two or three lines of a 240 px card) and in the build list. Terse game-rules style: keep numbers, % and units (\"s\" = seconds) exactly. A \"heart\" is one unit of health; \"combo\" the kill-streak multiplier; \"graze\" a bullet skimming past without hitting. An armor \"pip\" is one unit of armor that absorbs a whole hit; the \"guard\" is the sword's block; a \"brace\" is Bastion restoring a pip once a room's guards and rolls have stopped 10 bullets."
+	},
+	"boon.bastion.desc.mage": {
+		"note": "Per-character version of \"boon.bastion.desc\": shown instead of it when the local player plays the Mage (the character with the wand: slow homing arcane missiles that burst, and the Arcane Nova, a ring cast around her on a 4 s cooldown that erases the enemy bullets in it and counts as her guard). Same style and terms as \"boon.bastion.desc\"; keep numbers exactly; \"Arcane Nova\" must be the same words as in character.mage.line.2. Base line's note: Effect line of the boon \"Bastion\" on its draft card (wraps over two or three lines of a 240 px card) and in the build list. Terse game-rules style: keep numbers, % and units (\"s\" = seconds) exactly. A \"heart\" is one unit of health; \"combo\" the kill-streak multiplier; \"graze\" a bullet skimming past without hitting. An armor \"pip\" is one unit of armor that absorbs a whole hit; the \"guard\" is the sword's block; a \"brace\" is Bastion restoring a pip once a room's guards and rolls have stopped 10 bullets. An \"omni-guard\" is a guard that covers every direction (a full ring around the player)."
 	},
 	"boon.bastion.icon": {
 		"note": "Icon label of the boon \"Bastion\": 3-letter abbreviation drawn inside a tiny 26 px icon square (12 px text) in the owned-items row and the build list. Use at most 3 Latin letters, or 1-2 characters in Chinese / Japanese / Korean / Thai / Hindi / Arabic; any short, recognisable abbreviation of the name works (it doesn't have to match the English letters).",
@@ -351,11 +358,17 @@
 	"boon.riposte.desc": {
 		"note": "Effect line of the boon \"Riposte\" on its draft card (wraps over two or three lines of a 240 px card) and in the build list. Terse game-rules style: keep numbers, % and units (\"s\" = seconds) exactly. A \"heart\" is one unit of health; \"combo\" the kill-streak multiplier; \"graze\" a bullet skimming past without hitting. The \"guard\" is the sword's block; a \"counter-wave\" is a crescent of force that rolls out from the player when a guard ends."
 	},
+	"boon.riposte.desc.mage": {
+		"note": "Per-character version of \"boon.riposte.desc\": shown instead of it when the local player plays the Mage (the character with the wand: slow homing arcane missiles that burst, and the Arcane Nova, a ring cast around her on a 4 s cooldown that erases the enemy bullets in it and counts as her guard). Same style and terms as \"boon.riposte.desc\"; keep numbers exactly; \"Arcane Nova\" must be the same words as in character.mage.line.2. Base line's note: Effect line of the boon \"Riposte\" on its draft card (wraps over two or three lines of a 240 px card) and in the build list. Terse game-rules style: keep numbers, % and units (\"s\" = seconds) exactly. A \"heart\" is one unit of health; \"combo\" the kill-streak multiplier; \"graze\" a bullet skimming past without hitting. The \"guard\" is the sword's block; a \"counter-wave\" is a crescent of force that rolls out from the player when a guard ends."
+	},
 	"boon.riposte.desc.2": {
 		"note": "Effect line of the boon \"Riposte\" at level II (shown on its Upgrade draft card, with the level I line under it as \"was: ...\"). Same terse style as boon.riposte.desc; keep numbers exactly."
 	},
 	"boon.riposte.evo.desc": {
 		"note": "Effect line of \"Counterstrike\", the evolved form of the boon \"Riposte\" (Evolution draft card, build list). Terse game-rules style; keep numbers exactly. A \"nova\" is a burst that wipes nearby enemy bullets; \"sparks\" are small projectiles. The \"guard\" is the sword's block; a \"counter-wave\" is a crescent of force that rolls out from the player when a guard ends."
+	},
+	"boon.riposte.evo.desc.mage": {
+		"note": "Per-character version of \"boon.riposte.evo.desc\": shown instead of it when the local player plays the Mage (the character with the wand: slow homing arcane missiles that burst, and the Arcane Nova, a ring cast around her on a 4 s cooldown that erases the enemy bullets in it and counts as her guard). Same style and terms as \"boon.riposte.evo.desc\"; keep numbers exactly; \"Arcane Nova\" must be the same words as in character.mage.line.2. Base line's note: Effect line of \"Counterstrike\", the evolved form of the boon \"Riposte\" (Evolution draft card, build list). Terse game-rules style; keep numbers exactly. A \"nova\" is a burst that wipes nearby enemy bullets; \"sparks\" are small projectiles. The \"guard\" is the sword's block; a \"counter-wave\" is a crescent of force that rolls out from the player when a guard ends."
 	},
 	"boon.riposte.evo.name": {
 		"note": "Name of the evolved form of the boon \"Riposte\" (at level III it turns into this stronger version; effect: \"Blocking 5+ fires projectiles back\"). Shown on the Evolution draft card and in toasts. Short and dramatic, title case; glossary term.",
@@ -443,6 +456,9 @@
 	},
 	"boon.swiftStrikes.evo.desc.archer": {
 		"note": "Per-character version of \"boon.swiftStrikes.evo.desc\": shown instead of it when the local player plays the Archer (the character with the bow (a stream of arrows and a charged shot) and a longer roll). Same style and terms as \"boon.swiftStrikes.evo.desc\"; keep numbers exactly. Base line's note: Effect line of \"Flurry\", the evolved form of the boon \"Swift Strikes\" (Evolution draft card, build list). Terse game-rules style; keep numbers exactly. A \"nova\" is a burst that wipes nearby enemy bullets; \"sparks\" are small projectiles."
+	},
+	"boon.swiftStrikes.evo.desc.mage": {
+		"note": "Per-character version of \"boon.swiftStrikes.evo.desc\": shown instead of it when the local player plays the Mage (the character with the wand: slow homing arcane missiles that burst, and the Arcane Nova, a ring cast around her on a 4 s cooldown that erases the enemy bullets in it and counts as her guard). Same style and terms as \"boon.swiftStrikes.evo.desc\"; keep numbers exactly; \"Arcane Nova\" must be the same words as in character.mage.line.2. Base line's note: Effect line of \"Flurry\", the evolved form of the boon \"Swift Strikes\" (Evolution draft card, build list). Terse game-rules style; keep numbers exactly. A \"nova\" is a burst that wipes nearby enemy bullets; \"sparks\" are small projectiles."
 	},
 	"boon.swiftStrikes.evo.name": {
 		"note": "Name of the evolved form of the boon \"Swift Strikes\" (at level III it turns into this stronger version; effect: \"40% faster; finishers release a crescent of projectiles\"). Shown on the Evolution draft card and in toasts. Short and dramatic, title case; glossary term.",
@@ -601,6 +617,14 @@
 		"note": "Character screen: the second summary line on the Archer's card. The Archer's dodge roll goes farther and protects a little longer than the Knight's (\"better agility\"), but it has one heart less (\"less sturdy\"). One short sentence.",
 		"max": 40
 	},
+	"character.mage.line.1": {
+		"note": "Character screen: the first of two summary lines on the Mage's card, under the name, in the style of the Knight's \"Sword: a three-hit combo.\". The Mage's wand fires slow arcane (blue magic) missiles that curve toward the nearest enemy and burst in a small splash when they hit; keep \"Wand\" as the weapon's name (weapon.wand.name) and \"arcane\" as the magic's kind. One short sentence.",
+		"max": 56
+	},
+	"character.mage.line.2": {
+		"note": "Character screen: the second summary line on the Mage's card, in the style of the Knight's \"Guard blocks bullets.\". \"Arcane Nova\" is the name of her alternate attack (the same name as touch.alt.nova's spell): a ring of arcane magic around her on a cooldown that erases the enemy bullets inside it. One short sentence.",
+		"max": 48
+	},
 	"character.knight.line.1": {
 		"note": "Character screen: the first of two summary lines on the Knight's card, under the name. The Knight fights with a sword whose combo is three swings; keep \"Sword\" as the weapon's name. One short sentence.",
 		"max": 40
@@ -621,7 +645,7 @@
 		"note": "Character class name: a sword-fighter who uses curses. Title case. Reserved: required by the theme contract inherited from the original web build, but not shown in the current Roblox build; translate it as a plain name anyway."
 	},
 	"class.pyromancer.name": {
-		"note": "Character class name: a fire mage. Title case. Reserved: required by the theme contract inherited from the original web build, but not shown in the current Roblox build; translate it as a plain name anyway."
+		"note": "Name of the Mage, a playable character (docs/MAGE.md): a spellcaster with a wand who fires homing magic missiles and casts an arcane nova. Shown on the character screen's card, in the lobby and on the run-over panel. Title case; one word."
 	},
 	"class.ranger.name": {
 		"note": "Name of the Archer, a playable character: a scout with a bow and a longer dodge roll. Shown on the character screen's card, in the lobby and on the run-over panel. Title case; one word."
@@ -779,6 +803,14 @@
 	},
 	"codex.requires.knight": {
 		"note": "Codex screen (the Codex (a collection book on the main menu listing every boon, evolution, duo, relic, curse, boost, enemy, champion affix and boss; each entry starts unknown, becomes seen when it first shows up and found when the player first takes, picks up or defeats it)), detail panel: tag on an entry only the Knight (the sword character, character.knight.*) can find. \"Only for the Knight.\"",
+		"max": 18
+	},
+	"codex.requires.knight.mage": {
+		"note": "Codex screen (the Codex (a collection book on the main menu listing every boon, evolution, duo, relic, curse, boost, enemy, champion affix and boss; each entry starts unknown, becomes seen when it first shows up and found when the player first takes, picks up or defeats it)), detail panel: tag on an entry only the Knight (the sword character) and the Mage (the wand character) can find, not the Archer. \"Only for the Knight and the Mage.\"",
+		"max": 24
+	},
+	"codex.requires.mage": {
+		"note": "Codex screen (the Codex (a collection book on the main menu listing every boon, evolution, duo, relic, curse, boost, enemy, champion affix and boss; each entry starts unknown, becomes seen when it first shows up and found when the player first takes, picks up or defeats it)), detail panel: tag on an entry only the Mage (the wand character, character.mage.*) can find. \"Only for the Mage.\"",
 		"max": 18
 	},
 	"codex.state.found": {
@@ -1271,6 +1303,9 @@
 	"duo.citadel.desc.archer": {
 		"note": "Per-character version of \"duo.citadel.desc\": shown instead of it when the local player plays the Archer (the character with the bow (a stream of arrows and a charged shot) and a longer roll). Same style and terms as \"duo.citadel.desc\"; keep numbers exactly. Base line's note: Effect line of the Duo boon \"Citadel\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of projectiles. An armor \"pip\" is one unit of armor that absorbs a whole hit; the \"guard\" is the sword's block; a \"brace\" is Bastion restoring a pip once a room's guards and rolls have stopped 10 bullets."
 	},
+	"duo.citadel.desc.mage": {
+		"note": "Per-character version of \"duo.citadel.desc\": shown instead of it when the local player plays the Mage (the character with the wand: slow homing arcane missiles that burst, and the Arcane Nova, a ring cast around her on a 4 s cooldown that erases the enemy bullets in it and counts as her guard). Same style and terms as \"duo.citadel.desc\"; keep numbers exactly; \"Arcane Nova\" must be the same words as in character.mage.line.2. Base line's note: Effect line of the Duo boon \"Citadel\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of projectiles. An armor \"pip\" is one unit of armor that absorbs a whole hit; the \"guard\" is the sword's block; a \"brace\" is Bastion restoring a pip once a room's guards and rolls have stopped 10 bullets."
+	},
 	"duo.citadel.icon": {
 		"note": "Icon label of the Duo boon \"Citadel\": 3-letter abbreviation drawn inside a tiny 26 px icon square (12 px text) in the owned-items row and the build list. Use at most 3 Latin letters, or 1-2 characters in Chinese / Japanese / Korean / Thai / Hindi / Arabic; any short, recognisable abbreviation of the name works (it doesn't have to match the English letters).",
 		"max": 3
@@ -1331,6 +1366,9 @@
 	},
 	"duo.fullHeart.desc.knight": {
 		"note": "Per-character version of \"duo.fullHeart.desc\": shown instead of it when the local player plays the Knight (the character with the sword (combo, finishers, the guard that blocks bullets)). Same style and terms as \"duo.fullHeart.desc\"; keep numbers exactly. Base line's note: Effect line of the Duo boon \"Full Heart\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of projectiles. An armor \"pip\" is one unit of armor; the \"guard\" is the sword's block; a \"brace\" is Bastion restoring a pip once a room's guards and rolls have stopped 10 bullets; a \"charged arrow\" is the bow's heavy shot; \"pieces\" are breakable crates and barrels; a \"finisher\" is the sword combo's third, strongest swing; \"combo\" the kill-streak multiplier."
+	},
+	"duo.fullHeart.desc.mage": {
+		"note": "Per-character version of \"duo.fullHeart.desc\": shown instead of it when the local player plays the Mage (the character with the wand: slow homing arcane missiles that burst, and the Arcane Nova, a ring cast around her on a 4 s cooldown that erases the enemy bullets in it and counts as her guard). Same style and terms as \"duo.fullHeart.desc\"; keep numbers exactly; \"Arcane Nova\" must be the same words as in character.mage.line.2. Base line's note: Effect line of the Duo boon \"Full Heart\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of projectiles. An armor \"pip\" is one unit of armor; the \"guard\" is the sword's block; a \"brace\" is Bastion restoring a pip once a room's guards and rolls have stopped 10 bullets; a \"charged arrow\" is the bow's heavy shot; \"pieces\" are breakable crates and barrels; a \"finisher\" is the sword combo's third, strongest swing; \"combo\" the kill-streak multiplier."
 	},
 	"duo.fullHeart.icon": {
 		"note": "Icon label of the Duo boon \"Full Heart\": 3-letter abbreviation drawn inside a tiny 26 px icon square (12 px text) in the owned-items row and the build list. Use at most 3 Latin letters, or 1-2 characters in Chinese / Japanese / Korean / Thai / Hindi / Arabic; any short, recognisable abbreviation of the name works (it doesn't have to match the English letters).",
@@ -1409,6 +1447,9 @@
 	"duo.stillwater.desc": {
 		"note": "Effect line of the Duo boon \"Stillwater\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of projectiles. An armor \"pip\" is one unit of armor; the \"guard\" is the sword's block; a \"brace\" is Bastion restoring a pip once a room's guards and rolls have stopped 10 bullets; a \"charged arrow\" is the bow's heavy shot; \"pieces\" are breakable crates and barrels; a \"finisher\" is the sword combo's third, strongest swing; \"combo\" the kill-streak multiplier."
 	},
+	"duo.stillwater.desc.mage": {
+		"note": "Per-character version of \"duo.stillwater.desc\": shown instead of it when the local player plays the Mage (the character with the wand: slow homing arcane missiles that burst, and the Arcane Nova, a ring cast around her on a 4 s cooldown that erases the enemy bullets in it and counts as her guard). Same style and terms as \"duo.stillwater.desc\"; keep numbers exactly; \"Arcane Nova\" must be the same words as in character.mage.line.2. Base line's note: Effect line of the Duo boon \"Stillwater\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of projectiles. An armor \"pip\" is one unit of armor; the \"guard\" is the sword's block; a \"brace\" is Bastion restoring a pip once a room's guards and rolls have stopped 10 bullets; a \"charged arrow\" is the bow's heavy shot; \"pieces\" are breakable crates and barrels; a \"finisher\" is the sword combo's third, strongest swing; \"combo\" the kill-streak multiplier."
+	},
 	"duo.stillwater.icon": {
 		"note": "Icon label of the Duo boon \"Stillwater\": 3-letter abbreviation drawn inside a tiny 26 px icon square (12 px text) in the owned-items row and the build list. Use at most 3 Latin letters, or 1-2 characters in Chinese / Japanese / Korean / Thai / Hindi / Arabic; any short, recognisable abbreviation of the name works (it doesn't have to match the English letters).",
 		"max": 3
@@ -1437,6 +1478,9 @@
 	"duo.stormBlade.desc.knight": {
 		"note": "Per-character version of \"duo.stormBlade.desc\": shown instead of it when the local player plays the Knight (the character with the sword (combo, finishers, the guard that blocks bullets)). Same style and terms as \"duo.stormBlade.desc\"; keep numbers exactly. Base line's note: Effect line of the Duo boon \"Storm Blade\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of projectiles."
 	},
+	"duo.stormBlade.desc.mage": {
+		"note": "Per-character version of \"duo.stormBlade.desc\": shown instead of it when the local player plays the Mage (the character with the wand: slow homing arcane missiles that burst, and the Arcane Nova, a ring cast around her on a 4 s cooldown that erases the enemy bullets in it and counts as her guard). Same style and terms as \"duo.stormBlade.desc\"; keep numbers exactly; \"Arcane Nova\" must be the same words as in character.mage.line.2. Base line's note: Effect line of the Duo boon \"Storm Blade\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of projectiles."
+	},
 	"duo.stormBlade.icon": {
 		"note": "Icon label of the Duo boon \"Storm Blade\": 3-letter abbreviation drawn inside a tiny 26 px icon square (12 px text) in the owned-items row and the build list. Use at most 3 Latin letters, or 1-2 characters in Chinese / Japanese / Korean / Thai / Hindi / Arabic; any short, recognisable abbreviation of the name works (it doesn't have to match the English letters).",
 		"max": 3
@@ -1458,6 +1502,9 @@
 	},
 	"duo.thunderGuard.desc": {
 		"note": "Effect line of the Duo boon \"Thunder Guard\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of projectiles. An armor \"pip\" is one unit of armor; the \"guard\" is the sword's block; a \"brace\" is Bastion restoring a pip once a room's guards and rolls have stopped 10 bullets; a \"charged arrow\" is the bow's heavy shot; \"pieces\" are breakable crates and barrels; a \"finisher\" is the sword combo's third, strongest swing; \"combo\" the kill-streak multiplier."
+	},
+	"duo.thunderGuard.desc.mage": {
+		"note": "Per-character version of \"duo.thunderGuard.desc\": shown instead of it when the local player plays the Mage (the character with the wand: slow homing arcane missiles that burst, and the Arcane Nova, a ring cast around her on a 4 s cooldown that erases the enemy bullets in it and counts as her guard). Same style and terms as \"duo.thunderGuard.desc\"; keep numbers exactly; \"Arcane Nova\" must be the same words as in character.mage.line.2. Base line's note: Effect line of the Duo boon \"Thunder Guard\" on its draft card (wraps) and in the build list. Terse game-rules style; keep numbers exactly. \"Embers\" here are burning patches on the floor; a \"spark\" jumps between enemies; a \"burst\" is a ring of projectiles. An armor \"pip\" is one unit of armor; the \"guard\" is the sword's block; a \"brace\" is Bastion restoring a pip once a room's guards and rolls have stopped 10 bullets; a \"charged arrow\" is the bow's heavy shot; \"pieces\" are breakable crates and barrels; a \"finisher\" is the sword combo's third, strongest swing; \"combo\" the kill-streak multiplier."
 	},
 	"duo.thunderGuard.icon": {
 		"note": "Icon label of the Duo boon \"Thunder Guard\": 3-letter abbreviation drawn inside a tiny 26 px icon square (12 px text) in the owned-items row and the build list. Use at most 3 Latin letters, or 1-2 characters in Chinese / Japanese / Korean / Thai / Hindi / Arabic; any short, recognisable abbreviation of the name works (it doesn't have to match the English letters).",
@@ -3721,6 +3768,9 @@
 	"relic.mirrorCloak.desc": {
 		"note": "Effect line of the relic \"Mirror Cloak\" (owned-items tooltip / list). Terse game-rules style; keep numbers exactly. A \"heart\" is one unit of health; \"guarded\" bullets are ones blocked with the sword."
 	},
+	"relic.mirrorCloak.desc.mage": {
+		"note": "Per-character version of \"relic.mirrorCloak.desc\": shown instead of it when the local player plays the Mage (the character with the wand: slow homing arcane missiles that burst, and the Arcane Nova, a ring cast around her on a 4 s cooldown that erases the enemy bullets in it and counts as her guard). Same style and terms as \"relic.mirrorCloak.desc\"; keep numbers exactly; \"Arcane Nova\" must be the same words as in character.mage.line.2. Base line's note: Effect line of the relic \"Mirror Cloak\" (owned-items tooltip / list). Terse game-rules style; keep numbers exactly. A \"heart\" is one unit of health; \"guarded\" bullets are ones blocked with the sword."
+	},
 	"relic.mirrorCloak.icon": {
 		"note": "Icon label of the relic \"Mirror Cloak\": 3-letter abbreviation drawn inside a tiny 26 px icon square (12 px text) in the owned-items row and the build list. Use at most 3 Latin letters, or 1-2 characters in Chinese / Japanese / Korean / Thai / Hindi / Arabic; any short, recognisable abbreviation of the name works (it doesn't have to match the English letters).",
 		"max": 3
@@ -4441,6 +4491,10 @@
 		"note": "Label on an on-screen touch control (phones / tablets): the secondary-action stick (guard with the sword, or charge a heavy bow shot). \"Alt\" is short for alternate; any short word for \"secondary\" works. Drawn inside a round button about 60-100 px wide (text shrinks); the tutorial's touch prompts name this button by this exact word.",
 		"max": 8
 	},
+	"touch.alt.nova": {
+		"note": "Label on an on-screen touch control (phones / tablets): the secondary-action button while playing the Mage (the wand character): it casts her Arcane Nova, a burst of arcane magic around her that clears nearby enemy bullets. Same button as touch.alt, its word for the Mage; keep it the spell's short name. Drawn inside a round button about 60-100 px wide (text shrinks).",
+		"max": 8
+	},
 	"touch.attack": {
 		"note": "Label on an on-screen touch control (phones / tablets): the attack stick (hold to attack; drag to aim). Drawn inside a round button about 60-100 px wide (text shrinks); the tutorial's touch prompts name this button by this exact word.",
 		"max": 8
@@ -4910,6 +4964,10 @@
 		"note": "Weapon name, shown inside a compact weapon slot of the in-run weapon panel (bottom left, 108 x 30 px, small text). One short word.",
 		"max": 9
 	},
+	"weapon.wand.name": {
+		"note": "Weapon name, shown inside a compact weapon slot of the in-run weapon panel (bottom left, 108 x 30 px, small text; an ALT key box sits at the slot's right end): the Mage's wand, a short magic stick that fires arcane missiles. Same word as in character.mage.line.1. One short word.",
+		"max": 7
+	},
 	"silver.pop": {
 		"note": "In a run: a small number that rises from a broken barrel or crate holding Silver (a currency kept between runs: earned by playing, spent in the Armory, a main-menu shop of permanent upgrades and unlocks; not the run's score, which is gold), and the one beside the Silver counter when it grows. {silver} is a whole number. Keep the plus sign.",
 		"max": 8,
@@ -4984,6 +5042,10 @@
 		"note": "Armory screen (the Armory: a main-menu shop where the player spends Silver, a currency kept between runs, on permanent upgrades and unlocks): the name of an Armory item, an unlock: the Archer, the bow-wielding character (the other is the Knight). Same name as class.ranger.name with an article. Title case, short; also used in \"{item}: 66 to go\" lines.",
 		"max": 18
 	},
+	"armory.item.character.mage": {
+		"note": "Armory screen (the Armory: a main-menu shop where the player spends Silver, a currency kept between runs, on permanent upgrades and unlocks): the name of an Armory item, an unlock: the Mage, the wand-wielding character (the others are the Knight and the Archer). Same name as class.pyromancer.name with an article. Title case, short; also used in \"{item}: 66 to go\" lines.",
+		"max": 18
+	},
 	"armory.desc.vigor": {
 		"note": "Armory screen (the Armory: a main-menu shop where the player spends Silver, a currency kept between runs, on permanent upgrades and unlocks): what the Vigor upgrade does (a half heart is half of one health heart). Brief.",
 		"max": 64
@@ -5003,6 +5065,10 @@
 	},
 	"armory.desc.character.archer": {
 		"note": "Armory screen (the Armory: a main-menu shop where the player spends Silver, a currency kept between runs, on permanent upgrades and unlocks): what unlocking the Archer gives (a playable character with a bow and a longer dodge roll). Brief.",
+		"max": 64
+	},
+	"armory.desc.character.mage": {
+		"note": "Armory screen (the Armory: a main-menu shop where the player spends Silver, a currency kept between runs, on permanent upgrades and unlocks): what unlocking the Mage gives (a playable character whose wand fires slow arcane missiles that curve toward enemies, and who casts the Arcane Nova, a ring of arcane magic around her that clears enemy bullets). Keep \"arcane missiles\" and \"Arcane Nova\" as in character.mage.line.1 / .2. Brief.",
 		"max": 64
 	},
 	"armory.title": {
@@ -5353,6 +5419,11 @@
 		"max": 18,
 		"example": "Archer dye"
 	},
+	"cosmetic.slot.dye.mage": {
+		"note": "Armory screen, Cosmetics tab (looks bought with Silver, the currency kept between runs): a group header over the items that change the Mage's clothing colour (one of three playable characters; the Mage wears a long robe).",
+		"max": 18,
+		"example": "Mage dye"
+	},
 	"cosmetic.slot.outline": {
 		"note": "Armory screen, Cosmetics tab (looks bought with Silver, the currency kept between runs): a group header over the items that change the colour of the thin rim drawn around your own character.",
 		"max": 18,
@@ -5457,6 +5528,51 @@
 		"note": "Armory screen, Cosmetics tab (looks bought with Silver, the currency kept between runs): an item's name, a colour for the Archer's leather clothing (one of two playable characters). Prismatic: its colour slowly shifts through several colours.",
 		"max": 24,
 		"example": "Prismatic Leathers"
+	},
+	"cosmetic.dye.mage.frost.name": {
+		"note": "Armory screen, Cosmetics tab (looks bought with Silver, the currency kept between runs): an item's name, a colour for the Mage's robe (one of three playable characters). The first word is a colour name.",
+		"max": 24,
+		"example": "Frost Robe"
+	},
+	"cosmetic.dye.mage.ivory.name": {
+		"note": "Armory screen, Cosmetics tab (looks bought with Silver, the currency kept between runs): an item's name, a colour for the Mage's robe (one of three playable characters). The first word is a colour name.",
+		"max": 24,
+		"example": "Ivory Robe"
+	},
+	"cosmetic.dye.mage.teal.name": {
+		"note": "Armory screen, Cosmetics tab (looks bought with Silver, the currency kept between runs): an item's name, a colour for the Mage's robe (one of three playable characters). The first word is a colour name.",
+		"max": 24,
+		"example": "Teal Robe"
+	},
+	"cosmetic.dye.mage.verdant.name": {
+		"note": "Armory screen, Cosmetics tab (looks bought with Silver, the currency kept between runs): an item's name, a colour for the Mage's robe (one of three playable characters). The first word is a colour name.",
+		"max": 24,
+		"example": "Verdant Robe"
+	},
+	"cosmetic.dye.mage.cobalt.name": {
+		"note": "Armory screen, Cosmetics tab (looks bought with Silver, the currency kept between runs): an item's name, a colour for the Mage's robe (one of three playable characters). The first word is a colour name.",
+		"max": 24,
+		"example": "Cobalt Robe"
+	},
+	"cosmetic.dye.mage.amethyst.name": {
+		"note": "Armory screen, Cosmetics tab (looks bought with Silver, the currency kept between runs): an item's name, a colour for the Mage's robe (one of three playable characters). The first word is a colour name.",
+		"max": 24,
+		"example": "Amethyst Robe"
+	},
+	"cosmetic.dye.mage.bronze.name": {
+		"note": "Armory screen, Cosmetics tab (looks bought with Silver, the currency kept between runs): an item's name, a colour for the Mage's robe (one of three playable characters). The first word is a colour name.",
+		"max": 24,
+		"example": "Bronze Robe"
+	},
+	"cosmetic.dye.mage.scarlet.name": {
+		"note": "Armory screen, Cosmetics tab (looks bought with Silver, the currency kept between runs): an item's name, a colour for the Mage's robe (one of three playable characters). The first word is a colour name.",
+		"max": 24,
+		"example": "Scarlet Robe"
+	},
+	"cosmetic.dye.mage.prismatic.name": {
+		"note": "Armory screen, Cosmetics tab (looks bought with Silver, the currency kept between runs): an item's name, a colour for the Mage's robe (one of three playable characters). Prismatic: its colour slowly shifts through several colours.",
+		"max": 24,
+		"example": "Prismatic Robe"
 	},
 	"cosmetic.outline.azure.name": {
 		"note": "Armory screen, Cosmetics tab (looks bought with Silver, the currency kept between runs): an item's name, a colour for the thin rim drawn around your own character. The first word is a colour name.",

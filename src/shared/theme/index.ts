@@ -203,6 +203,8 @@ export * from "./continue";
 export { SILVER_COLOR_RULES, silverReport, type SilverColorEntry, type SilverColorRules } from "./silverColors";
 // docs/COSMETICS.md CS3 / CS10: cosmetic colours, the Prismatic stops and strings (the readability report: testing/).
 export * from "./cosmetics";
+// docs/MAGE.md MG8: the Mage's missile, spell colour, sounds and touch word
+export * from "./mage";
 // Roblox port (docs/PROJECTILE_ART.md PA3): the bullet sprite rules.
 export { bulletArtProblems, bulletArtReport, type BulletArtEntry, type BulletArtProblem } from "./bulletArt";
 export { GOO_ART_RULES, gooArtProblems, gooArtReport, type GooArtEntry, type GooArtProblem } from "./gooArt";

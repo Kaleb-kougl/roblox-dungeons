@@ -54,6 +54,7 @@ export const ARMORY_ITEM_IDS: ReadonlyArray<string> = [
 	"plating",
 	"prospector",
 	"character.archer",
+	"character.mage",
 ];
 
 /** `armory.item.<id>`: an Armory item's name (`Vigor`, `The Archer`). */

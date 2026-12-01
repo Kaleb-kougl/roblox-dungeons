@@ -14,6 +14,7 @@ import {
 	NEUTRAL_TRAIT_DELTA,
 	NO_WEAPON,
 	SWORD_WEAPON_ID,
+	WAND_WEAPON_ID,
 	WEAPON_SETS,
 	weaponAt,
 	type PlayerTraits,
@@ -25,7 +26,7 @@ import {
  * leaderboard member's `classId`) and the key the view and the server look a character up by; the sim never sees it,
  * only the loadout and traits it stands for.
  */
-export type CharacterId = "knight" | "archer";
+export type CharacterId = "knight" | "archer" | "mage";
 
 /** The Archer's roll dash: 140 % of the dash step (2.5 -> 3.38 tiles; owner answer 9). */
 export const ARCHER_ROLL_DASH_PERCENT = 140;
@@ -42,6 +43,11 @@ export const KNIGHT_HEARTS_MAX_DELTA = -2;
  * it was -2, one heart under the Knight's 3, owner 2026-11-09).
  */
 export const ARCHER_HEARTS_MAX_DELTA = -3;
+/**
+ * The Mage's health (docs/MAGE.md MGD3): the Archer's, half a heart under the Knight (half hearts 6 -> 3: 1 1/2 hearts);
+ * her roll is the Knight's (neutral).
+ */
+export const MAGE_HEARTS_MAX_DELTA = -3;
 
 /**
  * One playable character: a row of `CHARACTERS`. It holds what a run needs to become that character (the weapon loadout
@@ -49,7 +55,10 @@ export const ARCHER_HEARTS_MAX_DELTA = -3;
  */
 export interface CharacterDef {
 	readonly id: CharacterId;
-	/** The theme's class visual (`class.<id>` of theme CLASS_IDS: the Knight vanguard, the Archer ranger, ARD1). */
+	/**
+	 * The theme's class visual (`class.<id>` of theme CLASS_IDS: the Knight vanguard, the Archer ranger, ARD1; the Mage
+	 * pyromancer, docs/MAGE.md MGD1).
+	 */
 	readonly visualId: string;
 	/** Weapon id per set (SimConfig.loadout): one weapon, set 1 empty (ARD2). */
 	readonly loadout: ReadonlyArray<string | undefined>;
@@ -77,6 +86,13 @@ export const CHARACTERS: ReadonlyArray<CharacterDef> = [
 			armorMaxDelta: NEUTRAL_TRAIT_DELTA,
 			flaskChargesDelta: NEUTRAL_TRAIT_DELTA,
 		}),
+	},
+	{
+		// docs/MAGE.md MG1: the wand (missiles; the Nova on ALT), the Knight's roll, 1 1/2 hearts (MGD3).
+		id: "mage",
+		visualId: "class.pyromancer",
+		loadout: [WAND_WEAPON_ID],
+		traits: table.freeze({ ...NEUTRAL_TRAITS, heartsMaxDelta: MAGE_HEARTS_MAX_DELTA }),
 	},
 ];
 

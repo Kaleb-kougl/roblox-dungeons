@@ -1,14 +1,15 @@
 /**
  * Full Heart (Hearty + Sharpened, docs/BUILDS_V2.md BV7; a Roblox-port duo, no web source). At full hearts (hearts ===
- * heartsMax, alive), every finisher swing (./evolutions.ts buildsOnFinisher, along the facing) and every heavy arrow
- * release (combat/weapons/defs/bow.ts, along the arrow's aim) strikes a BEAM: every living enemy within
+ * heartsMax, alive), every finisher swing (./evolutions.ts buildsOnFinisher, along the facing), every heavy arrow
+ * release (combat/weapons/defs/bow.ts, along the arrow's aim) and every Arcane Nova (combat/weapons/defs/wand.ts, along
+ * the facing, after the cast's sweep; docs/MAGE.md MG4) strikes a BEAM: every living enemy within
  * FULL_HEART_RADIUS of the segment from the player to FULL_HEART_RANGE along that direction (./segment.ts nearSegment,
  * Skewer's test; centres, no actor radius; nearestEnemy's skips: free slots, corpses, actors spawned this tick), chosen
  * in slot order before any strike, each for playerHitDamage(owner, the sword's finisherDamage) through ctx.damageActor
  * at procGen 0 (the player's own move: its kills proc at gen 0 like a swing's). One BuildEvents beam entry per beam
  * (beamStruck may be 0: the beam still shows). The beam neither erases bullets nor hits breakables.
  *
- * Imports only data, types, the weapon registry and runMods, so bow.ts can call it without a require cycle (the sword's
+ * Imports only data, types, the weapon registry and runMods, so bow.ts and wand.ts can call it without a require cycle (the sword's
  * finisher damage is read through the registry: FULL_HEART_WEAPON_ID).
  *
  * @module
@@ -34,7 +35,7 @@ function finisherDamage(): number {
 }
 
 /**
- * ctx's bound player struck a finisher or released a heavy arrow along the unit direction (dirX, dirZ): Full Heart's
+ * ctx's bound player struck a finisher, released a heavy arrow or cast a Nova along the unit direction (dirX, dirZ): Full Heart's
  * beam when they own the duo and stand at full hearts (see the file comment). Returns the enemies struck (-1: no beam).
  */
 export function fullHeartBeam(ctx: SimCtx, dirX: number, dirZ: number): number {

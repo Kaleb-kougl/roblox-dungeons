@@ -43,6 +43,7 @@ import {
 	float64Hex,
 	weaponAt,
 	weaponIds,
+	PORT_WEAPON_IDS,
 	SWORD_DATA,
 	SWORD_REACH_PERCENT,
 	SWORD_TEMPO_PERCENT,
@@ -165,7 +166,10 @@ describe("constants.json parity", () => {
 
 	it("weapon registry: same index order, triggers and data", () => {
 		const problems: string[] = [];
-		expect(weaponIds().size()).toBe(constants.weapons.size());
+		// docs/MAGE.md MG1: the port's weapons (PORT_WEAPON_IDS) after the web's; the web's are checked below.
+		expect(weaponIds().size()).toBe(constants.weapons.size() + PORT_WEAPON_IDS.size());
+		for (let k = 0; k < PORT_WEAPON_IDS.size(); k++)
+			expect(weaponAt(constants.weapons.size() + k).id).toBe(PORT_WEAPON_IDS[k]);
 		for (const w of constants.weapons) {
 			const def = weaponAt(w.index);
 			if (def.id !== w.id) problems.push(`weapons[${w.index}]: ${def.id} != ${w.id}`);

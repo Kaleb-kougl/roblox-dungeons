@@ -45,7 +45,13 @@ export const CODEX_KIND_OF_GROUP = {
 } as const;
 
 /** Characters a weapon-gated entry can need (R7: `codex.requires.<character>`, shared/characters CHARACTERS ids). */
-export const CODEX_REQUIRES_CHARACTERS = ["knight", "archer"] as const;
+export const CODEX_REQUIRES_CHARACTERS = ["knight", "archer", "mage"] as const;
+/**
+ * The gates of more than one character that catalog entries have (docs/MAGE.md MG1: Riposte, Mirror Cloak and Riposte's
+ * duos are the Knight's and the Mage's), CHARACTERS order within a gate: `codex.requires.<a>.<b>` (codexRequiresKey).
+ * shared/codex catalog.spec.ts checks every entry's gate has its key.
+ */
+export const CODEX_REQUIRES_GATES: ReadonlyArray<ReadonlyArray<string>> = [["knight", "mage"]];
 
 /** The Codex's one sound (CXD12): a codex toast's soft chime. Port audio ID, SILENT in the placeholder, no fallback. */
 export const CODEX_NEW_SOUND = "sfx.codex.new";
@@ -71,9 +77,12 @@ export function codexKindKey(group: string): string | undefined {
 	return kind !== undefined ? `codex.kind.${kind}` : undefined;
 }
 
-/** `codex.requires.<character>` (R7: `Knight only` / `Archer only`). */
-export function codexRequiresKey(character: string): string {
-	return `codex.requires.${character}`;
+/**
+ * The tag of a gated entry (R7): `codex.requires.<character>` for one character (`Knight only` / `Archer only` /
+ * `Mage only`), `codex.requires.<a>.<b>` for a gate of several (docs/MAGE.md MG1: `Knight and Mage only`).
+ */
+export function codexRequiresKey(characters: string | ReadonlyArray<string>): string {
+	return `codex.requires.${typeIs(characters, "string") ? characters : characters.join(".")}`;
 }
 
 /**
@@ -122,6 +131,8 @@ export const CODEX_STRING_KEYS: ReadonlyArray<string> = [
 	"codex.hint.duoLocked",
 	"codex.requires.knight",
 	"codex.requires.archer",
+	"codex.requires.mage",
+	"codex.requires.knight.mage",
 	"codex.kind.boon",
 	"codex.kind.evolution",
 	"codex.kind.duo",

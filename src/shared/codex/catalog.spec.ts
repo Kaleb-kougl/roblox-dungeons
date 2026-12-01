@@ -32,7 +32,7 @@ import {
 	duoCard,
 	hasArchetype,
 } from "shared/sim";
-import { AFFIX_IDS, BOOST_KINDS, THEME_PACKS } from "shared/theme";
+import { AFFIX_IDS, BOOST_KINDS, CODEX_STRING_KEYS, THEME_PACKS, codexRequiresKey } from "shared/theme";
 import { boonEvoDescKey, boonEvoNameKey, enemyNameKey, itemDescKey, itemNameKey } from "shared/view/hud";
 import {
 	CODEX_CATALOG,
@@ -466,30 +466,50 @@ describe("codex catalog: strings", () => {
 });
 
 describe("codex catalog: gates and hints", () => {
-	function characterOf(weapon: string | undefined): string | undefined {
-		if (weapon === undefined) return undefined;
-		for (const c of CHARACTERS) for (const w of c.loadout) if (w === weapon) return c.id;
-		return "none";
+	/** The characters carrying any of `weapons` (CHARACTERS order), "none" when nobody does; undefined: no gate. */
+	function charactersOf(weapons: ReadonlyArray<string> | undefined): string[] | undefined {
+		if (weapons === undefined) return undefined;
+		const out: string[] = [];
+		for (const c of CHARACTERS) {
+			let carries = false;
+			for (const w of c.loadout) if (w !== undefined && weapons.includes(w)) carries = true;
+			if (carries) out.push(c.id);
+		}
+		return out.size() > 0 ? out : ["none"];
 	}
+	function both(a: string[] | undefined, b: string[] | undefined): string[] | undefined {
+		if (a === undefined) return b;
+		if (b === undefined) return a;
+		return a.filter((c) => b.includes(c));
+	}
+	const gate = (e: { requires?: ReadonlyArray<string> } | undefined) =>
+		e?.requires !== undefined ? [...e.requires] : undefined;
 
-	it("weapon-gated entries name the character that carries the weapon", () => {
+	it("weapon-gated entries name the characters that carry the weapons (docs/MAGE.md MG1: a list)", () => {
 		for (let i = 0; i < BOONS.size(); i++) {
-			const want = characterOf(BOONS[i].requires);
-			expect([i, codexEntry(codexBoonId(i))!.requires]).toEqual([i, want]);
+			const want = charactersOf(BOONS[i].requires);
+			expect([i, gate(codexEntry(codexBoonId(i)))]).toEqual([i, want]);
 			const evo = codexEntry(codexEvoId(i));
-			if (evo !== undefined) expect([i, evo.requires]).toEqual([i, want]);
+			if (evo !== undefined) expect([i, gate(evo)]).toEqual([i, want]);
 		}
 		for (let i = 0; i < DUOS.size(); i++) {
-			const want = characterOf(BOONS[DUOS[i].a].requires) ?? characterOf(BOONS[DUOS[i].b].requires);
-			expect([i, codexEntry(codexDuoId(i))!.requires]).toEqual([i, want]);
+			const want = both(charactersOf(BOONS[DUOS[i].a].requires), charactersOf(BOONS[DUOS[i].b].requires));
+			expect([i, gate(codexEntry(codexDuoId(i)))]).toEqual([i, want]);
 		}
 		for (let i = 0; i < RELICS.size(); i++) {
-			expect([i, codexEntry(codexRelicId(i))!.requires]).toEqual([i, characterOf(RELICS[i].requires)]);
+			expect([i, gate(codexEntry(codexRelicId(i)))]).toEqual([i, charactersOf(RELICS[i].requires)]);
 		}
-		expect(codexEntry("boon:riposte")!.requires).toBe("knight");
-		expect(codexEntry("boon:ballista")!.requires).toBe("archer");
-		expect(codexEntry("relic:mirrorCloak")!.requires).toBe("knight");
-		expect(codexEntry("duo:fireArrows")!.requires).toBe("archer");
+		expect(gate(codexEntry("boon:riposte"))).toEqual(["knight", "mage"]);
+		expect(gate(codexEntry("boon:ballista"))).toEqual(["archer"]);
+		expect(gate(codexEntry("relic:mirrorCloak"))).toEqual(["knight", "mage"]);
+		expect(gate(codexEntry("duo:thunderGuard"))).toEqual(["knight", "mage"]);
+		expect(gate(codexEntry("duo:fireArrows"))).toEqual(["archer"]);
+		// every gate's tag is a codex string (one character, or a CODEX_REQUIRES_GATES gate)
+		const keys = new Set(CODEX_STRING_KEYS);
+		for (const e of CODEX_CATALOG) {
+			if (e.requires === undefined) continue;
+			expect([e.id, e.requires.size() > 0, keys.has(codexRequiresKey(e.requires))]).toEqual([e.id, true, true]);
+		}
 		expect(codexEntry("boon:volatile")!.requires).toBeUndefined();
 		for (const e of CODEX_CATALOG) {
 			if (e.group === "curses" || e.group === "boosts" || codexGroupTab(e.group) === "bestiary") {
