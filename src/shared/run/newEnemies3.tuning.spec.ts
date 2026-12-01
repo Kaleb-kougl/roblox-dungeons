@@ -69,16 +69,18 @@ describe("NT12-lite: the three measured (printed)", () => {
 		print(`[nt12] ${nt12Header()}`);
 		const out = rows(NT12_ROOMS, floors, seeds());
 		expect(out.size()).toBe(NT12_ROOMS.size() * WHO.size() * floors.size());
-		// Each kind acted somewhere: shells, heals, lunges.
+		// Each kind acted somewhere: shells, heals, and the pack lunged or was spooked. Since the harder sword hits the
+		// Knight clears the floor-11 pack before a lunge (it took one, a miss, in the mixed room before), and the
+		// Archer's facing spooks it; the drills below still assert lunges.
 		let shells = 0;
 		let heals = 0;
-		let lunges = 0;
+		let packActs = 0;
 		for (const t of out) {
 			shells += t.shells;
 			heals += t.heals;
-			lunges += t.lunges;
+			packActs += t.lunges + t.spooks;
 		}
-		expect([shells > 0, heals > 0, lunges > 0]).toEqual([true, true, true]);
+		expect([shells > 0, heals > 0, packActs > 0]).toEqual([true, true, true]);
 	});
 
 	it("drills: shells on a moving bot, the pack against a watching / unturning bot", () => {
