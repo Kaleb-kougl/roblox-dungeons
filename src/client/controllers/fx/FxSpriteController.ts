@@ -9,7 +9,7 @@ import {
 	MAGE_VIEW,
 	RENDER_ORDER,
 	degToRad,
-	isWandShot,
+	isWandMissileShot,
 	missileBurstAt,
 	floorImageSize,
 	floorStudsY,
@@ -200,7 +200,7 @@ export class FxSpriteController implements OnStart {
 			// docs/MAGE.md MG8: a wand missile that vanished next to a body burst on it: the impact at the splash's size.
 			const actors = ctx.run.state.combat.actors;
 			for (let i = 0; i < hits; i++) {
-				const burst = isWandShot(feed.payload[i]) && missileBurstAt(actors, feed.x[i], feed.z[i]);
+				const burst = isWandMissileShot(feed.payload[i]) && missileBurstAt(actors, feed.x[i], feed.z[i]);
 				mapper.bulletHit(feed.x[i], feed.z[i], burst ? MAGE_VIEW.burstScale : 1);
 			}
 		}

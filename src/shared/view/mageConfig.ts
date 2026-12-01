@@ -5,6 +5,10 @@
  * @module
  */
 import { WAND_DATA } from "shared/sim";
+import { VALE_FX } from "shared/theme/packs/vale";
+
+/** The impact effect's drawn size, tiles: fx.bullet.hit's `sizeTiles` where the pack defines it (docs/PROJECTILE_ART.md PA7). */
+const BULLET_HIT_TILES = VALE_FX["fx.bullet.hit"].sizeTiles;
 
 /** The Nova ring's timing and the burst flash's size (sim ticks at 60 Hz; tiles). */
 export const MAGE_VIEW = {
@@ -15,14 +19,20 @@ export const MAGE_VIEW = {
 	/** Inner rings drawn inside the expanding ring, as fractions of its current radius (the guard fan's fill). */
 	novaFill: [0.45, 0.75] as ReadonlyArray<number>,
 	/**
-	 * The burst flash: the player bullet impact effect (fx.bullet.hit, a 15 px cell at the bullets' 29.6 px a tile,
-	 * about 0.5 tiles) scaled to the splash's diameter, 2 x WAND_DATA.splashRadius = 1.2 tiles.
+	 * The burst flash: the player bullet impact effect (fx.bullet.hit, drawn BULLET_HIT_TILES across) scaled to the
+	 * splash's diameter, 2 x WAND_DATA.splashRadius = 1.2 tiles.
 	 */
-	burstScale: (2 * WAND_DATA.splashRadius) / 0.5,
+	burstScale: (2 * WAND_DATA.splashRadius) / BULLET_HIT_TILES,
 	/**
-	 * A wand missile that vanished within this many tiles of an actor's body (its radius plus this) burst on it; farther
-	 * from every body it met a wall, a piece or a shield, and shows the plain impact. The missile's own radius (0.15)
-	 * plus its travel over a frame of several ticks.
+	 * A missile that vanished within this many tiles past a body's hit reach (its radius plus PLAYER_BULLET_RADIUS, the
+	 * sim's hit test) burst on it (mage.ts missileBurstAt): the body's and the homing missile's motion between the
+	 * vanish step and the frame (a tick's walk at the fastest enemy speeds, about 0.1).
 	 */
-	burstSlackTiles: 0.4,
+	burstSlackTiles: 0.1,
+	/**
+	 * A dead actor's body still counts for a burst while its deadTicks is at most this (the missile that killed it
+	 * burst on it; deadTicks is 0 on the kill tick and counts up while dead): a frame of a few ticks. Older corpses
+	 * never: a missile on a wall beside one shows the plain impact.
+	 */
+	burstCorpseTicks: 3,
 } as const;

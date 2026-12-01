@@ -206,6 +206,22 @@ export function shieldBlocksBurst(ctx: SimCtx, a: ActorState, x: number, z: numb
 }
 
 /**
+ * Render and specs (docs/MAGE.md "Review fixes (as built)" 4, the view's missile burst): true when `a` is a living
+ * Bulwark with its shield up (v[BULWARK_GUARDING] 1) and a player bullet at (x, z) is within its shield's reach
+ * (max(coverRadius, its body's hit radius)) inside its front cone: shieldStopsBullet's geometry without the bullet's
+ * heading, the tick's guard list or a Siege pin (the view knows none of them). Reads the actor only; changes nothing.
+ */
+export function shieldCoversPoint(a: Readonly<ActorState>, x: number, z: number): boolean {
+	if (a.kind !== archetypeIndex(BULWARK.id) || !guardingNow(a)) return false;
+	const body = a.radius + PLAYER_BULLET_RADIUS;
+	const cover = BULWARK.data.coverRadius;
+	const reach = body > cover ? body : cover;
+	const dx = x - a.x;
+	const dz = z - a.z;
+	return dx * dx + dz * dz < reach * reach && inFront(a, x, z);
+}
+
+/**
  * The Siege slam's shockwave (sim/builds siege.ts) at (x, z) reaches `a`: true when its shield takes it (file comment,
  * "slam": the guard breaks; one broken earlier this tick is spared without a second break); the caller then deals nothing
  * to it.
