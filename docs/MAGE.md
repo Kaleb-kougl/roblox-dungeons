@@ -1884,3 +1884,60 @@ task touched: `sim/archer.ttk.boss.demonlord`, `run/archer.survival` (smoke). `t
 changed file, `check:docs`, `check:locals` (none at or above 185). **Not run**: the full suite / `npm run verify` (16 h
 here), the other AR13 specs (their harness paths are unchanged: the Knight / Archer / Both rows above reproduce them),
 `npm run facts` / `tasks:open` (MG13).
+
+## MG13 (as built): docs and verification
+
+**Built** (2026-11-30): the leftover override and the docs. No sim, dungeon, lockstep, hash, replay or fixture change.
+
+- **`bestiary.secret.crack.mage`**: the first-knock card for the Mage, "A hollow wall. An Arcane Nova, a Charger's
+  charge or a Wrecker roll could break through." (the Archer's line with her opener; her missiles only knock). Theme
+  `SECRET_BESTIARY_MAGE_KEY` (secrets.ts), the placeholder line (vale reads it), appended to `CHARACTER_OVERRIDE_KEYS`
+  (eleven `.mage` overrides), an `l10n/context.json` note in the Archer's pattern (`max` 100). Read through the generic
+  `characterStringKey`, so no client change. Specs: `theme/secrets.spec` (the key, membership, not required, the text,
+  every bundled pack has it), `theme/characters.spec` (its row), `view/sighting/sighting.spec` (the Mage's card key).
+- **Docs**: this doc's Status (built MG0-MG13; open: owner calls 1-12, MG14, the Prismatic Robe pass, the
+  `combat.luau` split); CLAUDE.md's row after the Archer's; `docs/README.md` (Features); the decision-log entry "The Mage
+  (2026-11-30, docs/MAGE.md)" in `docs/DECISIONS.md`; the Studio checklist 1-7 plus the playtest as
+  **`docs/STUDIO_PASS.md` session 7** (lines 7-1 to 7-8: the pass was built on 2026-11-21 and no later feature had lines
+  there, so the Mage's are one session of their own); `docs/OPEN_TASKS_TRIAGE.md` a row for the Mage's log entry, the
+  Mage in issue T2's body and a new issue F11 (the Prismatic Robe pass, the `combat.luau` split); statements the Mage
+  made false, minimally, with a pointer here: `docs/SILVER.md` (the unlocks line, tier 6's "next character"),
+  `docs/COSMETICS.md` (the dye regions), `docs/CODEX.md` (`Knight only` / `Archer only` -> `Knight and Mage only` on
+  Riposte and Mirror Cloak, three places), `docs/SECRET_ROOMS.md` (the openers, the first-knock card, "last" in
+  `CHARACTER_OVERRIDE_KEYS`), `docs/SILVER_TOPUP.md` (any locked character's card). A duplicated copy of MG6's "Ran"
+  paragraph at the head of MG8's section (a merge leftover) was removed. `npm run tasks:open`: 185 open tasks, 70 log
+  entries with pending notes (the Mage's among them). `npm run facts`: `facts:check` up to date (the override is not a
+  required string, so no fact moved).
+- Not changed: CLAUDE.md's `docs/SILVER_TOPUP.md` row still says "the character screen's locked Archer card" (the doc
+  itself now says any locked character's card); the Continue (2026-11-22) and Silver top-up (2026-11-27) features have
+  no lines in STUDIO_PASS / OPEN_TASKS_TRIAGE either (both docs predate them).
+
+**Verification** (this worktree, Linux, 2 cores, shared with a review agent):
+
+- `npm run verify:static` (all of it: typecheck, lint, format:check, check:docs, docs:check, check:assets,
+  check:autolocalize, check:kvnames, test:art, test:checks, test:l10n): **passed**, 4 min 48 s. `check:docs` 1,168 files,
+  no undocumented export; `check:assets` clean; `check:autolocalize` 1,852 files; `check:kvnames` 175 names; `test:art`
+  368 tests, 363 pass, 5 skipped (packs not on this box), 0 fail; `test:checks` 70 / 70; `test:l10n` 36 / 36.
+- `npm run verify:build` (build, check:locals, facts:check): **passed**, 1 min 35 s. `check:locals` 1,205 modules, none
+  over 200, **0 at or above 185** (`combat.luau` 151, the fullest sim module: open item in Status). `npm run l10n:check`
+  (after the build): 0 errors, 0 warnings.
+- The changed files' specs: `theme/secrets`, `theme/characters`, `view/sighting`, `theme/enemyVariants`: 4 suites, 54
+  tests passed (2 s).
+- **The broad spec sweep was stopped at the owner's request** (17:03) after about 18 minutes of spec runtime. What ran,
+  every spec passed, **no failure**:
+  - (a) `shared/sim` without the tuning censuses (`*.ttk.*`, `*census*`, `sim/archer.*`, `sim/mage.*`;
+    `sim/builds/mage.spec` included): **113 files, 1,588 tests, all passed**, about 603 s of suite time (106 files /
+    510 s, then the box restarted mid-run and the 7 files left were run again: 111 tests, 93 s). The slowest:
+    `legendaries.bastion.roll` 56 s, `legendaries.bastion.guard` 47 s, `bossAct1` 32 s.
+  - (b) `shared/run` without the censuses (`*census*` / `*Census*`, `newEnemies*Pool.*`, `*.tuning`, `poolHighWater.*`,
+    `replay.bench`, `run/archer.*`, `run/mage.*`; `run/mageLock` included): **32 of 39 files, 300 tests, all passed**,
+    491 s of suite time, then stopped. `run/mageLock` was among them (no hash moved).
+- **Not run**: the rest of group (b) (`run/stageInput`, `run/swordSpacing.smoke`, `run/swordSpacing`,
+  `run/telemetry`, `run/tutorial`, `run/upgrades`, `run/validate`); (c) `shared/lockstep` (10 files); (d) `shared/view`,
+  `shared/theme`, `shared/play` (323 files; only the four above); (e) everything else under `shared/` (98 files:
+  dungeon without its censuses, wallet, cosmetics, codex, lobby, settings, daily, onboarding, leaderboard, characters,
+  l10n, tutorial, records, silver, invite, spikes, jsmath, crypto); every census and tuning spec (sim `*.ttk.*`, the
+  run / dungeon censuses, `newEnemies*Pool.*`, `poolHighWater.*`, `swordSpacing.census.*`, `snagCensus.*`, the view's
+  endless census shards); `npm run verify:specs` / `npm test` / `npm run verify` as a whole (16 h here); Studio (MG14).
+  The known platform failure `dungeon/forge/forge.spec.ts` "EncounterRng is the sim's new Rng(seed)" (the NaN sign bit,
+  docs/CI.md CI1) was not reached.
