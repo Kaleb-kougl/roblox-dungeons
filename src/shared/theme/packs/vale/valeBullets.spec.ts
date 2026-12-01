@@ -267,10 +267,15 @@ describe("vale bullets (docs/PROJECTILE_ART.md PA6)", () => {
 			expect([id, l !== undefined && l.sheet !== undefined]).toEqual([id, true]);
 			expect([id, VALE_BULLET_OWN_SHEETS[l.sheet!] !== undefined]).toEqual([id, true]);
 		}
-		// docs/MAGE.md MG8: the Mage's missile has a sheet of its own too, bullets-3.png (no ID until uploaded)
+		// docs/MAGE.md MG8: the Mage's missile has a sheet of its own too, bullets-3.png (uploaded 2026-11-30: the
+		// bundled pack draws it, no longer the placeholder)
 		const others = [MAGE_MISSILE_BULLET_ID];
 		expect(VALE_BULLET_LAYOUTS[MAGE_MISSILE_BULLET_ID].sheet).toBe("bullets-3.png");
 		expect(VALE_BULLET_OWN_SHEETS["bullets-3.png"] !== undefined).toBe(true);
+		expect(VALE_ASSET_IDS["bullets-3.png"] !== undefined).toBe(true);
+		expect(VALE_MANIFEST.assets[MAGE_MISSILE_BULLET_ID]).never.toEqual(
+			PLACEHOLDER_MANIFEST.assets[MAGE_MISSILE_BULLET_ID],
+		);
 		for (const id of sortedKeys(VALE_BULLET_LAYOUTS)) {
 			if (!ownIds.includes(id) && !others.includes(id))
 				expect([id, VALE_BULLET_LAYOUTS[id].sheet]).toEqual([id, undefined]);
@@ -284,10 +289,12 @@ describe("vale bullets (docs/PROJECTILE_ART.md PA6)", () => {
 		}
 		const main = buildValeManifest({ ...withoutOwn, [VALE_BULLET_SHEET.file]: SHEET_ID });
 		for (const id of ownIds) expect([id, main.assets[id]]).toEqual([id, PLACEHOLDER_MANIFEST.assets[id]]);
-		// the own sheet alone: only the two draw, over it
+		// the own sheet alone: only the two draw, over it (bullets.png and every other own sheet, the Mage's bullets-3.png,
+		// left out)
 		const without: Record<string, string> = {};
 		for (const f of sortedKeys(VALE_ASSET_IDS)) {
-			if (f !== VALE_BULLET_SHEET.file) without[f] = VALE_ASSET_IDS[f];
+			if (f !== VALE_BULLET_SHEET.file && (f === file || VALE_BULLET_OWN_SHEETS[f] === undefined))
+				without[f] = VALE_ASSET_IDS[f];
 		}
 		const m = buildValeManifest({ ...without, [file]: OWN_ID });
 		expect(validateManifest(m, { packId: "vale" })).toEqual([]);

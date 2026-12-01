@@ -694,6 +694,11 @@ TUNE_CHARACTERS, which MG1 does not change).
 
 ## MG10 (as built)
 
+**Uploaded (2026-11-30, owner):** all 21 `pyromancer-*.png` (7 sheets, 7 outlines, 7 dye sheets) and `bullets-3.png`
+(her missile, MG8); their IDs are in `packs/vale/assetIds.ts`. The bundled vale pack now draws `class.pyromancer` as her
+sprite set with both wand animations, the rim and the robe dye, and her missile from `bullets-3.png` (`vale.spec`,
+`valeBullets.spec` pin it). Studio item 3 is the next check.
+
 **Moved (2026-11-30, owner):** the owner unzipped the whole pack as `art/vendor/2D HD Character pack 1 V1.2/` (all nine
 characters), so the set reads `6Mage` there in place: `source.dir` is `2D HD Character pack 1 V1.2/6Mage` and the lock's
 448 entries moved to that prefix with the same hashes (compared entry by entry; no other entry changed). Rebuilt with
