@@ -2,7 +2,7 @@
 // AR13's rooms) at floors 6 and 20, no build, the fighter's `mage` mode (kites at 5.5, FIRE held at its target, the
 // Nova on a volley or a body), open endless arena, god mode, seeds 1-3, read by mageTune.ts's MageProbe: missiles
 // fired, how they ended (hit an enemy / blocked / expired: the homing risk is a fast or blinking enemy the missile
-// cannot catch before its 1.4 s are up), the flight time of a hit, and every kill by what made it (missile, its splash,
+// cannot catch before its missileLife is up), the flight time of a hit, and every kill by what made it (missile, its splash,
 // the Nova, other: a Bomber's own blast). Printed: the table in the doc. Loose bounds only: every room's missiles hit
 // something, and no missile is counted twice.
 import { describe, expect, it } from "@rbxts/jest-globals";

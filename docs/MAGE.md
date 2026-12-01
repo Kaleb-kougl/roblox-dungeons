@@ -113,7 +113,7 @@ tick after the last Nova (render flash, like the bow's `V_HEAVY_TICK`), `WAND_V_
 | `missileTicks` (= `cooldownTicks`) | 24 (2.5 a second) | bow stream 12 |
 | `damage` | 2 (5 dps on one target) | bow stream 1 (5 dps) |
 | `splashRadius` / `splashDamage` | 0.6 tiles, 1 (half) | |
-| `missileSpeed` / `missileLife` | 9 units/s, 1.4 s (12.6 tiles of path) | stream arrow 16, 0.75 s (12 tiles) |
+| `missileSpeed` / `missileLife` | 9 units/s, **0.98 s (8.82 tiles of path)**; was 1.4 s (12.6 tiles) until MGD15 | stream arrow 16, 0.75 s (12 tiles) |
 | `missileTurn` | 0.25 (Soul Swarm's) | |
 | `missileSeekRange` | 7 tiles from the missile | Soul Swarm's range |
 | `novaRadius` | 2.4 tiles (answer 7) | guard reach 1.9 |
@@ -384,6 +384,11 @@ Mirror Cloak's reflections after a Nova; 7. no bow item in her drafts, pedestals
 - **MGD14** Until open call 1 is answered, the spells are **arcane blue**: the Nova is "Arcane Nova", the missiles
   "arcane missiles", the `class.pyromancer` colour role blue in both packs, the effects as drawn. Code names stay neutral
   (`nova`, `missile`), so fire is a string, colour and art-step change.
+- **MGD15** (owner, 2026-11-30, after MG12) The Mage's range is **30 % shorter**: `missileLife` 1.4 -> 0.98 s, so a
+  missile flies 8.82 tiles instead of 12.6 (59 ticks of flight). `missileSpeed` (9) and `missileSeekRange` (7) are
+  unchanged, so homing and what outruns a missile are as measured. MG12's tables were measured at 1.4 s; re-measured
+  after the change: the open-arena kind table (`sim/mage.missiles`) hits 98 % (was 99 %; 2 % expire). No Knight / Archer
+  hash moved (`run/mageLock` 9 / 9).
 
 ## Open owner calls
 

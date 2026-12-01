@@ -65,7 +65,7 @@ export const WAND_DATA: WandData = {
 	damage: 2, // 5 dps on one target, the bow stream's
 	style: "ranged",
 	missileSpeed: 9,
-	missileLife: 1.4, // 12.6 tiles of path
+	missileLife: 0.98, // 8.82 tiles of path (owner 2026-11-30: 30 % under the first 1.4 s / 12.6 tiles; MGD15)
 	missileTurn: 0.25,
 	missileSeekRange: 7 * TILE_SIZE,
 	splashRadius: 0.6 * TILE_SIZE,

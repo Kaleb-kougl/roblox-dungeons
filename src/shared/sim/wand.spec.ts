@@ -141,8 +141,8 @@ describe("the wand: cadence", () => {
 			expect([v.x, v.z]).toEqual([0, WAND_DATA.missileSpeed]);
 			seen.push(i);
 		});
-		// The first (tick 0) is gone: missileLife is 84 ticks.
-		expect(seen.size()).toBe(4);
+		// The first two (ticks 0 and 24) are gone: missileLife is 59 ticks.
+		expect(seen.size()).toBe(3);
 	});
 
 	it("Swift Strikes shortens the interval (attackTicks), never below one tick", () => {
@@ -160,7 +160,7 @@ describe("the wand: cadence", () => {
 });
 
 describe("the wand: flight and homing", () => {
-	it("with no enemy in range it flies straight and is gone after missileSpeed x missileLife (12.6 tiles)", () => {
+	it("with no enemy in range it flies straight and is gone after missileSpeed x missileLife (8.82 tiles)", () => {
 		const { s, config } = arena();
 		step(s, FIRE, config);
 		let last: Missile | undefined;
@@ -175,12 +175,12 @@ describe("the wand: flight and homing", () => {
 			step(s, IDLE, config);
 		}
 		const range = WAND_DATA.missileSpeed * WAND_DATA.missileLife;
-		expect(range).toBeCloseTo(12.6, 10);
+		expect(range).toBeCloseTo(8.82, 10);
 		const flown = last!.z - PLAYER_MUZZLE_OFFSET;
 		const perTick = WAND_DATA.missileSpeed / 60;
 		expect(flown <= range + 1e-9).toBe(true);
 		expect(flown > range - perTick - 1e-9).toBe(true);
-		// Seen after each of its moves but the last (the firing tick's move included): missileLife's 84 ticks.
+		// Seen after each of its moves but the last (the firing tick's move included): missileLife's 59 ticks.
 		expect(ticks + 1).toBe(math.round(WAND_DATA.missileLife * 60));
 	});
 
