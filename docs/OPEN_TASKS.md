@@ -45,7 +45,7 @@ task in its own doc, then run the script again (docs/CODEBASE_SCALE.md DX11).
 
 ### CODEX.md
 
-- [ ] CX11. [owner] Studio check and sound. The Studio check below; audition `sfx.codex.new` (Ninja Adventure UI / Menu folder: a soft chime or page turn,… (`docs/CODEX.md` line 290)
+- [ ] CX11. [owner] Studio check and sound. The Studio check below; audition `sfx.codex.new` (Ninja Adventure UI / Menu folder: a soft chime or page turn,… (`docs/CODEX.md` line 291)
 
 ### COMBO.md
 
@@ -58,10 +58,10 @@ task in its own doc, then run the script again (docs/CODEBASE_SCALE.md DX11).
 
 ### COSMETICS.md
 
-- [ ] CS0. Findings. Code half while building; device half (GPU texture memory on the iPhone with 0 / 1 / 4 dyed players) open, decides CSD4. (`docs/COSMETICS.md` line 167)
-- [ ] CS1. Masks. (Built 2026-11-17, "As built: pipeline"; the owner's sign-off by eye open.) The `dye` option on both sets; review every animation and fac… (`docs/COSMETICS.md` line 169)
-- [ ] CS7. Lobby and co-op. Teammates' looks. (Built 2026-11-17, "As built: lobby (CS7)".) Verify: Studio, two clients (open). (`docs/COSMETICS.md` line 180)
-- [ ] CS9. Studio check and playtest. (`docs/COSMETICS.md` line 184)
+- [ ] CS0. Findings. Code half while building; device half (GPU texture memory on the iPhone with 0 / 1 / 4 dyed players) open, decides CSD4. (`docs/COSMETICS.md` line 168)
+- [ ] CS1. Masks. (Built 2026-11-17, "As built: pipeline"; the owner's sign-off by eye open.) The `dye` option on both sets; review every animation and fac… (`docs/COSMETICS.md` line 170)
+- [ ] CS7. Lobby and co-op. Teammates' looks. (Built 2026-11-17, "As built: lobby (CS7)".) Verify: Studio, two clients (open). (`docs/COSMETICS.md` line 181)
+- [ ] CS9. Studio check and playtest. (`docs/COSMETICS.md` line 185)
 
 ### CURSOR.md
 
@@ -227,7 +227,7 @@ task in its own doc, then run the script again (docs/CODEBASE_SCALE.md DX11).
 
 ### SECRET_ROOMS.md
 
-- [ ] SR15. [owner] Studio check and playtest (below). The question: does a new player notice the crack, try something on it, and tell someone about the ro… (`docs/SECRET_ROOMS.md` line 592)
+- [ ] SR15. [owner] Studio check and playtest (below). The question: does a new player notice the crack, try something on it, and tell someone about the ro… (`docs/SECRET_ROOMS.md` line 593)
 
 ### SERVER_FINDINGS.md
 
@@ -239,7 +239,7 @@ task in its own doc, then run the script again (docs/CODEBASE_SCALE.md DX11).
 
 ### SILVER.md
 
-- [ ] SV15. [owner] Studio check, sounds, the coin icon, the half container and burst art, tuning playtest (with young players if possible: the first hour'… (`docs/SILVER.md` line 589)
+- [ ] SV15. [owner] Studio check, sounds, the coin icon, the half container and burst art, tuning playtest (with young players if possible: the first hour'… (`docs/SILVER.md` line 590)
 
 ### SILVER_SHOP.md
 
@@ -384,8 +384,8 @@ task in its own doc, then run the script again (docs/CODEBASE_SCALE.md DX11).
 
 ### COSMETICS.md
 
-- [ ] CS11. Earned cosmetics (not this pass). (`docs/COSMETICS.md` line 187)
-- [ ] CS12. Telemetry (not this pass). Purchases are logged since 2026-11-22: every cosmetic bought, a game-pass item included, is one `Purchase` (docs/SHO… (`docs/COSMETICS.md` line 188)
+- [ ] CS11. Earned cosmetics (not this pass). (`docs/COSMETICS.md` line 188)
+- [ ] CS12. Telemetry (not this pass). Purchases are logged since 2026-11-22: every cosmetic bought, a game-pass item included, is one `Purchase` (docs/SHO… (`docs/COSMETICS.md` line 189)
 
 ### DECOR.md
 
@@ -476,8 +476,8 @@ task in its own doc, then run the script again (docs/CODEBASE_SCALE.md DX11).
 
 ### SECRET_ROOMS.md
 
-- [ ] SR13. Bot census of discovery (opt-in; optional, not built): the endless bot with an "investigate" option (walk the front box of every crack it can s… (`docs/SECRET_ROOMS.md` line 580)
-- [ ] SR16. Telemetry (optional, not built). Per secret floor: found or not, opener, seconds from floor start, character, chest taken. (`docs/SECRET_ROOMS.md` line 594)
+- [ ] SR13. Bot census of discovery (opt-in; optional, not built): the endless bot with an "investigate" option (walk the front box of every crack it can s… (`docs/SECRET_ROOMS.md` line 581)
+- [ ] SR16. Telemetry (optional, not built). Per secret floor: found or not, opener, seconds from floor start, character, chest taken. (`docs/SECRET_ROOMS.md` line 595)
 
 ### SERVER_FINDINGS.md
 
@@ -503,7 +503,7 @@ task in its own doc, then run the script again (docs/CODEBASE_SCALE.md DX11).
 
 - [ ] WS3. Stepped-wall smoothing (Design 4). Notches are computed per dungeon. Specs: (`docs/WALL_SLIDE.md` line 286)
 
-## Marked pending in the decision log (71 entries)
+## Marked pending in the decision log (72 entries)
 
 Sentences of `docs/DECISIONS.md` that say something is pending. When one is done, edit its entry there.
 
@@ -660,3 +660,5 @@ Sentences of `docs/DECISIONS.md` that say something is pending. When one is done
   - Pending: the Studio check (I11).
 - **Harder sword hits (port retune, 30 November 2026)**
   - Pending: the AR14 playtest feel check.
+- **The Mage (2026-11-30, docs/MAGE.md)**
+  - Pending: the open owner calls 1-12 (the spells' colour, MG12's tuning calls), the Studio check and playtest (MG14, docs/STUDIO_PASS.md session 7), the Prismatic Robe's game pass (off sale until it exists), and the split of `combat.luau` (151 top-level locals).
