@@ -186,11 +186,11 @@ describe("breakables: opt-in state and hash", () => {
 
 describe("breakables: B4 toughness from the real damage numbers", () => {
 	const hits = (hp: number, damage: number) => math.ceil(hp / damage);
-	it("barrel 1 sword hit / 2 arrows / 4 enemy bullets; crate 2 / 4 / 8; a heavy arrow or the finisher breaks either", () => {
+	it("barrel 1 sword hit / 2 arrows / 4 enemy bullets; crate 1 / 4 / 8; a heavy arrow or the finisher breaks either", () => {
 		const [barrel, crate] = BREAKABLE_HP;
 		expect([hits(barrel, SWORD_DATA.damage), hits(barrel, BOW_DATA.damage)]).toEqual([1, 2]);
 		expect(hits(barrel, BREAKABLE_ENEMY_BULLET_DAMAGE)).toBe(4);
-		expect([hits(crate, SWORD_DATA.damage), hits(crate, BOW_DATA.damage)]).toEqual([2, 4]);
+		expect([hits(crate, SWORD_DATA.damage), hits(crate, BOW_DATA.damage)]).toEqual([1, 4]);
 		expect(hits(crate, BREAKABLE_ENEMY_BULLET_DAMAGE)).toBe(8);
 		for (const hp of BREAKABLE_HP) {
 			expect(hits(hp, BOW_DATA.heavyDamage)).toBe(1);

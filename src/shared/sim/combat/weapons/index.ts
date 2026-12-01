@@ -28,8 +28,10 @@ export {
 export type { BowData, BowTuning } from "./defs/bow";
 export {
 	SWORD,
+	SWORD_DAMAGE,
 	SWORD_DATA,
 	SWORD_FINISHER,
+	SWORD_FINISHER_DAMAGE,
 	SWORD_STEP_WINDUP,
 	SWORD_V_BUSY,
 	SWORD_V_GUARD,

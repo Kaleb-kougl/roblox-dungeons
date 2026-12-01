@@ -56,7 +56,7 @@ export interface FxEvent {
 	/** hit: hp after the frame. */
 	hpAfter: number;
 	hpMax: number;
-	/** hit: damage >= HEAVY_HIT_DAMAGE this frame (sword finisher 6, heavy arrow 4). Presentation only. */
+	/** hit: damage >= HEAVY_HIT_DAMAGE this frame (sword finisher 8, heavy arrow 5). Presentation only. */
 	heavy: boolean;
 	/** archetypeAt(kind).data.boss === true. */
 	boss: boolean;

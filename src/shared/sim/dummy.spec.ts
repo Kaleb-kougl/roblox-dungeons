@@ -67,9 +67,9 @@ describe("dummy: registry", () => {
 		expect(archetypeAt(archetypeIndex(DUMMY_KIND))).toBe(DUMMY);
 	});
 
-	it("has the tutorial's data: 8 hp, still, harmless, drawn as enemy.dummy", () => {
+	it("has the tutorial's data: 10 hp, still, harmless, drawn as enemy.dummy", () => {
 		const d = DUMMY.data;
-		expect([d.hp, d.speed, d.contactDamage, d.spriteId]).toEqual([8, 0, 0, "enemy.dummy"]);
+		expect([d.hp, d.speed, d.contactDamage, d.spriteId]).toEqual([10, 0, 0, "enemy.dummy"]);
 		expect(d.boss).toBe(undefined);
 		expect(d.corpseTicks).toBe(undefined); // the default corpse fade
 		expect((DUMMY as { stepDead?: unknown }).stepDead).toBe(undefined); // it stays dead (no revive)
@@ -136,8 +136,9 @@ describe("dummy: dies to the sword like any enemy", () => {
 	const FINISHER_TICK = 2 * D.swingRecoveryTicks + D.finisherWindupTicks;
 	const config: SimConfig = { loadout: ["weapon.sword", "weapon.bow"], encounter: enc([dummyAt(0, 1.6)]) };
 
-	it("swings 1 and 2 leave 2 hp; the finisher kills it (3 + 3 + 6 = 12 >= 8), then its corpse fades", () => {
-		expect([D.damage, D.finisherDamage]).toEqual([3, 6]);
+	it("swings 1 and 2 leave 2 hp; the finisher kills it (4 + 4 + 8 = 16 >= 10), then its corpse fades", () => {
+		expect([D.damage, D.finisherDamage]).toEqual([4, 8]);
+		expect(DUMMY.data.hp - 2 * D.damage).toBe(2);
 		const s = createSimState(1, 0, 0, config);
 		const a = s.combat.actors[0];
 		const hp: number[] = [];

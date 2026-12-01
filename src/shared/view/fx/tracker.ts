@@ -31,8 +31,11 @@ import {
 import { eliteView, viewAffix, type AffixedState } from "../variants";
 import { FX_EVENT_CAPACITY, FxEventBuffer, type FxEvent, type FxEventType } from "./events";
 
-/** A hit that removes at least this much hp in one frame is `heavy` (sword finisher 6, heavy arrow 4; swings 3). */
-export const HEAVY_HIT_DAMAGE = 4;
+/**
+ * A hit that removes at least this much hp in one frame is `heavy` (sword finisher 8, heavy arrow 5; swings 4). Was 4
+ * before the harder sword hits (CLAUDE.md decision log), which would have made every swing heavy.
+ */
+export const HEAVY_HIT_DAMAGE = 5;
 /** At most one 'capped' event per actor per this many ticks (a capped boss under a bow stream would spam it). */
 export const CAPPED_EVENT_MIN_TICKS = 12;
 

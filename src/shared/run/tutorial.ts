@@ -28,7 +28,7 @@
  *            empty and with an open stairwell, so the change (and a debug skip past it) never throws.
  *
  * Enemy hp and bullet speed scale as on endless floor 1 / Depth 1 on every floor (shared/sim tutorialScalingFloor),
- * so the training dummy has its 8 hp; Mother Mayhem is the Depth 1 fight at TUTORIAL.bossHpPercent of her hp (the
+ * so the training dummy has its 10 hp; Mother Mayhem is the Depth 1 fight at TUTORIAL.bossHpPercent of her hp (the
  * sim's TutorialSimConfig.bossHpPercent), so the practice boss falls fast. The block lesson's bruiser (combat D) cannot
  * die until the player has blocked a bullet with the sword's guard (TutorialSimConfig.guardLock: TUTORIAL_GUARD_LOCK);
  * the pellet lesson's sniper (combat G) cannot die until every pellet of its room is taken (TutorialSimConfig.pelletLock:

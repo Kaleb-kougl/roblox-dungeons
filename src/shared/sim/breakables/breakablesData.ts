@@ -5,11 +5,13 @@
  *
  * Toughness (B4) in hits, derived from the real damage numbers: a piece has hp = its arrow hits x the bow's stream
  * arrow damage, a player bullet deals its payload damage, a sword swing its base damage, an enemy bullet 1 /
- * ENEMY_BULLETS_PER_ARROW of an arrow. With the bow's 1, the sword's 3 (finisher 6) and the heavy arrow's 4:
+ * ENEMY_BULLETS_PER_ARROW of an arrow. With the bow's 1, the sword's 4 (finisher 8) and the heavy arrow's 5:
  *
  *            sword   arrows  enemy bullets   heavy arrow / finisher
  *   barrel   1       2       4               1
- *   crate    2       4       8               1
+ *   crate    1       4       8               1
+ *
+ * (The crate took 2 swings at the web sword's 3, before the harder sword hits: CLAUDE.md decision log.)
  *
  * (breakables.spec.ts checks this table against SWORD_DATA / BOW_DATA.) Boons that scale damage (Sharpened) do not
  * apply: the pieces take the base numbers.

@@ -460,7 +460,7 @@ describe("docs/M1.md tuning table (walker vs room enemies, 60 s)", () => {
 		}
 	});
 
-	it("the port's current tuning (sword 3 / 3 / 6; 14, 11, 25 ticks; reach 1.955 / 2.53; 1-hp swarmers): pinned outcomes of the same walkers", () => {
+	it("the port's current tuning (sword 4 / 4 / 8; 14, 11, 25 ticks; reach 1.955 / 2.53; 1-hp swarmers): pinned outcomes of the same walkers", () => {
 		const rows = [
 			outcome(runLive(1337, SWORD_ONLY)),
 			outcome(runLive(42, SWORD_ONLY)),
@@ -470,7 +470,7 @@ describe("docs/M1.md tuning table (walker vs room enemies, 60 s)", () => {
 		// [kills, room enemies, death tick, bullets deleted, boss engaged]: sword only 1337 / 42, default 1337 / 42.
 		expect(rows).toEqual([
 			[20, 24, 1767, 17, true],
-			[29, 32, 2397, 20, true],
+			[29, 32, 2051, 9, true],
 			[16, 24, 1741, 0, false],
 			[29, 32, 2009, 3, true],
 		]);

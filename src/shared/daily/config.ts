@@ -91,7 +91,9 @@ export const DAILY: DailyConfig = table.freeze({
 	// 25: Bastion's brace adds up 10 bullets over a room's guards and rolls, not 8 in one (docs/LEGENDARIES.md LGD15).
 	// 26: sword spacing (docs/SWORD_SPACING.md SP2 / SP3): the Knight's walk while attacking and the finisher's lunge
 	// stop at a contact enemy's keep distance; daily play, hashes and scores change.
-	ruleset: 26,
+	// 27: harder sword hits (CLAUDE.md decision log): swings 3 -> 4, the finisher 6 -> 8; daily play, hashes and scores
+	// change.
+	ruleset: 27,
 	labelOffset: 1,
 	yesterdayCacheSeconds: 600,
 	minEntrantsForPercentile: 20,
