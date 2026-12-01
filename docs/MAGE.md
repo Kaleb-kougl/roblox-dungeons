@@ -1927,3 +1927,29 @@ included) + `run/mageLock` (9 / 9) + `sim/golden` + `sim/determinism` + `sim/com
 `shared/play` + `view/hud` (890 passed); `run/mage.survival --census` (4 passed, 314 s); `check:docs` (no gap),
 `check:locals` (none at or above 185); eslint and prettier on every changed source file. **Not run:** the full suite /
 `npm run verify` (16 h here), Studio (the burst flash, the HUD shade).
+
+## Rebase onto main (2026-12-01)
+
+`mage` was rebased (`git rebase --rebase-merges`) from `continue-silver-topup` @ `8f4a5657` onto `main` @ `791824eb`,
+where three pull requests had landed: continue + Silver top-up (#7, this branch's old base), invites into the tutorial
+(#8) and harder sword hits (#9: swings 3 -> 4, the finisher 6 -> 8, `DAILY.ruleset` 26 -> 27).
+
+- **`DAILY.ruleset`**: harder sword hits took 27, so the Mage's bump is **27 -> 28** (MGD10); `daily/config.ts` keeps both
+  history lines, `daily.spec` pins 28, the decision log and this doc say 28.
+- **The replay lock** (`run/mageLock`): harder sword hits moved the four Knight cases and `archer.202` (its Full Heart
+  beam deals the sword finisher's damage). The pins were re-recorded on the rebased MG0 commit `63d54edf` (main plus
+  the lock harness only, no Mage code), then the whole rebased branch matched them: 9 / 9. The Archer cases without
+  Full Heart and the party case kept their old pins.
+- **Conflicts**: generated docs (`FACTS.md`, `OPEN_TASKS.md`) were taken from main during the replay and regenerated at
+  the end; `daily/config.ts` and `DECISIONS.md` by hand (both entries kept, the Mage's after harder sword hits);
+  `docs/MAGE.md` was restored from the pre-rebase branch (the replayed merges had doubled sections) and the
+  `CLAUDE.md` SILVER_TOPUP row edit (dropped with its merge) re-applied. Every other file's change is the same as before
+  the rebase (compared per file).
+- **Stale numbers**: MG12's tables and MGD15's census were measured with the old sword (3 / 6), so their **Knight and
+  Both rows predate harder sword hits**; the Mage's and the Archer's (no Full Heart) are unaffected.
+- **Ran** (the rebased tree): typecheck, build, check:docs, docs:check, check:locals, facts / facts:check, tasks:open;
+  `run/mageLock`, `sim/golden`, `sim/determinism`, `sim/combat.determinism`, `sim/hash`, `sim/wand`, `sim/nova`,
+  `sim/builds` (all), `sim/secrets/openers`, `shared/daily`, `shared/characters`, `run/characterRuns`,
+  `run/characterOffers`, `run/runSessions` (38 suites, 517 tests); `run/tutorial`, `shared/tutorial`, `shared/lobby`,
+  `shared/theme`, `view/mage`, `view/menu`, `shared/wallet`, `shared/cosmetics` (123 suites, 1,624 tests). All passed.
+  Not run: the rest of the suite (CI on push).
