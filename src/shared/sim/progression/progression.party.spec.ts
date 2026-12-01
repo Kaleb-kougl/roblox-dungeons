@@ -193,7 +193,7 @@ describe("co-op: personal modifiers apply to the right player", () => {
 			tick(r, who, frame(0, 0, Button.FIRE));
 			return r.s.events.damageDealt;
 		};
-		expect([swing(0), swing(1)]).toEqual([SWORD_DATA.damage, 3.75]);
+		expect([swing(0), swing(1)]).toEqual([SWORD_DATA.damage, (SWORD_DATA.damage * 5) / 4]);
 	});
 
 	it("Swift Strikes and Slippery: the acting / rolling player's own", () => {

@@ -444,9 +444,9 @@ describe("boons, each at its application point", () => {
 		return { dealt: r.s.events.damageDealt, busy: r.s.combat.weapons.sets[0].v[SWORD_V_BUSY] };
 	};
 
-	it("Sharpened: damage x 1.25 when it hits (sword 3 -> 3.75; a bow arrow 1 -> 1.25)", () => {
+	it("Sharpened: damage x 1.25 when it hits (sword 4 -> 5; a bow arrow 1 -> 1.25)", () => {
 		expect(swing([]).dealt).toBe(SWORD_DATA.damage);
-		expect(swing([Boon.SHARPENED]).dealt).toBe(3.75);
+		expect(swing([Boon.SHARPENED]).dealt).toBe((SWORD_DATA.damage * 5) / 4);
 		const arrow = (boons: number[]) => {
 			const r = arena(boons);
 			spawnAt(r, "bruiser", 2, 0);
