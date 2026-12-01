@@ -16,7 +16,7 @@ export interface LobbyConfig {
 	readonly maxSize: number;
 	/** Pending (live) in-server invites one player may have sent at once, across lobbies (`invite`, source "server"). */
 	readonly maxInvitesPerMember: number;
-	/** An in-server invite expires this long after it was sent. */
+	/** An in-server invite expires this long after it was sent (as long as a platform invite: ID9). */
 	readonly inviteTimeoutSeconds: number;
 	/**
 	 * Pending (live) platform invites (Roblox's invite prompt, `platformInvites`, source "platform") one player may
@@ -92,13 +92,14 @@ export const DEFAULT_LOBBY_NAME: LobbyNameId = "hostDescent";
 
 /**
  * The lobby rules' tunables (see LobbyConfig for each field): up to MAX_PARTY_SIZE members; 4 live in-server invites
- * per sender, each lasting 60 s; 20 live platform invites per sender, each lasting 900 s (15 minutes); a 60 s kick
+ * per sender and 20 live platform invites per sender, each lasting 900 s (15 minutes, so an invite sent to a player
+ * in a run can still be answered when the run ends, docs/INVITES.md ID9); a 60 s kick
  * cooldown; a 3 s start countdown; a new lobby is open and set to the endless descent.
  */
 export const LOBBY: LobbyConfig = table.freeze({
 	maxSize: MAX_PARTY_SIZE,
 	maxInvitesPerMember: 4,
-	inviteTimeoutSeconds: 60,
+	inviteTimeoutSeconds: 900,
 	maxPlatformInvitesPerMember: 20,
 	platformInviteTimeoutSeconds: 900,
 	kickCooldownSeconds: 60,

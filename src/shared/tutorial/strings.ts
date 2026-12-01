@@ -36,6 +36,12 @@ export const TUTORIAL_STRINGS = {
 	pauseSkipConfirm: "tutorial.pause.skipConfirm",
 	pauseSkipYes: "tutorial.pause.skipYes",
 	pauseSkipNo: "tutorial.pause.skipNo",
+	/**
+	 * docs/INVITES.md ID8: lobby invites during the tutorial: the badge while playing ("{count}" pending, answered from
+	 * the pause overlay) and the line on each toast over it (accepting ends the tutorial).
+	 */
+	invitesBadge: "tutorial.invites.badge",
+	invitesLeaves: "tutorial.invites.leaves",
 	/** The main menu's replay entry ("Tutorial"). */
 	menuOpen: "tutorial.menu.open",
 	/** The InfoPanel verdict line of a tutorial run. */

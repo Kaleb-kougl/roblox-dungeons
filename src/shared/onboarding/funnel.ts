@@ -452,7 +452,10 @@ export function tutorialStuckEvents(
 	];
 }
 
-/** An attempt open when the player left or a party run took over: TutorialAbandoned (value last step). */
+/**
+ * An attempt open when the player left, or a party run or an accepted invite took over: TutorialAbandoned (value last
+ * step).
+ */
 export function tutorialAbandonedEvents(
 	ended: Readonly<TutorialAttemptEnd>,
 	kind: TutorialAbandonKind,

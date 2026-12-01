@@ -62,7 +62,10 @@ export type PadBackMeaning = "back" | "close" | "resume" | "cancel" | "holdExit"
 
 /** A surface fact a row can depend on. Absent in PadContext = false. */
 export type PadCondition =
-	/** Main menu: an invite toast is pending (Y jumps to it). */
+	/**
+	 * Main menu, and the pause overlay of a tutorial being played (docs/INVITES.md ID8): an invite toast is pending (Y
+	 * jumps to it).
+	 */
 	| "invitePending"
 	/** Options on the Controls tab, the leaderboard with board tabs: LT / RT switch them. */
 	| "subTabs"
@@ -245,7 +248,8 @@ export const PAD_SURFACES: { readonly [K in PadSurface]: PadSurfaceDef } = {
 		layer: "overlay",
 		select: true,
 		back: "resume",
-		rows: [{ keys: [PAD_KEYS.start], actions: [{ kind: "resume" }] }],
+		// docs/INVITES.md ID8: in a tutorial, Y jumps to the invite toasts shown over the overlay.
+		rows: [{ keys: [PAD_KEYS.start], actions: [{ kind: "resume" }] }, shortcutY("invites", "invitePending")],
 	},
 	party: { layer: "overlay", select: true, back: "close", rows: [] },
 	confirm: { layer: "confirm", select: true, back: "cancel", rows: [] },

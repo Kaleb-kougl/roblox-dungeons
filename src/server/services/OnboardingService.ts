@@ -35,6 +35,7 @@ import {
 	type OnboardingDoc,
 	type TelemetryBatch,
 	type TutorialOutcome,
+	type TutorialTakeoverKind,
 } from "shared/onboarding";
 import { SlidingWindowLimiter, type AnalyticsEventSpec } from "shared/run";
 import { PlayerDocCache, playerDataKey, type KeyValueStore } from "shared/settings";
@@ -75,8 +76,8 @@ export interface NewPlayerRunSubmission {
  * and answers with a fresh status. Trust: completion only skips a practice mode, so the client's word is recorded.
  *
  * In-tutorial: `tutorialStarted` opens a funnel attempt (a server GUID as the funnel session id); the player is
- * `isInTutorial` until `tutorialFinished`, leave, or a party run starting with them (RunSessionService calls
- * `leaveTutorial`). A `tutorialStarted` from a player in an unconcluded party run (the `setPartyRunCheck` predicate) is
+ * `isInTutorial` until `tutorialFinished`, leave, a party run starting with them, or their joining a lobby by an invite
+ * accepted in the tutorial (docs/INVITES.md ID8; RunSessionService calls `leaveTutorial` for both). A `tutorialStarted` from a player in an unconcluded party run (the `setPartyRunCheck` predicate) is
  * ignored: their client is in the party run, so it is a late message, and it must not mark them busy for lobbies for
  * the rest of the session.
  *
@@ -85,7 +86,7 @@ export interface NewPlayerRunSubmission {
  * custom events; every rule lives there and is specced headlessly). This service only feeds it and logs its batches
  * through TelemetryService: the join load (`join`), the join intent (`joinIntent`, called by InviteService whenever it
  * sends `joinIntent`; the entry settles at the latest ONBOARDING_ENTRY_WAIT_SECONDS after join via a delayed `poll`),
- * the tutorial remotes, `leaveTutorial` (TutorialAbandoned `partyRun`) and the leave (PlayerRemoving, before the
+ * the tutorial remotes, `leaveTutorial` (TutorialAbandoned `partyRun` / `invite`) and the leave (PlayerRemoving, before the
  * player's state is dropped: Joined if still owed, TutorialAbandoned `leave` or the outro's `left`). The per-player
  * telemetry state is created by whichever comes first, PlayerAdded or InviteService's `joinIntent` (its PlayerAdded
  * handler may run before this service's), so an early intent is kept.
@@ -298,14 +299,19 @@ export class OnboardingService implements OnStart {
 	}
 
 	/**
-	 * A party run started with `player` (RunSessionService.startLobbyRun): their client switched to it, so any open
-	 * tutorial attempt ends here (no `tutorialFinished` will come for it), logged as TutorialAbandoned `partyRun`.
+	 * Something took `player` out of the tutorial (RunSessionService): a party run started with them (`partyRun`,
+	 * startLobbyRun), or they joined a lobby by an invite accepted in the tutorial (`invite`, docs/INVITES.md ID8;
+	 * their client leaves the tutorial run for the lobby room). Any open tutorial attempt ends here (no
+	 * `tutorialFinished` will come for it), logged as TutorialAbandoned with that kind.
 	 */
-	leaveTutorial(player: Player): void {
+	leaveTutorial(player: Player, kind: TutorialTakeoverKind): void {
 		const tracker = this.trackers.get(player);
 		if (tracker === undefined || !tracker.isInTutorial()) return;
-		this.logBatches(player, tracker.partyRun());
-		log.info("TUTORIAL_LEFT", `${player.UserId}: a party run started`);
+		this.logBatches(player, tracker.takenOver(kind));
+		log.info(
+			"TUTORIAL_LEFT",
+			`${player.UserId}: ${kind === "invite" ? "joined a lobby by an invite" : "a party run started"}`,
+		);
 	}
 
 	/**

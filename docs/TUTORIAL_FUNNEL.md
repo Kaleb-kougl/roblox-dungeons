@@ -127,7 +127,7 @@ attempt entry; `device` the attempt's device.
 | `TutorialLessonHits` | harmless hits taken while the step was current | step id | entry | device | same report, only when > 0 |
 | `TutorialStuck` | seconds on one prompt with no progress (>= `TUTORIAL_FUNNEL.stuckSeconds`, 20) | prompt id (`guardHold`, `follow`, lesson prompts) | entry | device | at most once per prompt per attempt (client report) |
 | `TutorialSkipped` (kept) | last step reached | current step id when skipped | entry | device | skip (server, on `tutorialFinished("skipped")`) |
-| `TutorialAbandoned` | last step reached | current step id | entry | `leave` / `partyRun` | the attempt was open when the player left the game, or a party run took it over (`leaveTutorial`) (server) |
+| `TutorialAbandoned` | last step reached | current step id | entry | `leave` / `partyRun` / `invite` | the attempt was open when the player left the game, a party run took it over, or they joined a lobby by an invite accepted in the tutorial (`leaveTutorial`; docs/INVITES.md ID8) (server) |
 | `TutorialRestarted` | last step reached | current step id | | | `tutorialStarted({ entry: "restart" })` while an attempt is open (server) |
 | `TutorialOutroChoice` | seconds on the outro: a choice uses the client's seconds the card was open (clamped 0..3600); `left` uses the server's time from the `completed` finish, which includes the outro beat before the card, so a `left` can fire before the card was seen | `firstRun` / `again` / `menu` / `left` (left the game on the outro) | entry | | the outro closed (client report; `left` server-side on leave) |
 | `OnboardingGate` | 1 | `tutorial` / `invited` / `party` / `done` / `loadFailed` / `timeout` / `forced` | | | the first-join choice dispatched, once per session (client report; reason checked against the server's own doc and intent where it can) |
@@ -268,6 +268,8 @@ Where the build differs from, or pins down, the design above:
 - **A lesson skipped by leaving its floor** gets no time report; the skip shows as the funnel stopping there.
 - **Party run takeover** (a lobby start after the outro is not one: the attempt is closed): `TutorialAbandoned` with
   `partyRun`.
+- **Invite accepted in the tutorial** (docs/INVITES.md ID8, 2026-11-30): the join closes the attempt as
+  `TutorialAbandoned` `invite`; the tutorial is not done.
 - **Renumbering.** Inserting a lesson bumps `TUTORIAL_FUNNEL_REVISION`; never rename a shipped step id.
 
 ## Decisions (accepted 2026-11-01)

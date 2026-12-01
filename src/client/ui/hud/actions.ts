@@ -80,6 +80,11 @@ export interface HudActions {
 	readonly startFirstRun: () => void;
 	readonly setTutorialSkipConfirm: (open: boolean) => void;
 	readonly skipTutorial: () => void;
+	/**
+	 * docs/INVITES.md ID8: the lobby invite toasts over the tutorial's pause take the pad (the pause overlay's Y) or give
+	 * it back (B, or nothing left to answer).
+	 */
+	readonly setTutorialInvitesFocused: (focused: boolean) => void;
 	/** Touch (docs/MOBILE.md MB10): tap a draft card (its index in the offer) to take it. */
 	readonly draftTap: (index: number) => void;
 	/** Touch (MB10): open / close the full map (the party overlay's Map item; a tap on the open map closes it). */
@@ -121,6 +126,7 @@ const NOOP: HudActions = {
 	startFirstRun: () => undefined,
 	setTutorialSkipConfirm: () => undefined,
 	skipTutorial: () => undefined,
+	setTutorialInvitesFocused: () => undefined,
 	draftTap: () => undefined,
 	toggleMap: () => undefined,
 };

@@ -98,6 +98,11 @@ function pauseMapShowing(state: ClientState): boolean {
  * - **Pause overlay**: Restart tutorial (a fresh run and director), Skip tutorial (after a confirm:
  *   `tutorialFinished("skipped")`, then the run is left for the menu like Leave run). The main menu's Tutorial
  *   replays it.
+ * - **Lobby invites (docs/INVITES.md ID8)**: a player in the tutorial can be invited and accept from the toasts over
+ *   the pause overlay (MenuLayer). Once the server put them in a lobby (the `lobby` slice's `mine` changed to a lobby
+ *   during this tutorial run: nothing else can, a lobby start never takes a running tutorial), the tutorial gives way: the run is left for the lobby room like Skip, with
+ *   no `tutorialFinished` (the server closed the attempt with the join, TutorialAbandoned `invite`; the tutorial is
+ *   not done, so it plays again on a later first-run join). A refused join leaves the tutorial running.
  * - **Telemetry (docs/TUTORIAL_FUNNEL.md TF6; docs/CLIENT.md "The tutorial run").** `tutorialStarted({ entry,
  *   device })` per tutorial run (the entry threaded through `playTutorial(entry)`, `firstJoin` for the gate's start;
  *   the store's input device at the start); every director update's `newLessonReports` / `newStuckReports` as
@@ -135,6 +140,11 @@ export class TutorialController implements OnStart {
 	private outroOpenedAt: number | undefined;
 	/** The solo pause overlay showed its map while paused; read and cleared by the next unpaused update. */
 	private pauseMapLatch = false;
+	/**
+	 * The lobby the player was in at this tutorial run's start, then as last seen each frame (docs/INVITES.md ID8: a
+	 * change to a lobby = joined by an invite).
+	 */
+	private lobbySeen: string | undefined;
 
 	constructor(private readonly sim: SimController, private readonly preload: PreloadController) {}
 
@@ -211,6 +221,19 @@ export class TutorialController implements OnStart {
 		this.sim.leaveRun();
 	}
 
+	/**
+	 * docs/INVITES.md ID8: the server put the player in lobby `lobbyId` (an invite accepted in the tutorial): the run is
+	 * left for the menu like Skip (MenuController: the lobby room), without `tutorialFinished` (the server closed the
+	 * attempt with the join) and without flushing the stuck episode (the attempt is closed: nothing more is logged).
+	 */
+	private leaveForLobby(lobbyId: string): void {
+		logInfo(`[Tutorial] joined lobby ${lobbyId} by an invite: leaving the tutorial for the lobby room`);
+		this.director = undefined;
+		clientStore.setTutorialSkipConfirm(false);
+		clientStore.setTutorialInvitesFocused(false);
+		this.sim.leaveRun();
+	}
+
 	/** Pause "Skip tutorial" asks first ("Skip the tutorial?"); "Keep playing" closes the question. */
 	setSkipConfirm(open: boolean): void {
 		clientStore.setTutorialSkipConfirm(open && this.sim.isTutorialRun());
@@ -237,6 +260,7 @@ export class TutorialController implements OnStart {
 		const director = new TutorialDirector();
 		this.director = director;
 		this.runCounter = ctx.counter;
+		this.lobbySeen = clientStore.getState().lobby.mine?.lobbyId;
 		// Every tutorial start is a new funnel attempt (and marks the player busy for lobbies): how it began and the
 		// last-used input device now (TFD9).
 		const entry = this.pendingEntry;
@@ -317,6 +341,14 @@ export class TutorialController implements OnStart {
 		const director = this.director;
 		const ctx = this.sim.getContext();
 		if (director === undefined || ctx === undefined || !ctx.tutorial || ctx.counter !== this.runCounter) return;
+		// docs/INVITES.md ID8: an invite accepted over the pause overlay put the player in a lobby (paused or not).
+		const joined = clientStore.getState().lobby.mine?.lobbyId;
+		const changed = joined !== this.lobbySeen;
+		this.lobbySeen = joined;
+		if (this.beat === undefined && changed && joined !== undefined) {
+			this.leaveForLobby(joined);
+			return;
+		}
 		const live = ctx.live;
 		if (live === undefined) return;
 

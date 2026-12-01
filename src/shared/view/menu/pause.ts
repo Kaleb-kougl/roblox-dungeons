@@ -41,6 +41,30 @@ export function pauseOverlayShown(v: PauseView): boolean {
 	return v.playing && !v.panelOpen && !v.robloxMenuOpen && !v.menuScreen && (v.coop ? v.coopOverlay : v.paused);
 }
 
+/** What tutorialInviteSlot reads: the pause view, plus the tutorial and its invites. */
+export interface TutorialInviteView extends PauseView {
+	/** A first-run tutorial run is the current run (its outro included: `tutorialEnded` tells them apart). */
+	readonly tutorial: boolean;
+	/** The pause overlay shows a confirm (Skip the tutorial?) in place of its buttons. */
+	readonly confirmOpen: boolean;
+	/** At least one received lobby invite is live. */
+	readonly pending: boolean;
+}
+
+/**
+ * Where lobby invites show while a first-run tutorial is being played (docs/INVITES.md ID8: a player in the tutorial
+ * can be invited and accept, which takes them out of it for the lobby room). `toasts`: the pause overlay is up with
+ * its buttons: the invite toasts (Join / Decline) over it. `badge`: the run is being played: the badge says to pause to
+ * answer (a toast over live play would take the attack click). `none`: no tutorial being played, nothing pending, or
+ * something else on top (a confirm, a panel, the Roblox menu, a menu screen).
+ */
+export function tutorialInviteSlot(v: TutorialInviteView): "toasts" | "badge" | "none" {
+	if (!v.pending || !v.active || !v.tutorial || v.tutorialEnded || v.coop || !v.playing) return "none";
+	if (pauseOverlayShown(v)) return v.confirmOpen ? "none" : "toasts";
+	if (v.paused || v.menuScreen || v.panelOpen || v.robloxMenuOpen) return "none";
+	return "badge";
+}
+
 /** The on-screen pause button shows while the run is being played and nothing that pauses or covers it is open. */
 export function pauseButtonShown(v: PauseView): boolean {
 	if (!v.active || !v.playing || v.tutorialEnded || v.menuScreen || v.panelOpen || v.robloxMenuOpen) return false;

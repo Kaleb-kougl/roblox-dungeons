@@ -277,6 +277,8 @@ export class LobbyService implements OnStart {
 		return {
 			now: os.clock(),
 			busyReason: (id) => this.runSessions.busyReason(id),
+			// docs/INVITES.md ID8: a player in the tutorial can be invited and accept (the join takes them out of it).
+			inviteBusyReason: (id) => this.runSessions.inviteBusyReason(id),
 			areFriends: (a, b) => this.areFriends(a, b, confirmed),
 			// docs/SILVER.md SV17: a lobby Start refuses a pick its member has not unlocked.
 			ownsCharacter: (id, characterId) => this.silver.ownsCharacter(id, characterId),
@@ -318,6 +320,8 @@ export class LobbyService implements OnStart {
 	): LobbyResult<{ lobby: Lobby }> {
 		const r = this.lobbies.join(userId, lobbyId, ctx);
 		if (!r.ok) return r;
+		// docs/INVITES.md ID8: a player who accepted an invite in the tutorial is out of it from here.
+		this.runSessions.joinedLobby(userId);
 		const lookup = (id: string) => this.lobbies.get(id);
 		this.outbox.lobby(r.lobby);
 		// Joining consumed the invite (if any) and dropped the others the player had: their own doing, no notice.

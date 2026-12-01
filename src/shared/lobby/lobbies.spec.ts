@@ -46,11 +46,17 @@ function lobbies(): Lobbies {
 	return new Lobbies({ newId: () => `id-${++ids}` });
 }
 
-function ctx(now = 0, opts: { busy?: number[]; friends?: AreFriends } = {}): LobbyContext {
+/** `inviteBusy` set: the invite rule's own busy list (docs/INVITES.md ID8); unset: invites fall back to `busy`. */
+function ctx(now = 0, opts: { busy?: number[]; inviteBusy?: number[]; friends?: AreFriends } = {}): LobbyContext {
 	const busy = opts.busy ?? [];
+	const inviteBusy = opts.inviteBusy;
 	return {
 		now,
 		busyReason: (id) => (busy.includes(id) ? `player ${id} is busy` : undefined),
+		inviteBusyReason:
+			inviteBusy !== undefined
+				? (id) => (inviteBusy.includes(id) ? `player ${id} is in a run` : undefined)
+				: undefined,
 		areFriends: opts.friends ?? NO_FRIENDS,
 	};
 }
@@ -227,6 +233,26 @@ describe("Lobbies: invites", () => {
 		expect(code(l.invite(B, A, ctx()))).toBe("alreadyInvited"); // per lobby, whoever sent it
 		expect(code(l.invite(C, A, ctx()))).toBe("ok"); // another lobby may invite the same player
 		expect(l.invitesFor(A, 0).size()).toBe(2);
+	});
+
+	it("docs/INVITES.md ID8: inviteBusyReason, when given, judges invites and joins by a live invite", () => {
+		const l = lobbies();
+		const lobby = create(l, HOST);
+		const open = create(l, C, { visibility: "open" });
+		// A is busy (the tutorial) but not for invites: invited, and the invite lets A in.
+		const tutorial = ctx(0, { busy: [A], inviteBusy: [] });
+		expect(code(l.invite(HOST, A, tutorial))).toBe("ok");
+		expect(code(l.join(A, open.lobbyId, tutorial))).toBe("busy"); // no invite there: busyReason
+		expect(code(l.join(A, lobby.lobbyId, tutorial))).toBe("ok");
+		expect(lobby.members).toEqual([HOST, A]);
+		// B is busy for invites too (a party run): refused both ways, even with an invite made before.
+		expect(code(l.invite(HOST, B, ctx(0, { busy: [B], inviteBusy: [B] })))).toBe("busy");
+		expect(code(l.invite(HOST, B, ctx()))).toBe("ok");
+		expect(code(l.join(B, lobby.lobbyId, ctx(0, { busy: [B], inviteBusy: [B] })))).toBe("busy");
+		// Platform invites (players absent from this server) follow the same rule.
+		const r = l.platformInvites(HOST, [D, 66], ctx(0, { busy: [D, 66], inviteBusy: [66] }));
+		expect(r.ok && r.invites.map((inv) => inv.toUserId)).toEqual([D]);
+		expect(r.ok && r.refusals.map((x) => [x.userId, x.code])).toEqual([[66, "busy"]]);
 	});
 
 	it("caps each member's live invites", () => {
@@ -715,9 +741,8 @@ describe("Lobbies: platform invites (Roblox's invite prompt)", () => {
 		const l = lobbies();
 		const lobby = create(l, HOST, { visibility: "closed" });
 		const r = platform(l, HOST, [F1]);
-		// F1 arrives minutes later (well within the platform TTL, far past the server one).
-		const later = LOBBY.inviteTimeoutSeconds * 5;
-		expect(later < LOBBY.platformInviteTimeoutSeconds).toBe(true);
+		// F1 arrives minutes later, still within the platform TTL.
+		const later = LOBBY.platformInviteTimeoutSeconds - 1;
 		expect(l.invitesFor(F1, later)).toEqual([r.invites[0]]);
 		const j = l.join(F1, lobby.lobbyId, ctx(later));
 		expect(j.ok && j.usedInvite).toBe(r.invites[0]);
@@ -805,8 +830,9 @@ describe("Lobbies: platform invites (Roblox's invite prompt)", () => {
 		// Server cap reached: platform invites still go out, up to their own cap.
 		const ids: number[] = [];
 		for (let i = 1; i <= LOBBY.maxPlatformInvitesPerMember; i++) ids.push(2000 + i);
-		expect(platform(l, HOST, ids).invites.size()).toBe(LOBBY.maxPlatformInvitesPerMember);
-		const over = platform(l, HOST, [F1, F2]);
+		// Sent a second after the server ones, so they outlive them (both TTLs are 15 minutes, ID9).
+		expect(platform(l, HOST, ids, ctx(1)).invites.size()).toBe(LOBBY.maxPlatformInvitesPerMember);
+		const over = platform(l, HOST, [F1, F2], ctx(1));
 		expect(over.refusals.map((x) => [x.userId, x.code])).toEqual([
 			[F1, "inviteCap"],
 			[F2, "inviteCap"],
@@ -838,7 +864,6 @@ describe("Lobbies: platform invites (Roblox's invite prompt)", () => {
 		const lobby = create(l, HOST, { visibility: "closed" });
 		const inv = platform(l, HOST, [F1], ctx(10)).invites[0];
 		const deadline = 10 + LOBBY.platformInviteTimeoutSeconds;
-		expect(l.tick(ctx(10 + LOBBY.inviteTimeoutSeconds)).expiredInvites).toEqual([]); // not the server TTL
 		expect(l.tick(ctx(deadline - 1)).expiredInvites).toEqual([]);
 		expect(code(l.join(F1, lobby.lobbyId, ctx(deadline)))).toBe("noAccess");
 		expect(l.tick(ctx(deadline)).expiredInvites).toEqual([inv]);

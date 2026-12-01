@@ -35,6 +35,11 @@ export interface TutorialState {
 	readonly outroOpen: boolean;
 	/** The pause overlay asks "Skip the tutorial?". */
 	readonly skipConfirmOpen: boolean;
+	/**
+	 * The pause overlay's Y jumped to the lobby invite toasts shown over it (docs/INVITES.md ID8): they own the pad until
+	 * B, the last invite going, or the pause closing.
+	 */
+	readonly invitesFocused: boolean;
 	/** Grows by one per ghost half-heart flash (StatusPanel remounts the flash on change); 0 = none yet. */
 	readonly ghostHeart: number;
 }
@@ -51,6 +56,7 @@ const initialState: TutorialState = {
 	ended: false,
 	outroOpen: false,
 	skipConfirmOpen: false,
+	invitesFocused: false,
 	ghostHeart: 0,
 };
 
@@ -70,7 +76,7 @@ function hudOf(state: TutorialState): TutorialHudState {
 /**
  * The tutorial slice (state: `TutorialState`). TutorialController writes it: `beginTutorial` at a tutorial run's start
  * (everything fresh), the director's HUD view when it changed, `endTutorial` when the lessons are done, the outro card,
- * the skip confirm and the ghost-heart pulse. `clearTutorial` resets it when another kind of run starts.
+ * the skip confirm, the invite toasts' pad focus (docs/INVITES.md ID8) and the ghost-heart pulse. `clearTutorial` resets it when another kind of run starts.
  */
 export const tutorialSlice = createProducer(initialState, {
 	/** A tutorial run started (first join, Restart tutorial, a replay): everything fresh, the first step's HUD. */
@@ -111,11 +117,15 @@ export const tutorialSlice = createProducer(initialState, {
 					highlight: undefined,
 					markerKind: undefined,
 					skipConfirmOpen: false,
+					invitesFocused: false,
 			  },
 	setTutorialOutroOpen: (state, outroOpen: boolean) =>
 		state.outroOpen === outroOpen ? state : { ...state, outroOpen },
 	setTutorialSkipConfirm: (state, skipConfirmOpen: boolean) =>
 		state.skipConfirmOpen === skipConfirmOpen ? state : { ...state, skipConfirmOpen },
+	/** docs/INVITES.md ID8: the invite toasts over the tutorial's pause take (true) or give back (false) the pad. */
+	setTutorialInvitesFocused: (state, invitesFocused: boolean) =>
+		state.invitesFocused === invitesFocused ? state : { ...state, invitesFocused },
 	pulseGhostHeart: (state) => ({ ...state, ghostHeart: state.ghostHeart + 1 }),
 	/** Another kind of run started (ranked, unranked, co-op): no tutorial on screen. */
 	clearTutorial: (state) => (state === initialState ? state : initialState),

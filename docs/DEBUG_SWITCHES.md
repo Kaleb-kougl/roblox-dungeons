@@ -5,7 +5,7 @@ fails when this file is stale, when the code holds a `KV_*` string the registry 
 no longer used (`scripts/check-kv-names.js`). To add a name: use it in the code, add its entry to the registry, run
 the command above.
 
-175 names: debug switches 75, attributes the game sets 1, datastores 5, instance names 77, render steps and input actions 16, spec-only names 1.
+176 names: debug switches 75, attributes the game sets 1, datastores 5, instance names 78, render steps and input actions 16, spec-only names 1.
 
 What a switch can reach: a Workspace attribute set on the server (Studio's Explorer or command bar, a server
 script) replicates to every client; one set by a client stays on that client. The server reads only its own copy,
@@ -195,6 +195,7 @@ Folders, ScreenGuis and other Instances the client creates, by `Name` (what to l
 | `KV_TouchTarget` | Folder of the touch controls' auto-target marker. | `client/controllers/game/TouchControlsController.ts` | docs/MOBILE_IMPL.md |
 | `KV_Treasure` | Folder of the vault's cage and chest; TreasureRenderController's render step. | `shared/view/treasure/config.ts` | docs/CLIENT.md |
 | `KV_TutorialArrow` | Folder of the tutorial's floor arrow; TutorialArrowController's render step. | `client/controllers/render/TutorialArrowController.ts` | docs/TUTORIAL_ARROW.md |
+| `KV_TutorialInvites` | The lobby invite toasts' ScreenGui over a tutorial's pause overlay (ID8). | `client/ui/menu/MenuLayer.tsx` | docs/INVITES.md |
 | `KV_TutorialMarker` | Folder of the tutorial's objective marker; TutorialMarkerController's render step. | `client/controllers/render/TutorialMarkerController.ts` |  |
 | `KV_Void` | Folder of the void decoration's Parts, rebuilt per floor. | `shared/view/voidDecor/viewConfig.ts` | docs/VOID_DECOR.md |
 | `KV_WreckerFx` | Folder of the Wrecker splinter effect parts. | `client/controllers/fx/WreckerFxController.ts` |  |

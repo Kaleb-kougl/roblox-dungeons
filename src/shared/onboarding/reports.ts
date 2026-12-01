@@ -112,14 +112,20 @@ export const ONBOARDING_ENTRIES: ReadonlyArray<OnboardingEntry> = ["organic", "i
 /** Entries that bypass the tutorial (TFD3): the onboarding funnel logs `Joined` only for them. */
 export const BYPASSED_ONBOARDING_ENTRIES: ReadonlyArray<OnboardingEntry> = ["invited", "party"];
 
-/** Why an attempt was abandoned (TutorialAbandoned's field03): the player left the game, or a party run took over. */
-export type TutorialAbandonKind = "leave" | "partyRun";
+/**
+ * Why an attempt was abandoned (TutorialAbandoned's field03): the player left the game, a party run took over, or they
+ * joined a lobby by an invite accepted in the tutorial (docs/INVITES.md ID8).
+ */
+export type TutorialAbandonKind = "leave" | "partyRun" | "invite";
+
+/** An abandon the server decides while the player stays: the tutorial was taken over (`leave` is the leave's own). */
+export type TutorialTakeoverKind = Exclude<TutorialAbandonKind, "leave">;
 
 /**
  * Every reason an attempt can be logged as abandoned: TutorialAbandoned's kind values in the analytics catalog.
  * Server-decided, never part of a client payload.
  */
-export const TUTORIAL_ABANDON_KINDS: ReadonlyArray<TutorialAbandonKind> = ["leave", "partyRun"];
+export const TUTORIAL_ABANDON_KINDS: ReadonlyArray<TutorialAbandonKind> = ["leave", "partyRun", "invite"];
 
 // (Helpers come before the constants they build: roblox-ts does not hoist a function called at module load.)
 function collectCurrentStepIds(): ReadonlyArray<string> {

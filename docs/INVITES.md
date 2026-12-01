@@ -2,7 +2,8 @@
 
 Status (2026-10-27): **I1-I6 code-complete, headless specs pass; nothing run in Studio or a published place yet.**
 I0's spike (`KV_InviteSpike`, docs/SPIKES.md "Spike I0") waits for its published-place run, which confirms or edits
-the API table; I7 server half done (client logs nothing); I8 (owner) and I9 open; decisions ID1-ID7 confirmed. Companion to the lobby plan (project doc `claude/menu-lobby-plan.md`,
+the API table; I7 server half done (client logs nothing); I8 (owner) and I9 open; decisions ID1-ID7 confirmed; ID8 (invites into the tutorial, 2026-11-30) built, I10 code
+complete, I11 (Studio) open. Companion to the lobby plan (project doc `claude/menu-lobby-plan.md`,
 as built in docs/SERVER.md "Lobbies" and docs/CLIENT.md). This plan takes over L8's `PromptGameInvite` bullet; the rest
 of L8 (Friends tab, teleport follow) stays there.
 
@@ -28,7 +29,7 @@ Out of scope (decided 2026-10-27): share links (`PromptLinkSharingAsync`, random
 
 | Fact | Source | Consequence |
 |---|---|---|
-| `SocialService:PromptGameInvite(player, ExperienceInviteOptions?)` opens the invite prompt. Options: `PromptMessage`, `InviteUser` (one friend), `InviteMessageId` (a Notification String asset id), `LaunchData` (string, **max 200 chars**) | Invite prompts docs | The server builds the options (lobby id in `LaunchData`), so the client can't name a lobby it isn't in |
+| `SocialService:PromptGameInvite(player, ExperienceInviteOptions?)` opens the invite prompt. Options: `PromptMessage`, `InviteUser` (one friend), `InviteMessageId` (a Notification String asset id), `LaunchData` (string, **max 200 chars**) | Invite prompts docs | The server builds the options (lobby id in `LaunchData`), so the client can't name a lobby it isn't in. **I0 (2026-11-30): with options it must be called from a LocalScript** (the server's call fails with "ExperienceInviteOptions must be used from a local script"), so `INVITE.promptSide` is "client": the server sends the options it built, the client prompts |
 | `SocialService:CanSendGameInviteAsync(player, recipientId?)` yields and can fail; eligibility varies by platform and player | SocialService ref, invite docs | Check once per menu session (pcall); grey the button out with a reason when false |
 | `SocialService.GameInvitePromptClosed(player, recipientIds)` fires when the prompt closes | SocialService ref | The list of friends actually invited: recorded as **platform invites** (below). I0: which side it fires on |
 | Accepting an invite **bypasses matchmaking and joins the inviter's server**; a full server shows a join queue | DevForum "Updates to Invites" (2023-12) | The invitee normally lands where the lobby is, so no teleport is needed. I0: what happens if the inviter has left |
@@ -133,8 +134,9 @@ Keeps `LobbyService` a thin wrapper of `Lobbies`; InviteService calls new public
 
 - **Prompt**: client -> server `invitePrompt({ withLobby: boolean })` (rate `INVITE_PROMPT_RATE`, 5 per 60 s). The
   server checks membership, builds `ExperienceInviteOptions` (`InviteMessageId` from `INVITE.notificationStringIds`
-  for this `game.GameId`, `LaunchData` from the codec) and calls `PromptGameInvite`. If I0 shows it must run on the
-  client, the server returns the encoded LaunchData and the client prompts.
+  for this `game.GameId`, `LaunchData` from the codec). I0 showed `PromptGameInvite` with options must run on the
+  client, so the server sends them as `invitePromptOnClient` and the client prompts (`INVITE.promptSide` "client";
+  the "server" path stays, falling back to the client on failure).
 - **Recipients**: `GameInvitePromptClosed` (server side, or relayed by the client as
   `inviteRecipients(userIds)`, at most `LOBBY.maxPlatformInvitesPerMember` integers) -> `platformInvites`, one feed
   line, analytics.
@@ -235,6 +237,8 @@ As built (I5 client):
   `PartyId` readable on the server at `PlayerAdded` and with what delay; "join with party" lands everyone in one
   server; `CanSendGameInviteAsync` with and without a recipient; @rbxts/types coverage (add local declarations for
   anything missing). → Verify: every row of the API table is confirmed or this plan is edited.
+  Partial (2026-11-30, live log): server-side `PromptGameInvite` with options is refused ("ExperienceInviteOptions
+  must be used from a local script"); `INVITE.promptSide` is now "client". The other rows are still open.
 - [x] **I1. Launch data codec.** → Verify: specs: round trip both kinds, the longest lobby id stays under 200 chars,
   garbage / wrong version / extra fields / over-long decode to `undefined`, never throws.
 - [x] **I2. Platform invites in `Lobbies`.** `source`, `platformInvites`, own cap and TTL. → Verify: specs: absent
@@ -315,7 +319,7 @@ As built (I4, I6, I7 server):
   4. The join applies the same confirmed friendships the resolve saw (`applyArrival(..., knownFriends)` -> an
      `areFriends` override in the join's context).
   5. `Lobbies.platformInvites(..., inServer)` refuses recipients who are in this server (`badRequest`): they go
-     through `lobbyInvite` (cap 4, 60 s).
+     through `lobbyInvite` (cap 4, 15 min: ID9).
   6. UserIds from the wire are bounded: `isWireUserId` (shared/lobby config: nonzero integer, |id| <=
      `MAX_USER_ID_MAGNITUDE` = 2^53 - 1), in Lobbies and serviceRules.
   7. Prompts: `GameInvitePromptClosed` is connected last and in pcall; a prompt record lasts
@@ -341,19 +345,61 @@ As built (I4, I6, I7 server):
 
 Critical path: I0 -> I1 -> I2 -> I3 -> I4 -> I5 -> I9. I6 needs I4; I8 can happen any time before I9.
 
+## Invites into the tutorial (ID8, 2026-11-30)
+
+Before: a player in the tutorial was busy for lobbies (docs/SERVER.md "Onboarding (tutorial)", "Lobbies busy"), so
+`lobbyInvite` to them was refused (`busy`), and even an invite that got through (a party offer) could only be answered
+from the menu screens. Now they can be invited, and accepting takes them out of the tutorial.
+
+As built (I10):
+
+- **Lobbies** (`shared/lobby/lobbies.ts`): `LobbyContext.inviteBusyReason` (optional; absent = `busyReason`) judges
+  `invite`, `platformInvites` and a `join` with a live invite to that lobby; any other join, `create`, `start` and
+  `tick` still use `busyReason`. Specs: `lobbies.spec.ts` "inviteBusyReason, when given, ...".
+- **Server**: `RunSessionService.inviteBusyReason` = the registry's busy only (an unconcluded party run still refuses);
+  LobbyService passes it. Every successful join calls `RunSessionService.joinedLobby`: a player still in the tutorial
+  (only an invite can get them in) leaves it, `OnboardingService.leaveTutorial(player, "invite")`, logged as
+  `TutorialAbandoned` `invite` (`TUTORIAL_ABANDON_KINDS` gained `invite`; the analytics catalog grows by one current
+  step x entry set, docs/FACTS.md). Not `skipped`: the tutorial is not done, so a later first-run join plays it again.
+  A lobby start still never pulls anyone out of the tutorial (`startLobbyRun`, `Lobbies.tick` unchanged).
+- **Client**: shared/view/menu `tutorialInviteSlot` (specced in `pause.spec.ts`) says where invites show in a tutorial
+  being played: a badge while playing (`tutorial.invites.badge`, "Lobby invites: {count} · pause to answer"; a toast
+  over live play would take the attack click), the invite toasts over the pause overlay (their own ScreenGui
+  `KV_TutorialInvites`, `MENU_VIEW.tutorialInvitesDisplayOrder` 21, above the pause layer and its dim) with the line
+  `tutorial.invites.leaves` ("Joining ends the tutorial."). Pad: the pause surface gained Y -> invites
+  (`invitePending`); the tutorial slice's `invitesFocused` hands the toasts the pad, B gives it back. Nothing shows on
+  the outro (the tutorial is over; the menu answers them). TutorialController leaves the run for the lobby room once
+  the `lobby` slice's `mine` changes to a lobby during the tutorial run (no `tutorialFinished`, no
+  stuck flush: the server closed the attempt). A refused join keeps the tutorial running (the refusal notice shows).
+
+Tasks:
+
+- [x] **I10. Invites into the tutorial (ID8).** → Verify: specs (`lobbies.spec`, `playerTelemetry.spec`,
+  `pause.spec`, `padActions.spec`, `analyticsCatalog.spec`) and `npm run verify`.
+- [ ] **I11. Studio check of ID8.** Two clients, player 2 with `KV_Tutorial` = true: player 1 creates a lobby and
+  invites player 2 -> no `lobbyInvite refused (busy)`; player 2 sees the badge while playing, pauses, sees the toast
+  over the overlay with "Joining ends the tutorial." (mouse, touch emulation and a pad: Y, then A on Join, B back to
+  the overlay); Join -> player 2 is in the lobby room, server log `TUTORIAL_LEFT ...: joined a lobby by an invite`,
+  client `[Tutorial] joined lobby ... by an invite`; Decline -> the tutorial goes on. Check the toasts do not cover
+  the pause panel or its Build list on a laptop screen and a phone (both orientations).
+
 ## Edge cases
 
 - **Inviter left the server** before the friend arrives: the invite belongs to the lobby and stays valid; if Roblox
   routes the friend elsewhere (I0), the lobby isn't here: "That lobby has closed" toast, menu.
 - **Lobby deleted** while invites are out: dropped with it; late arrivals get the "gone" toast.
 - **Friend already in this server** when invited from the Roblox prompt: refused as a platform invite (review fix
-  5): in-server players only get server invites (`lobbyInvite`: cap 4, 60 s), so the prompt cannot hand out 15-minute
-  invites to players who are here. Accepted residual: a friend picked while absent keeps their 15-minute platform
+  5): in-server players only get server invites (`lobbyInvite`: cap 4, 15 min since ID9), so the prompt cannot get
+  round the in-server cap for players who are here. Accepted residual: a friend picked while absent keeps their 15-minute platform
   invite and, on arriving, auto-joins with it (ID1), as intended.
 - **Kicked player** re-invited through the Roblox prompt: refused by the kick cooldown like any invite.
 - **Invite spam**: per-member platform cap, the prompt rate limit, and Roblox's own prompt UI.
 - **Party bigger than the lobby** (`LOBBY.maxSize` = 8): the extras land on the menu with `lobby.err.partyFull`.
-- **Party mate in the tutorial**: busy, so not grouped; gets an ordinary invite they see afterwards.
+- **Party mate in the tutorial**: busy, so not grouped; gets a party invite, which they can answer from the
+  tutorial's pause overlay (ID8).
+- **Invited while in the tutorial** (ID8): the invite reaches them (a badge says to pause to answer); Join from the
+  pause overlay ends the tutorial for the lobby room; a refused join (the lobby filled, started or the invite
+  expired) shows its notice and leaves them in the tutorial.
 - **LaunchData arrives after the player started a solo run**: a toast; nothing moves them.
 - **Server full**: Roblox's join queue; nothing for us to do (keep `LOBBY.maxSize` well under the server size).
 - **Under-13 / console / restricted accounts**: `CanSendGameInviteAsync` false -> disabled button with reason.
@@ -362,11 +408,21 @@ Critical path: I0 -> I1 -> I2 -> I3 -> I4 -> I5 -> I9. I6 needs I4; I8 can happe
 
 - **ID1.** Arriving from a lobby invite **auto-joins** the lobby (tapping the notification is the acceptance).
 - **ID2.** Platform invites **open Closed lobbies** (they are invites, same as in-server ones).
-- **ID3.** Platform invites last **15 min, cap 20 per member**, apart from the in-server 60 s / 4.
+- **ID3.** Platform invites last **15 min, cap 20 per member**, apart from the in-server 60 s / 4 (the in-server
+  60 s became 15 min in ID9; the caps stay apart).
 - **ID4.** Party grouping is **automatic on arrival**; mid-session it is only an offer (toast).
 - **ID5.** Party lobbies start **Closed**; the host can change it.
 - **ID6.** Invited and party arrivals **skip the automatic first-run tutorial** (kept on the menu button).
 - **ID7.** The main menu gets **Invite friends** without a lobby (this was L8's `PromptGameInvite` item).
+- **ID8.** (owner, 2026-11-30, after a live `lobbyInvite refused (busy): player ... is in the tutorial`) A player
+  in the first-run tutorial **can be invited, and Join from the tutorial ends it** for the lobby room (Decline or
+  ignoring keeps them playing). The alternative, holding the invite until the tutorial is over, was not chosen.
+- **ID9.** (owner, 2026-11-30) In-server invites (`lobbyInvite`, source "server") last **15 minutes**, like Roblox
+  invites (`LOBBY.inviteTimeoutSeconds` 60 -> 900). A player in a solo run is not busy, so they can be invited, but
+  they answer only from the menu (the run shows the "Lobby invites: N" badge): at 60 s an invite sent mid-run had
+  almost always expired by the run's end. The cap stays 4 per sender, counted apart from the platform cap. An
+  unanswered invite toast now stays on the menu screens for up to 15 minutes (Decline clears it; at most
+  `MENU_VIEW.maxInviteToasts` show).
 
 ## Sources
 

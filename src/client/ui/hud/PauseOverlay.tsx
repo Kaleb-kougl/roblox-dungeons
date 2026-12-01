@@ -7,6 +7,7 @@ import {
 	selectCoopOverlay,
 	selectInputDevice,
 	selectLeaveConfirm,
+	selectLobby,
 	selectMapView,
 	selectMenuScreen,
 	selectRobloxMenuOpen,
@@ -112,7 +113,8 @@ const SKIP_CONFIRM: ConfirmSpec = {
  * opens the party overlay (MenuController) over the running run, with Resume (closes it) / Leave run / Options /
  * Leaderboards. A first-run tutorial run (paused like solo): Resume / Restart tutorial / Skip tutorial / Options.
  * Leave run first shows the confirm ("Leaving ends your run..."; Leave / Cancel), Skip tutorial its own ("Skip the
- * tutorial?"; Skip / Keep playing). With a gamepad the selection starts on the first button (Cancel / Keep playing
+ * tutorial?"; Skip / Keep playing). In a tutorial with a lobby invite pending (docs/INVITES.md ID8) the invite toasts
+ * show over the overlay (MenuLayer) and the pad's Y hands them the selection. With a gamepad the selection starts on the first button (Cancel / Keep playing
  * in a confirm): an `overlay` focus scope (surface pause / party) with memory for the time it is open (back from
  * Options, Leaderboards or a confirm lands on the button that opened it; a new pause starts on Resume), the confirm a
  * `confirm` scope over it (docs/GAMEPAD_MENUS.md GM2). Pad B (GM3): solo resumes (as Resume), the party overlay
@@ -138,6 +140,7 @@ export function PauseOverlay() {
 	const device = useSelector(selectInputDevice);
 	const bindings = useSelector(selectBindings);
 	const tutorial = useSelector(selectTutorial);
+	const invitesReceived = useSelector(selectLobby).invites.size();
 	const robloxMenuOpen = useSelector(selectRobloxMenuOpen);
 	// docs/ARCHER.md AR7: the character screen (the dev panel's Go over a paused run) hides the overlay.
 	const menuScreen = useSelector(selectMenuScreen) !== "none";
@@ -172,6 +175,8 @@ export function PauseOverlay() {
 	const skipConfirm = inTutorial && tutorial.skipConfirmOpen;
 	const confirmShown = (confirm && !inTutorial) || skipConfirm;
 	const confirmSpec = skipConfirm ? SKIP_CONFIRM : coop ? LEAVE_CONFIRM_COOP : LEAVE_CONFIRM;
+	// docs/INVITES.md ID8: in a tutorial, the invite toasts show over the overlay (MenuLayer) and Y hands them the pad.
+	const invitePending = inTutorial && invitesReceived > 0;
 	// One memory per opening (a panel over the overlay keeps it; the next pause starts on Resume).
 	const opened = useOpeningId(coop ? coopOverlay : s.paused);
 	useFocusScope(rootRef, {
@@ -181,8 +186,13 @@ export function PauseOverlay() {
 		defaultRef: firstRef,
 		memoryKey: `pause${opened}`,
 		active: open && !confirmShown,
+		padContext: { invitePending },
 		onPadAction: (action) => {
-			if (action.kind === "resume") {
+			if (action.kind === "shortcutY" && action.meaning === "invites") {
+				if (!invitePending) return;
+				actions.playUi(SFX.uiClick);
+				actions.setTutorialInvitesFocused(true);
+			} else if (action.kind === "resume") {
 				actions.playUi(ITEMS.resume.sound);
 				ITEMS.resume.run(actions);
 			} else if (action.kind === "close") {
@@ -370,7 +380,11 @@ export function PauseOverlay() {
 					) : undefined}
 					<RunInfoLine order={21} />
 					{device === "gamepad" ? (
-						<PadHintBar order={22} surface={confirmShown ? "confirm" : coop ? "party" : "pause"} />
+						<PadHintBar
+							order={22}
+							surface={confirmShown ? "confirm" : coop ? "party" : "pause"}
+							context={{ invitePending }}
+						/>
 					) : touch ? undefined : (
 						<Text
 							fill={true}

@@ -1271,6 +1271,12 @@
 			"doc": "docs/TUTORIAL_ARROW.md",
 			"description": "Folder of the tutorial's floor arrow; TutorialArrowController's render step."
 		},
+		"KV_TutorialInvites": {
+			"kind": "instance",
+			"where": "client/ui/menu/MenuLayer.tsx",
+			"doc": "docs/INVITES.md",
+			"description": "The lobby invite toasts' ScreenGui over a tutorial's pause overlay (ID8)."
+		},
 		"KV_TutorialMarker": {
 			"kind": "instance",
 			"also": [

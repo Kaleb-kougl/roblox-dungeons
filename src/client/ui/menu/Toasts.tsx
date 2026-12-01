@@ -39,14 +39,21 @@ export function useInviteToasts(): ReadonlyArray<ReceivedInvite> {
  * Join / Decline, gone once expired. Their own `invites` focus scope (docs/GAMEPAD_MENUS.md GM6, GMD2): never reached
  * by direction from the screen, only through the main menu's Y (`focused`), which selects the newest toast's Join;
  * B (`onLeave`) goes back to the screen, whose memory brings its button back. While focused the hint bar shows under
- * them.
+ * them. Over a tutorial's pause overlay (docs/INVITES.md ID8, MenuLayer) the same toasts, reached by the pause overlay's
+ * Y, with `note` (a string key: joining ends the tutorial) under each invite's line.
  */
-export function InviteToasts(props: { invites: ReadonlyArray<ReceivedInvite>; focused: boolean; onLeave: () => void }) {
+export function InviteToasts(props: {
+	invites: ReadonlyArray<ReceivedInvite>;
+	focused: boolean;
+	onLeave: () => void;
+	note?: string;
+}) {
 	const actions = useMenuActions();
 	const newestRef = useRef<TextButton>();
 	const invites = props.invites;
 	if (invites.size() === 0) return undefined;
 	const newest = invites.size() - 1;
+	const note = props.note;
 	return (
 		<FocusScope
 			name="InviteToastsScope"
@@ -87,7 +94,10 @@ export function InviteToasts(props: { invites: ReadonlyArray<ReceivedInvite>; fo
 							wrap={true}
 							text={str(LOBBY_STRINGS.inviteReceived, { from: inv.from, lobby: spec(inv.title) })}
 						/>
-						<Row order={2}>
+						{note !== undefined ? (
+							<Text order={2} size={HUD_VIEW.smallText} color="uiTextDim" wrap={true} text={str(note)} />
+						) : undefined}
+						<Row order={3}>
 							<MenuButton
 								ref={i === newest ? newestRef : undefined}
 								order={1}
@@ -120,8 +130,11 @@ export function InviteToasts(props: { invites: ReadonlyArray<ReceivedInvite>; fo
 	);
 }
 
-/** During a run: a small "Lobby invites: N" badge (bottom centre); they are answered from the menu screens. */
-export function InviteBadge() {
+/**
+ * During a run: a small "Lobby invites: N" badge (bottom centre); they are answered from the menu screens. During a
+ * tutorial being played (`textKey` TUTORIAL_STRINGS.invitesBadge, docs/INVITES.md ID8) it says to pause to answer.
+ */
+export function InviteBadge(props: { textKey?: string }) {
 	const lobby = useSelector(selectLobby);
 	const nameOf = useNameOf();
 	const now = useClock(lobby.invites.size() > 0);
@@ -138,7 +151,7 @@ export function InviteBadge() {
 				order={1}
 				size={HUD_VIEW.smallText}
 				color="uiAccent"
-				text={str(MENU_STRINGS.invitesBadge, { count })}
+				text={str(props.textKey ?? MENU_STRINGS.invitesBadge, { count })}
 			/>
 		</Panel>
 	);
