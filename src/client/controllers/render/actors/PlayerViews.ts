@@ -11,7 +11,16 @@ import { Workspace } from "@rbxts/services";
 import { clientStore, selectDisplay } from "client/store";
 import { CAMERA_YAW_DEG, STUDS_PER_TILE } from "shared/config";
 import type { CosmeticLook } from "shared/cosmetics";
-import { BOW_WEAPON_ID, NO_WEAPON, SWORD, partySize, weaponIndex, type PlayerState, type SimState } from "shared/sim";
+import {
+	BOW_WEAPON_ID,
+	NO_WEAPON,
+	SWORD,
+	WAND_WEAPON_ID,
+	partySize,
+	weaponIndex,
+	type PlayerState,
+	type SimState,
+} from "shared/sim";
 import type { SpriteSet, ThemePack } from "shared/theme";
 import {
 	ACTOR_VIEW,
@@ -78,6 +87,7 @@ export class PlayerViews {
 	private readonly players = new Array<PlayerView>();
 	private swordIndex: number | undefined;
 	private bowIndex: number | undefined;
+	private wandIndex: number | undefined;
 	/** Each player's visual id (shared/view playerVisualIdOf), worked out once per run state (a run's loadouts never change). */
 	private visualIds = new Array<string>();
 	private visualState: SimState | undefined;
@@ -340,8 +350,18 @@ export class PlayerViews {
 		if (sprite !== undefined) {
 			this.moveParts.push(sprite.anchor);
 			this.moveCFrames.push(new CFrame(at));
-			// docs/ARCHER.md AR12 / AR9: the Archer's set plays the bow's draw / release / stream, every other visual the sword.
-			const input = playerSpriteInputFor(view.visualId, state, index, alpha, this.sword(), this.bow(), p);
+			// docs/ARCHER.md AR12 / AR9: the Archer's set plays the bow's draw / release / stream, the Mage's the wand's throws
+			// and Nova (docs/MAGE.md MG8), every other visual the sword.
+			const input = playerSpriteInputFor(
+				view.visualId,
+				state,
+				index,
+				alpha,
+				this.sword(),
+				this.bow(),
+				this.wand(),
+				p,
+			);
 			sprite.update(choosePlayerAnim(input, sprite.set), dirX, dirZ, this.basis, this.dtSec);
 			if (look !== view.look) {
 				view.look = look;
@@ -495,6 +515,15 @@ export class PlayerViews {
 			this.bowIndex = ok ? (index as number) : NO_WEAPON;
 		}
 		return this.bowIndex;
+	}
+
+	/** The wand's weapon index (docs/MAGE.md MG8; resolved once; NO_WEAPON if it is not registered). */
+	private wand(): number {
+		if (this.wandIndex === undefined) {
+			const [ok, index] = pcall(() => weaponIndex(WAND_WEAPON_ID));
+			this.wandIndex = ok ? (index as number) : NO_WEAPON;
+		}
+		return this.wandIndex;
 	}
 
 	/**

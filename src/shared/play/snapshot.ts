@@ -37,6 +37,8 @@ import {
 } from "shared/sim";
 import { boostEntriesEqual, boostHudEntries, type BoostHudEntry } from "shared/view/boosts";
 import { GoldenRumourPhase, type GoldenRumourPhaseId } from "shared/view/golden";
+// By file: the shared/view barrel is heavy (the Mage's ALT cooldown, docs/MAGE.md MG8).
+import { altCooldownOf } from "shared/view/mage";
 import type { RunOutcome } from "./liveRun";
 
 /**
@@ -61,6 +63,11 @@ export interface GameSnapshot {
 	readonly activeSet: number;
 	/** Weapon id per set ("" = empty set). */
 	readonly weapons: ReadonlyArray<string>;
+	/**
+	 * docs/MAGE.md MG8: the ALT's cooldown left of the weapon in hand, 0 (ready, or an ALT with no cooldown) .. 1 (just
+	 * used): the wand's Arcane Nova (shared/view altCooldownOf). The weapon panel's and the touch ALT button's sweep.
+	 */
+	readonly altCooldown: number;
 	/** A live boss is engaged (phase > 0): show the boss line. */
 	readonly bossVisible: boolean;
 	/** Archetype id of the boss (shown, or defeated); "" for none. Display name: theme string `<id>.name`. */
@@ -171,6 +178,7 @@ export const EMPTY_SNAPSHOT: GameSnapshot = table.freeze({
 	emberMax: 0,
 	activeSet: 0,
 	weapons: table.freeze([]) as ReadonlyArray<string>,
+	altCooldown: 0,
 	bossVisible: false,
 	bossId: "",
 	bossHp: 0,
@@ -314,6 +322,7 @@ export function takeSnapshot(state: Readonly<SimState>, extras: SnapshotExtras):
 		emberMax: p.emberMax,
 		activeSet: w.activeSet,
 		weapons,
+		altCooldown: altCooldownOf(state, vitals),
 		bossVisible,
 		bossId: boss !== undefined && (bossVisible || bossDefeated) ? archetypeAt(boss.kind).id : "",
 		bossHp: bossVisible ? math.ceil(boss.hp * HP_DECIMALS) / HP_DECIMALS : 0,
@@ -395,6 +404,7 @@ export function snapshotsEqual(a: GameSnapshot, b: GameSnapshot): boolean {
 		a.embers === b.embers &&
 		a.emberMax === b.emberMax &&
 		a.activeSet === b.activeSet &&
+		a.altCooldown === b.altCooldown &&
 		a.bossVisible === b.bossVisible &&
 		a.bossId === b.bossId &&
 		a.bossHp === b.bossHp &&

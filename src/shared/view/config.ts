@@ -116,6 +116,29 @@ export const ARCHER_SPRITE = {
 	streamYieldsToRun: true,
 } as const;
 
+/**
+ * The Mage's sprite (docs/MAGE.md MG8): the player visual that draws the wand's casts (playerSpriteInputFor,
+ * mageSpriteInput). Every other visual chooses exactly as before.
+ */
+export const MAGE_SPRITE = {
+	/** The player visual id (theme class slot) whose sprite plays the wand's animations (MGD1). */
+	visualId: "class.pyromancer",
+	/**
+	 * A missile (FIRE held): one whole throw per missile's cooldown, phased so the release (SPRITE_ANIM_MARKS.mage
+	 * .missileRelease) shows on the fire tick and wrapping from the end to the start (the clip loops).
+	 */
+	missileAnim: "attack.1",
+	/** The Arcane Nova (ALT): its burst [novaRelease, end) from the cast tick over `novaTicks`. */
+	novaAnim: "attack.2",
+	/** The Nova's burst-and-settle, ticks (six kept frames at the set's 14 fps: 6 / 14 s, about 26 ticks at 60 Hz). */
+	novaTicks: 26,
+	/**
+	 * Moving at run speed while a missile's throw plays shows `run` instead (Attack1 is a planted throw; she kites); the
+	 * Nova plays whatever the speed.
+	 */
+	missileYieldsToRun: true,
+} as const;
+
 /** Actors and the player (web src/sim/PlayerView.tsx, src/bullets/ActorsView.tsx). */
 export const ACTOR_VIEW = {
 	/**

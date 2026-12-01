@@ -2790,6 +2790,25 @@
 				},
 				"recolorNote": "As the pack draws it (mean #efbd36) the bolt is 36.6 CIE76 from the telegraph orange #ff8a3d, under the player gate's 40: its amber edge pixels sit near the orange. Each of its five colours keeps its place and gets a little yellower: #bc5c0b (luminance 111) -> #c88a10, #e09514 (157) -> #ebb820, #f4c529 (193) -> #f8d22c, #ffe04c (216) -> #ffe24e, #ffee99 (233) -> #ffef9c; mean #f4ce3b, 44.8 from the telegraph. The thin yellow bolt (basic) passes as drawn (40.6)."
 			},
+			"bullet.player.missile": {
+				"$comment": "docs/MAGE.md MG8: the wand's arcane missile (PlayerBulletLook.MISSILE, theme mage.ts MAGE_MISSILE_BULLET_ID): the plain yellow bolt (the shard's strip, 3 frames) recoloured into an arcane blue ramp at the shard's own luminance stops (MGD14: class.pyromancer's #4a8cff in its middle). In a sheet of its own (own: bullets-3) so bullets.png and every uploaded bullet's cells stay as they are.",
+				"file": "player-bullets/P1 Bullet_Yellow.png",
+				"frameW": 6,
+				"frames": 3,
+				"own": "bullets-3",
+				"recolor": {
+					"ramp": [
+						[0, "#001030"],
+						[111, "#1c4cc8"],
+						[157, "#2f72f0"],
+						[193, "#4a8cff"],
+						[216, "#7fb0ff"],
+						[233, "#b8d4ff"],
+						[255, "#eef4ff"]
+					]
+				},
+				"recolorNote": "Each of the bolt's five colours keeps its luminance place and turns arcane blue: luminance 111 -> #1c4cc8, 157 -> #2f72f0, 193 -> #4a8cff (the class colour), 216 -> #7fb0ff, 233 -> #b8d4ff. Far from every player gate colour (the pink, its outline, the telegraph orange); the build prints the mean and the distances."
+			},
 			"bullet.enemy.flame": {
 				"$comment": "The Pyre-keeper's braziers' fireballs (EnemyBulletLook.FLAME, docs/NEW_ENEMIES_2.md NXD12 / NX8): the Hyper flame (the heavy arrow's strip, both 32x32 frames: the flicker), recoloured into the danger ramp. In a sheet of its own (own: bullets-2) so bullets.png and every uploaded bullet's cells stay as they are.",
 				"file": "player-bullets/P1_Hyper_Bullet.png",

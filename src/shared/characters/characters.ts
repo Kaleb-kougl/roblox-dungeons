@@ -113,14 +113,6 @@ export function isStarterCharacter(id: CharacterId): boolean {
 /** Every character id, in CHARACTERS order. */
 export const CHARACTER_IDS: ReadonlyArray<CharacterId> = CHARACTERS.map((c) => c.id);
 
-/**
- * The characters the menus show, CHARACTERS order: the character screen's cards and focus order, the picks it offers,
- * the Armory's per-character lines and the Codex's character tags. docs/MAGE.md MG1: not the Mage yet; she exists for
- * the sim, the run configs, the server's checks, the analytics catalogue and the theme, and MG7 (the three-card screen)
- * shows her. Nobody owns her before MG6 (no unlock row: run starts and Readies refuse her).
- */
-export const SHOWN_CHARACTERS: ReadonlyArray<CharacterId> = CHARACTER_IDS.filter((c) => c !== "mage");
-
 /** True for a known character id (an untrusted value: a remote's argument, a stored pick). */
 export function isCharacterId(x: unknown): x is CharacterId {
 	if (!typeIs(x, "string")) return false;

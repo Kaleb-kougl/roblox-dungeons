@@ -111,6 +111,9 @@ export * from "./cursorConfig";
 export * from "./cursor";
 export * from "./sprites";
 export * from "./characters";
+// docs/MAGE.md MG8: the Nova ring, the ALT cooldown, the missile burst
+export * from "./mageConfig";
+export * from "./mage";
 export * from "./variantsConfig";
 export * from "./buildBulletsConfig";
 export * from "./buildBullets";

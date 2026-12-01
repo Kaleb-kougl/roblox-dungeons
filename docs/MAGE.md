@@ -850,6 +850,106 @@ every edit below is a type error, because `DYE_SLOTS` and `COSMETIC_DYE_SETS` ar
 **Ran:** as MG10 (the dye is part of the same set and runs). The probe spec ran once under `test:only` and was deleted.
 Not run: `cosmeticReport` over a catalogue with the Mage's rows (not wired), Studio try-on.
 
+
+## MG6 (as built)
+
+**Built** (2026-11-30): the Mage end to end on the server side, her unlock in the wallet, the robe's dyes in the
+catalogue (MG11's wiring), the analytics, `DAILY.ruleset` 27. No sim, dungeon, lockstep, hash or fixture change; the
+character screen and the lobby UI are untouched (MG7).
+
+**Runs, sessions, lobbies, telemetry, boards: no code change was needed.** MG0's list was right that every reader is
+typed by `CharacterId` and checks ids with `isCharacterId`: `partyCharacters` / `withCharacters`, `sessionCharacters`,
+`lockedCharacterReason`, `Lobbies.setReady` / `lockedPickReason`, `accessOwnsCharacter`, `RunTelemetry.character`,
+`RunRecap` field03 / `RunDuration` field01 (derived from CHARACTER_IDS since MG1), the board entries' `classId`
+(RunSessionService copies `s.characters[i]`), the remotes' Flamework guards (generated from the union at build). So the
+work is the wallet row and the specs that prove the Mage goes through every path. The dev world is played on the
+client only (SERVER_REFUSED_WORLDS) and solo only: a Mage there is a `characterRuns` case, not a server one.
+
+**Wallet** (`shared/wallet`):
+- `ARMORY_CATALOG` gains `character.mage` (`unlock`, tiers `[6]` = 1,200 Silver, `character: "mage"`, no sim lever)
+  **at the very end, after the cosmetics' block** (append only: no existing row moves). Note for later features: the
+  cosmetics' block is COSMETIC_ITEMS' spread, so a cosmetic appended later lands before `character.mage` in the order
+  lock (catalog.ts says so); no stored value is an index (wallets and SKUs are ids).
+- `ownsCharacter` / `characterUnlock` / `SilverAccess` need nothing: with the row, an empty wallet refuses her
+  (`locked_character` at a start, `lockedCharacter` at a Ready, a cancelled countdown), her buyer plays her, owning the
+  Archer does not give her (and her unlock does not give the Archer). `nextGoals` now lists her as the dearest goal
+  (1,200) once everything cheaper is owned.
+- The Silver top-up is generic (`characterLockState` / `topUpOfferNow` find a character by `characterUnlockId`): the
+  Mage at 500 Silver gets a Chest (300 left over), at 0 the Hoard. Only comments named the Archer's card
+  (`SILVER_TOPUP` in config.ts, `SilverShop` field02 in shopAnalytics.ts): reworded.
+- Analytics: `ArmoryPurchase` (field01 `character.mage`, field02 `tier6`) and `Purchase` (`unlock` / `silver` /
+  `character.mage`; her Prismatic Robe `cosmetic` / `robux`) come from the catalogue. The analytics catalogue's
+  combinations **6,361 -> 6,761** of 8,000 (+320 ArmoryPurchase: 10 more items x 8 tiers x 4 levels; +80 Purchase:
+  10 x 4 kinds x 2 currencies); economy SKUs 58 -> 68 of 100. RunRecap / RunDuration unchanged since MG1.
+- `WALLET_FAKE_DRESSED` (the `dressed` fake) equips `dye.mage.prismatic` too; the `KV_FakeWallet` example names
+  `character.mage:1`.
+
+**The robe's dyes (MG11's note, items 1-6)**:
+- `shared/cosmetics`: `COSMETIC_SLOTS` gains `dye.mage` after `dye.archer`; COSMETIC_ITEMS appends at its end
+  `dye.mage.frost` 2, `.ivory` 2, `.teal` 3, `.verdant` 3, `.cobalt` 4, `.amethyst` 4, `.bronze` 5, `.scarlet` 6,
+  `.prismatic` 8 (`prismatic: true`). (`DYE_SLOTS.mage` and `COSMETIC_DYE_SETS.mage` were MG1's.)
+- `shared/theme/cosmetics.ts`: the eight hexes of MG11's table (Cobalt `#4068e8`, Bronze `#f0a050` brightened, the rest
+  the Archer's), `PRISMATIC_STOPS["dye.mage.prismatic"]` = Bronze `#f0a050`, Verdant, Teal, Frost, Ivory.
+  `theme/testing/cosmeticReport.ts` `dyeCharacter("dye.mage")` = mage. **cosmeticReport passes every rule on both
+  bundled packs for all nine** (theme/cosmetics.spec; the undyed robe's floor contrast is under 3 : 1, so her bar is its
+  own contrast like the Archer's; asserted).
+- Strings (placeholder pack + `l10n/context.json`): `cosmetic.slot.dye.mage` "Mage dye", `cosmetic.dye.mage.<c>.name`
+  "Frost Robe" .. "Scarlet Robe", "Prismatic Robe"; and the unlock's `armory.item.character.mage` "The Mage",
+  `armory.desc.character.mage` "Unlocks the Mage: seeking missiles and the Arcane Nova." (`ARMORY_ITEM_IDS` +
+  `character.mage`). REQUIRED_STRING_KEYS 702 -> 714.
+- **The Prismatic Robe has no game pass**: nothing in `COSMETIC_PASSES`, so it is **off sale** live (never sold for
+  Silver: CSD13). New `COSMETIC_PASSES_TO_CREATE` = `["dye.mage.prismatic"]` (passes.ts) records it; passes.spec keeps
+  every Robux-only item in exactly one of the two lists. **Owner:** create a "Prismatic Robe" pass in Creator Hub >
+  Monetization > Passes, put its id in `COSMETIC_PASSES` under `ROBLOX_DUNGEONS_GAME_ID` and remove it from
+  `COSMETIC_PASSES_TO_CREATE`. Studio's `KV_FakePasses` sells it like the others.
+- Not done here: the upload of the seven `pyromancer-*-dye.png` (MG11 item 7; MG10's upload).
+
+**Kept off the menus until MG7 (deviation, as MG1 did).** With her row and her dyes in the catalogue, the Armory would
+list `The Mage` (buyable for 1,200) in Unlocks and a `Mage dye` group in Cosmetics before the character screen shows
+her. New `armoryItemShown(it)` (view/menu/armory.ts): an item is listed unless it is the unlock or a dye of a character
+outside SHOWN_CHARACTERS; `armoryRows`, `armoryCosmeticEntries` and `affordableKeys` (the main menu's badge) use it.
+The client's `SilverShopController.topUpPricesWanted` loops SHOWN_CHARACTERS instead of CHARACTER_IDS (else a hidden
+Mage card would make the character screen read the shop's prices). The server sells everything (a client that owns
+her, e.g. through `KV_FakeWallet`, is accepted at a start and a Ready). **MG7, when it shows her:** these two readers
+follow SHOWN_CHARACTERS automatically; the specs that say "not the Mage until MG7" (armory.spec, view/menu
+cosmetics.spec, topUp.spec's `locks`) then need the Mage's rows. Left as is: the Silver recap's next goal
+(`WalletStatus.goals[0]`) can name "The Mage" for a player who owns every cheaper item before MG7.
+
+**DAILY.ruleset 26 -> 27** (MGD10; history comment in daily/config.ts; daily.spec pins 27). The ruleset is only the
+daily boards' scope (`d<day>_r27`): it is in no seed and no hash, so **the replay lock's daily cases did not move**
+(`daily.knight` / `daily.archer` build their setup from `LOCK_DAILY_SEED` directly) and nothing was re-recorded. The
+all-time boards stay `_v1` (no board name changed). The decision log entry is MG13's.
+
+**Specs added / changed**: `run/characterRuns` (endless / daily / dev solo as the Mage; endless and daily co-op Mage +
+Knight + Archer + Mage with each player's loadout and traits; dev with a Mage and with Both weapons; the tutorial stays
+the Knight's for a Mage pick; M1 worlds ignore a Mage pick; `withCharacters` / `partyCharacters`; a Mage run and a
+Knight + Archer + Mage party replayed from fresh setups hash alike every tick, the Mage's differing from both others),
+`run/runSessions` (a Mage session's setup = the client's; its run validates with telemetry `mage`; Archer- and
+Knight-built runs offered to it and a Mage-built run offered to an Archer session are `hash_mismatch`; the Daily as the
+Mage, the same seed as the Archer's; `Mage` / `MAGE` / `wizard` / `pyromancer` / `class.pyromancer` refused
+`bad_request`, a party with one `bad_party`; a lobby party of Mage + Archer + Mage validates, the Mages built as Archers
+rejected), `run/archerUnlock` (the Mage unlock: endless and Daily, the Archer not enough and vice versa, an unknown
+wallet, party re-checks), `lobby/lobbies.unlock` (a locked Mage pick refused, an owned one readies, unknown ids
+`badRequest`, a Mage who lost ownership cancels the countdown, a Mage + Archer party starts with its picks),
+`wallet/catalog` (order lock, `character.mage:unlock:6`, 1,200, every non-Knight has an unlock, the `dye.mage` band,
+three Robux items), `wallet/doc`, `wallet/book` (bought once for 1,200, `poor` at 1,199, `maxed` after),
+`wallet/transforms` (goals), `wallet/passes`, `wallet/fake`, `wallet/analytics`, `wallet/purchaseAnalytics`,
+`cosmetics/cosmetics`, `theme/cosmetics`, `view/cosmetics/cosmetics`, `view/menu/armory`, `view/menu/cosmetics`,
+`view/menu/topUp`, `view/menu/topUpGuards`, `daily/daily`. `docs/FACTS.md` regenerated.
+
+**Ran** (build of the final tree): `run/characterRuns`, `run/runSessions`, `shared/lobby`, `run/archerUnlock`,
+`shared/wallet`, `shared/cosmetics`, `shared/daily`: 28 suites, 387 tests passed; `shared/theme`: 71 / 834;
+`shared/onboarding`, `shared/codex`, `shared/settings`, `shared/leaderboard`, `shared/characters`, `run/recapAnalytics`,
+`run/dailyAnalytics`, `run/looks`, `run/upgrades`, `run/characterOffers`: 29 / 440; `shared/view`: 231 / 2,992 (after
+the last change; `view/menu` + `view/silver` 24 / 386 again); **`run/mageLock` 9 / 9, no hash moved**. The merge
+sanity check before any change (`shared/theme`, `view/mageArt`, `shared/cosmetics`, `view/cosmetics`,
+`theme/cosmetics`): 74 / 855 passed (the dyeMeans warning did not fire: MG1's guard kept the Mage out until her slot
+joined COSMETIC_SLOTS). `tsc --noEmit`, eslint and prettier on every changed file, `check:docs`, `docs:check`,
+`check:locals` (none at or above 185), `check:kvnames`, `check-asset-ids`, `npm run facts` (then `facts:check` clean),
+`test:l10n` (36), `l10n:check` (0 errors): clean. **Not run**: the full suite / `npm run verify` (per the brief), the
+sim suites (no sim or dungeon file changed), the AR13 census specs, Studio (a Mage start and Ready with a fake wallet
+that owns her, the Armory unchanged).
+
 ## MG2 (as built)
 
 **Built** (2026-11-30): the wand's FIRE, the shared steering helper, the missile phase and the burst. Gameplay for the
@@ -1229,3 +1329,211 @@ joined COSMETIC_SLOTS). `tsc --noEmit`, eslint and prettier on every changed fil
 `test:l10n` (36), `l10n:check` (0 errors): clean. **Not run**: the full suite / `npm run verify` (per the brief), the
 sim suites (no sim or dungeon file changed), the AR13 census specs, Studio (a Mage start and Ready with a fake wallet
 that owns her, the Armory unchanged).
+
+## MG7 (as built)
+
+**Built** (2026-11-30): the Mage on every menu. Presentation and client only (no sim, dungeon, lockstep, hash, wallet,
+server or string change).
+
+- **The filter is gone.** `SHOWN_CHARACTERS` (MG1) and `armoryItemShown` (MG6) are deleted; every reader reads
+  `CHARACTER_IDS`: the character screen's cards, focus order and layout count (`view/menu/character.ts`), the offered
+  picks (`characterLock.ts offeredCharacters`), the Armory's Vigor lines, rows and badge (`armory.ts`), the Cosmetics
+  tab (`cosmetics.ts`, the `Mage dye` group), the Codex tag (`view/codex/screen.ts`: Riposte and Mirror Cloak read
+  `Knight and Mage only`) and the client's `SilverShopController.topUpPricesWanted`.
+- **Three cards, focus Knight, Archer, Mage** (CHARACTER_IDS order). The row and the compact row (752 px panel) were
+  already inside the fit (MG0); nothing changed there.
+- **The portrait column** (MG0 (9): 0.591 against the 0.6 floor; 0.507 against 0.525 with the top-up's room):
+  - `CHARACTER_VIEW.previewPx.column` and `topUpPreviewPx.column` **96 -> 84**: three plain cards stack 846 px, and the
+    shortest portrait phone (375 x 667, 100 % / 125 %) fits at 0.613 / 0.615 effective scale (floor 0.6).
+  - With the top-up's room (cards 336 px tall, a 1,032 px stack) the column **scrolls**: `CharacterLayout` gained
+    `stackH` (every card, the gaps between) and `viewH` (drawn: the column shows at most the plain cards' stack, 846 px;
+    the rows `cardH`), `characterContentHeight` measures `viewH`, so the panel with the room is exactly as tall as
+    without it. `characterColumnScroll(canvasY, focusIndex, layout)` (menu focus `scrollToShow`, no margin) gives the
+    canvas Y that shows the focused card whole, moving as little as possible; 0 for a row or a column that fits.
+  - Client `CharacterScreen.tsx`: the cards sit in a new `CardsFrame`: the old auto-sized frame for a row or a column
+    that fits; a `ScrollingFrame` (`cardW` x `viewH`, canvas `stackH`, Y only, `MENU_VIEW.scrollBarThickness`) when the
+    column scrolls, whose effect sets `CanvasPosition` from `characterColumnScroll` on every focus change (keyboard,
+    tap). The pad's selection is also followed by FocusController (GM5). `CanvasPosition` is written in reference px,
+    FocusController's convention (Studio item 1 checks it at a UIScale other than 1).
+  - Fit numbers (character.spec prints them, `[character MG7]`), effective scale (floor): 390 x 844 at 70 / 100 / 125 %
+    0.525 (0.525) / 0.750 / 0.763; 375 x 667 0.525 (0.525) / 0.613 / 0.615; 430 x 932 0.525 (0.525) / 0.750 / 0.855;
+    identical with the top-up's room (it scrolls instead of growing). 360 x 780 (the top-up spec's extra phone) passes.
+- **Lobby rows**: already generic (`lobbyRoomModel` carries `LobbyView.characters` by index, `characterIcon` by id):
+  a Mage pick on every row and a Knight + Archer + Mage party are specced; no code change.
+- **Lock row and top-up**: generic since MG6; the Mage's card reads `Unlock 1200` / `Need N more` and offers the
+  Silver top-up (a Chest at 500, the Hoard at 0) like the Archer's.
+
+Specs changed: `view/menu/character.spec` (three cards with their visuals, names and line keys; focus Knight -> Archer
+-> Mage held at the ends; the row / compact panel widths for three; a new "three cards in the portrait column" block:
+no scroll without the room, the rows never scroll, with the room `viewH` = the plain stack < `stackH`, the focused card
+whole from any start, the content height unchanged by the room; the fit numbers printed; the lobby's Mage picks; every
+landscape / portrait / console / desktop fit case passes with three cards, with and without the room),
+`view/menu/characterLock.spec` (all three offered; the Mage locked at 1,200 for every wallet that does not own her,
+affordable at 1,200, open once bought, owning the Archer does not open her), `view/menu/armory.spec` (the Mage's
+unlock row after the Archer's / before an owned Archer; Vigor's three lines; every cosmetic listed; the badge with her
+tier-2 dyes), `view/menu/cosmetics.spec` (every cosmetic; the `Mage dye` group listed and badged),
+`view/menu/topUp.spec` (the room over three cards: 500 keeps it for the Mage), `view/codex/screen.spec` (Riposte and
+Mirror Cloak `Knight and Mage only`), `characters.spec` (the `SHOWN_CHARACTERS` pin removed).
+
+**Studio (owner), items 1-2:** (1) Main menu > Play solo on a 1280 x 720 window, then the device emulator at iPhone SE
+landscape (667 x 375), the 693 x 320 phone, iPhone 14 portrait (390 x 844) and iPhone SE portrait (375 x 667), and a
+console 1080p: three cards, the Mage's last with `Unlock 1200` (or `Need N more`) and her capsule (her art once
+uploaded); arrows / D-pad / taps move Knight -> Archer -> Mage and back, held at the ends. With `KV_FakeShop` on and a
+`KV_FakeWallet` of `500`, the Mage's card shows `Get N Silver`; in portrait the column then scrolls: press Down twice
+and the Mage's card scrolls fully into view (if it scrolls the wrong distance at a HUD scale other than 1, the
+`CanvasPosition` units are the screen's px: multiply by the frame's `AbsoluteWindowSize.Y / viewH` in `CardsFrame`).
+Drag-scroll by touch works. The Armory lists `The Mage` under Unlocks and the `Mage dye` group under Cosmetics; the
+Codex's Riposte reads `Knight and Mage only`. (2) A three-player lobby: each member picks the Mage; every row shows her
+icon (the pyromancer square until `ui.character.mage` art exists); a member without her is refused at Ready
+(`Unlock that character first`).
+
+**Ran** (build of the final tree): `shared/characters`, `view/menu`, `view/codex`, `view/cosmetics`: 35 suites, 491
+tests (the 3 failures of the first run fixed: the specs still expected two characters); then `view/menu`,
+`view/hud/archerHud`, `view/silver` 403 / 403 passed. `tsc --noEmit`, eslint and prettier on every changed file,
+`check:docs`, `check:locals` (none at or above 185): clean.
+
+## MG8 (as built)
+
+**Built** (2026-11-30): the Mage in the run's view, her sounds and haptic. Presentation and client only: no sim,
+dungeon, lockstep, hash or replay change (the wand's state is read, never written).
+
+- **Visual per player**: nothing to change; `playerVisualIdOf` already reads `characterDef("mage").visualId`
+  (`class.pyromancer`) and `characterOfWeapons` knows the wand loadout (MG1).
+- **Sprite input** (`view/sprites/player.ts`, `MAGE_SPRITE` in `view/config.ts`): `WandTiming` / `WAND_TIMING` /
+  `wandTimingOf` (the missile interval through `attackTicks`: Swift Strikes, Frenzy), `wandCast(tick, alpha, cooldown,
+  novaTick)` / `wandCastOf` / `mageSpriteInput`, `PlayerSpriteInput.wand`. A missile plays one whole `attack.1` throw
+  per interval phased to the release: the first (1 - `missileRelease`) of the interval plays `[missileRelease, end)`
+  (kept index 4 [f7], the orb out in front, on the fire tick), the rest `[0, missileRelease)` (the next gather and
+  swing; the clip loops). The Nova plays `attack.2`'s `[novaRelease, end)` from the cast tick (index 2 [f8], the white
+  flash, on the frame after the cast) over `MAGE_SPRITE.novaTicks` 26 (six frames at 14 fps), keyed off
+  `WAND_V_NOVA_TICK` like the bow's `V_HEAVY_TICK`; the Nova beats a missile cast the same tick. **Priority (decided):
+  death > roll > Nova > hit > missile > run > idle**: the Nova is a defensive burst worth showing through a flinch; the
+  throw is the stream's constant background, so a flinch and the run loop win over it (`missileYieldsToRun`, the
+  Archer's `streamYieldsToRun`). `playerSpriteInputFor(visualId, state, i, alpha, swordIndex, bowIndex, wandIndex =
+  NO_WEAPON, p)`: **signature change**, `wandIndex` inserted before the optional drawn body (its one caller,
+  `PlayerViews`, passes its new `wand()` index; the Archer spec's six-argument calls are unchanged).
+- **The Nova ring** (`view/mage.ts` `novaRing` / `novaRingOf`, `view/mageConfig.ts` `MAGE_VIEW`): drawn by
+  `WeaponViewController.drawNovas` for **every living player** (a teammate's cover is theirs too), centred on the body
+  as drawn (`getDrawnPlayer`: the predicted local Mage), from the merged wand slot (MG0 finding 7): a dashed ring
+  expanding to `novaRadius` over `novaExpandTicks` 12 (0.2 s) with two inner rings (`novaFill` 0.45 / 0.75), then the
+  reach held faint (`NovaHold` layer, transparency 0.5) for `novaHoldTicks` 10. Colour: `MAGE_SPELL_ROLE` =
+  `class.pyromancer` (theme `mage.ts`; arcane blue after MG9). **No new art**: the weapon markings' dash layers (the
+  guard's language), so nothing to upload; `fx.*` sprites are capped at `FX_SPRITE_MAX_TILES` 3, under the Nova's 4.8.
+  The guard's `fx.guard.shield` stays the sword's; the Nova's cue is the ring, its sound and its haptic.
+- **ALT cooldown** (`view/hud/altCooldown.ts`): `GameSnapshot.altCooldown` (new field: `altCooldownOf`, the wand in
+  hand's `wandNovaCooldown`, 0 for any other weapon; in `snapshotsEqual`). The weapon panel's wand slot gains an ALT
+  glyph (`altGlyphBox`: a square at the slot's right end, the ALT binding's name, uiAccent when ready) under a shade over
+  its cooling share (`cooldownWipeKeys`: a UIGradient's transparency step, top first, draining as the Nova returns).
+  Touch: the ALT button reads **`Nova`** (`touchAltLabelKey`: `touch.alt.nova` with the wand in hand, new string, l10n
+  context) and carries the same shade as a child circle under its word (`makeShade` / `updateAlt` in
+  `TouchControlsController`). **No box moves**: the slot and the touch layout are unchanged (the touch layout and HUD
+  footprint specs pass untouched).
+- **The missile's look** (docs/PROJECTILE_ART.md's pipeline): theme `bullet.player.missile` (`MAGE_MISSILE_BULLET_ID`,
+  appended to `BULLET_IDS`; placeholder: a neon bolt in `MAGE_SPELL_ROLE`); `PlayerBulletLook.MISSILE` 6 for any
+  **wand shot** (kind PLAYER + the wand's source: `isWandShot`; Mirror Cloak's returns off her Nova draw as hers too:
+  the payload alone, no velocity in the look callback), trailed like the shard. Vale: atlas set `bullet.player.missile`
+  (the yellow bolt `P1 Bullet_Yellow.png`, recoloured into an arcane ramp at the shard's luminance stops, mean
+  `#5891f8`, 79.6 CIE76 from the nearest gate colour) in **its own sheet `bullets-3.png`** (8 x 57), so `bullets.png`
+  and every uploaded cell stay put (`--only bullets`: `bulletLayout.ts` gained one layout and one own sheet, nothing
+  else). Oriented along its velocity like every bullet sprite. **Upload: `art/upload/bullets-3.png`**, its id into
+  `assetIds.ts`; until then the placeholder bolt.
+- **The burst flash**: no sim event exists for a burst, so the view reads it from the player bullet impacts
+  (`BulletImpacts`): a wand shot that vanished within `burstSlackTiles` 0.4 of a body (alive, or its corpse on the kill
+  tick: `missileBurstAt`) burst; one by a wall shows the plain impact. FxSpriteController calls `bulletHit(x, z,
+  MAGE_VIEW.burstScale)` (new optional `scale` on the mapper: fx.bullet.hit at the splash's 1.2-tile diameter, 2.4 x).
+  Needs the pack's `fx.bullet.hit` (vale has it).
+- **Sounds** (theme `MAGE_AUDIO_IDS`, appended to `PORT_AUDIO_EVENTS`; `SFX.mageMissile` / `mageBurst` / `mageNova` /
+  `mageReady`; priorities 52 / 45 / 56 / 51): the local wand shot plays `sfx.mage.missile` **instead of** the bow's
+  twang (solo and co-op); any player's Nova `sfx.mage.nova` (StateWatch `novaEdge`, a teammate's quieter); the local
+  Nova ready `sfx.mage.ready` (`localNovaReady`); the frame's bursts `sfx.mage.burst` (`MageCueSource.bursts`, the new
+  last mapper argument, from AudioController's own `MissileBursts`). **No new upload**: silent in both packs, each
+  falls back one step to an uploaded clip (`SFX_FALLBACK`): Soul Shards' volley (Magic2), Volatile's burst
+  (Explosion2), the builds nova (Alert5), the bow's full-charge ping (Magic4). The owner picks real clips with
+  `art/audio.json` + `audio:build` later (no entry added there).
+- **Haptic** (docs/HAPTICS.md): `PlayHapticsFacts.nova` (HapticsController: the view player's `novaEdge`); a Nova that
+  erased nothing thumps as a one-bullet `parry`; an erasing Nova already arrives as the guard feed's parry cue (its
+  count, `parryBig` from 4).
+- Watch (`view/watch.ts`): `novaEdge[i]`, `localWandShot`, `localNovaReady`.
+
+**Deviations.** The burst is read view-side (no sim feed: MG8 is presentation only), so a missile that vanishes at a
+wall within 0.4 tiles of a body flashes big, and a missile whose body moved more than that in one rendered frame
+flashes small. Mirror Cloak's returns (wand source) draw as missiles. The Nova ring is the dashed marking, not sprite
+art. `playerSpriteInputFor`'s parameter order (above).
+
+Specs: **`view/mage.spec.ts`** (18): the throw's segments and frames (index 4 on the fire tick, index 3 just before the
+next), the Nova's (index 2 on the cast frame, 7 at the end), the Nova over a missile, Swift Strikes' interval; the
+priority table, the throw yielding to run, a set without the wand's animations; the built set's two attacks; a real
+wand run (missile release on the press tick and every 24 ticks, the Nova on its cast tick; the Mage's visual reads the
+wand, the Knight's and the Archer's never); the ring's timing and the merged slot; the cooldown 1 -> 0.5 -> 0 over
+240 ticks, the snapshot's field; the sweep's keypoints (strictly increasing, shade on top, none when ready) and the
+glyph box; the touch word; the missile look (a contract bullet, trailed) and the payload test; `missileBurstAt` at its
+reach; `MissileBursts` counting only wand shots beside a body; the watch's edges on a real run; the sounds solo (a
+wand shot is the cast, the Nova, ready, bursts) and their fallbacks; the haptic. Changed: `view/buildBullets.spec`
+(seven looks, three trailed), `theme/builds.spec` and `theme/enemyVariants.spec` (the bullet ids checked with `runOf`
+instead of from the list's end, DX4), `theme/packs/vale/valeBullets.spec` (the missile's own sheet).
+`docs/FACTS.md` regenerated (PORT_AUDIO_EVENTS 119, REQUIRED_ASSET_IDS 224, REQUIRED_STRING_KEYS 715).
+
+**Studio (owner), items 3-6** (with the art uploaded for item 3; the capsule and the placeholder bolt otherwise):
+(3) Play solo as the Mage (`KV_FakeWallet` `0;character.mage:1`): idle, run, roll (Space), the hit flinch, death;
+the rim on every biome (`KV_DevFloor` through the biomes); holding FIRE while standing plays the throw with the orb
+leaving her hand as each missile appears, while walking the run loop; ALT plays the burst with its white flash on the
+cast. (4) Missiles: an arcane-blue bolt with a trail (the placeholder neon until `bullets-3.png` is uploaded), curving
+onto enemies; the impact on a body is a larger flash (about 1.2 tiles), on a wall the small one; in a Knight + Mage
+party the missiles read as hers. (5) The Nova: a blue dashed ring growing to about 2.4 tiles in 0.2 s, then holding
+faintly; `sfx.mage.nova` (the builds nova's clip until her own) plus PARRY! and the parry sound when it erases; a pad
+thump (gamepad, Vibration on) and a phone buzz (touch, Vibration on) even with nothing erased; the weapon panel's
+wand slot shows the ALT key's name shaded from the top after a cast, draining over 4 s, then lit with the ready ping;
+on touch the ALT button reads `Nova` with the same shade (no button moved); a teammate's Nova ring shows too.
+(6) A Shieldwall broken, a lunging Jackal stopped, a cracked wall opened by the Nova (MG3's rules, now visible);
+Riposte's wave and Mirror Cloak's returns (drawn as her bolts) after a Nova.
+
+**Ran** (build of the final tree): `view/mage` + `view/mageArt` 22 / 22; `shared/theme` 71 suites / 834 tests (3
+failures first: the two end-pinned bullet specs and the vale own-sheet spec, fixed as above); `view/audio`,
+`view/fx`, `view/sprites`, `view/archerSprite`, `view/mage`, `view/bullets`, `view/buildBullets`, `view/watch`,
+`view/characters`: 63 suites / 943 tests (the look list spec fixed, then 5 / 5); `view/hud`, `view/menu`,
+`shared/play`: 88 / 1,251. `tsc --noEmit`, eslint and prettier on every changed file, `check:docs`, `docs:check`,
+`check:locals` (none at or above 185), `check:kvnames`, `check-asset-ids`, `check:autolocalize`, `test:l10n` (36),
+`l10n:check` (0 errors), `npm run facts`. Art: `node scripts/art/build-atlases.js --only bullets` (gates printed:
+the missile 79.6 from the enemy bullet). **Not run**: the full suite / `npm run verify` (per the brief); the client
+code (CharacterScreen, WeaponPanel, TouchControlsController, WeaponViewController, PlayerViews, FxSpriteController,
+AudioController, HapticsController) runs only in Studio.
+
+## MG9 (as built)
+
+**Built** (2026-11-30): the Mage's strings and colour per MGD14 (arcane blue). Theme and text only.
+
+- **`class.pyromancer` is arcane blue `#4a8cff`** (the placeholder pack; vale spreads the placeholder's colours, so
+  both bundled packs; theme/minimap.spec checks both). The same role is the Mage's spell colour (MG8's
+  `MAGE_SPELL_ROLE`: the Nova ring, the placeholder missile) and her vale missile ramp's middle stop, so a switch to
+  fire (open call 1) is this one hex plus the ramp and the strings.
+- **Readability of the teammate dot** (the minimap colours teammates by player index, `class.vanguard / ranger /
+  pyromancer / tinkerer` for a party of four, hexblade past four; the pyromancer is the third player's dot), measured
+  and asserted in `theme/minimap.spec` ("the Mage's teammate dot"): on `minimap.floor` **3.84 : 1**, on `uiPanel`
+  **5.23 : 1** (bar 3); CIE76 from `minimap.self` 77.9, `minimap.enemy` 91.3, `minimap.boss` 114.2, `minimap.stairs`
+  52.5, `minimap.boost` 138.1, `class.vanguard` 95.8, `class.ranger` 103.9, `class.tinkerer` 53.6 (bar 40, the
+  enemy-dot rule's); `class.hexblade` 31.9 (the fifth dot, not in a party of four). The old orange `#d9784a` was 37.9
+  from the vanguard dot and 14.7 from the boss dot: the blue reads better. **MG0 (14)'s spec adapted honestly**: the
+  enemy dot's nearest class colour is now `class.hexblade` at 61.9 (was `class.pyromancer` 42.5); the pyromancer's own
+  distance (91.3) is pinned beside it. Known and accepted: the blue sits 15.4 from `enemy.sniper`'s placeholder
+  periwinkle (capsule colours only: the sniper draws its Lords of Pain art and enemies' minimap dots are pink).
+- **Strings** (placeholder pack; `l10n/context.json` notes rewritten without "placeholder wording"):
+  `character.mage.line.1` "Wand: arcane missiles that seek and burst." and `.line.2` "Arcane Nova clears nearby
+  bullets." (the Knight's "Sword: a three-hit combo." / "Guard blocks bullets." style; both shorter than before),
+  `armory.desc.character.mage` "Unlocks the Mage: arcane missiles and the Arcane Nova.", new **`weapon.wand.name`
+  "Wand"** (the weapon panel's slot read `weapon.wand` without it; context max 7), `class.pyromancer.name` "Mage"
+  (MG1, checked). The touch word `touch.alt.nova` "Nova" landed with MG8. `THEME_CHARACTER_IDS` has the Mage since MG1.
+- **Not done here (MG4 owns every `<key>.mage` override)**: `bestiary.secret.crack.mage` (the first-knock card naming
+  the Nova, MG0 (1) / (10)) is such an override (`characterOverrideKey(SECRET_BESTIARY_KEY, "mage")`), so it is left
+  to MG4 with the others.
+
+Specs changed: `theme/minimap.spec` (the nearest class colour, the pyromancer's distance, a new block: the blue in
+every pack, its contrast on the floor and the panel, its distance from every mark and the other teammate dots, the
+numbers printed), `theme/characters.spec` (the two lines). `docs/FACTS.md`: unchanged by MG9 (`facts:check` clean).
+
+**Ran** (build of the final tree, after MG7-MG9): `shared/view` 232 suites / 3,014 tests; `shared/theme` 71 / 836;
+`shared/characters`, `shared/cosmetics`, `shared/wallet`, `shared/codex`, `shared/play`, `shared/lobby`,
+`shared/onboarding` 61 / 747; `run/mageLock`, `sim/wand`, `sim/nova` 3 / 34 (**no hash moved**: MG7-MG9 touch no sim
+code). `tsc --noEmit`, eslint and prettier on every changed file, `check:docs`, `docs:check`, `check:locals` (none at
+or above 185, `contract.luau` and `validate.luau` included), `check:kvnames`, `check-asset-ids`, `check:autolocalize`,
+`test:l10n` (36), `l10n:check` (0 errors, 0 warnings), `facts:check`. **Not run**: the full suite / `npm run verify`
+(per the brief).

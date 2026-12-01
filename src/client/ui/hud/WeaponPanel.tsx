@@ -2,8 +2,19 @@ import React from "@rbxts/react";
 import { useSelector } from "@rbxts/react-reflex";
 import { selectBindings, selectGameActive, selectInputDevice, selectRunInfo, selectSnapshot } from "client/store";
 import { role, str, themePack, uiImage, useHudFont, useUiArt } from "client/ui/theme";
-import { swapHint, keyDevice } from "shared/play";
-import { HUD_HINTS, HUD_SKIN, HUD_STRINGS, HUD_VIEW, hasSwapTarget, shownWeaponSets } from "shared/view/hud";
+import { actionLabel, swapHint, keyDevice } from "shared/play";
+import {
+	ALT_COOLDOWN_VIEW,
+	HUD_HINTS,
+	HUD_SKIN,
+	HUD_STRINGS,
+	HUD_VIEW,
+	altCooldownShown,
+	altGlyphBox,
+	cooldownWipeKeys,
+	hasSwapTarget,
+	shownWeaponSets,
+} from "shared/view/hud";
 import { Panel, Row, SlicedImage, Text } from "./primitives";
 import { useTimedHint } from "./useTimedHint";
 import { HighlightRing } from "./TutorialFx";
@@ -13,8 +24,8 @@ const ACTIVE_STROKE = 2;
 const NUMBER_WIDTH = 22;
 const HALF = 0.5;
 const HIDDEN = 1;
-/** Inside a slot: the frame art, the labels over it. */
-const SLOT_Z = { art: 1, label: 2 } as const;
+/** Inside a slot: the frame art, the labels over it, the ALT glyph's shade over its label. */
+const SLOT_Z = { art: 1, label: 2, shade: 3 } as const;
 
 /** A weapon's display name: theme string `<id>.name`, its id without one, "-" for an empty set (web WeaponHud). */
 function weaponName(id: string): string {
@@ -24,12 +35,68 @@ function weaponName(id: string): string {
 }
 
 /**
+ * docs/MAGE.md MG8: the ALT glyph in the wand's slot: the ALT key's name in a small box at the slot's right end
+ * (altGlyphBox), uiAccent while the Arcane Nova is ready, dim under a shade over its cooling part (cooldownWipeKeys:
+ * the shade drains downward as the Nova comes back).
+ */
+function AltGlyph(props: { cooldown: number; label: string }) {
+	const hudFont = useHudFont();
+	const box = altGlyphBox(HUD_VIEW.weaponSlotSize);
+	const keys = cooldownWipeKeys(props.cooldown);
+	const ready = keys.size() === 0;
+	return (
+		<frame
+			key="AltGlyph"
+			Position={UDim2.fromOffset(box.x, box.y)}
+			Size={UDim2.fromOffset(box.size, box.size)}
+			BackgroundTransparency={HIDDEN}
+			ZIndex={SLOT_Z.label}
+		>
+			<uistroke Thickness={STROKE} Color={role(ready ? "uiAccent" : "uiTextDim")} />
+			<textlabel
+				Size={new UDim2(1, 0, 1, 0)}
+				BackgroundTransparency={HIDDEN}
+				Font={hudFont}
+				TextSize={ALT_COOLDOWN_VIEW.glyphTextSize}
+				TextScaled={true}
+				TextColor3={role(ready ? "uiAccent" : "uiTextDim")}
+				Text={props.label}
+				ZIndex={SLOT_Z.label}
+			>
+				<uitextsizeconstraint MaxTextSize={ALT_COOLDOWN_VIEW.glyphTextSize} />
+			</textlabel>
+			{ready ? undefined : (
+				<frame
+					key="Shade"
+					Size={new UDim2(1, 0, 1, 0)}
+					BackgroundColor3={role("uiPanel")}
+					BorderSizePixel={0}
+					ZIndex={SLOT_Z.shade}
+				>
+					<uigradient
+						Rotation={90}
+						Transparency={new NumberSequence(keys.map((k) => new NumberSequenceKeypoint(k.time, k.value)))}
+					/>
+				</frame>
+			)}
+		</frame>
+	);
+}
+
+/**
  * One weapon set: its number and the weapon's name; the set in hand is highlighted (uiAccent ring, opaque). With the
  * slot art (docs/UI_ART.md UA11) the slot is the ui.slot frame (9-sliced at the in-run density, snapped to whole screen
  * px) behind the labels, the inactive one at HUD_VIEW.weaponInactiveTransparency and without a ring; without the art,
  * the flat slot.
  */
-function WeaponSlot(props: { order: number; index: number; id: string; active: boolean }) {
+function WeaponSlot(props: {
+	order: number;
+	index: number;
+	id: string;
+	active: boolean;
+	/** docs/MAGE.md MG8: the ALT glyph's cooldown and key name, for a weapon whose ALT has one in hand. */
+	alt?: { readonly cooldown: number; readonly label: string };
+}) {
 	useUiArt();
 	const hudFont = useHudFont();
 	const size = HUD_VIEW.weaponSlotSize;
@@ -81,6 +148,7 @@ function WeaponSlot(props: { order: number; index: number; id: string; active: b
 				Text={weaponName(props.id)}
 				ZIndex={SLOT_Z.label}
 			/>
+			{props.alt !== undefined ? <AltGlyph cooldown={props.alt.cooldown} label={props.alt.label} /> : undefined}
 		</frame>
 	);
 }
@@ -123,9 +191,13 @@ export function WeaponPanel(props: { readonly highlight?: boolean }) {
 	const bindings = useSelector(selectBindings);
 	if (device === "touch") return undefined;
 	if (s.weapons.size() === 0) return undefined;
-	const slots = shownWeaponSets(s.weapons).map((i) => (
-		<WeaponSlot key={`w${i}`} order={i + 1} index={i} id={s.weapons[i]} active={i === s.activeSet} />
-	));
+	// docs/MAGE.md MG8: the wand in hand shows its ALT glyph with the Nova's cooldown sweep.
+	const altLabel = actionLabel(bindings, device === "gamepad" ? "pad" : "kbm", "alt", str);
+	const slots = shownWeaponSets(s.weapons).map((i) => {
+		const active = i === s.activeSet;
+		const alt = active && altCooldownShown(s.weapons[i]) ? { cooldown: s.altCooldown, label: altLabel } : undefined;
+		return <WeaponSlot key={`w${i}`} order={i + 1} index={i} id={s.weapons[i]} active={active} alt={alt} />;
+	});
 	return (
 		<Panel corner="bottomLeft" name="Weapons" overlay={props.highlight === true ? <HighlightRing /> : undefined}>
 			{hasSwapTarget(s.weapons) ? (

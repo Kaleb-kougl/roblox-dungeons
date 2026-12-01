@@ -72,8 +72,8 @@ describe("character strings (docs/ARCHER.md AR11)", () => {
 		]);
 		// docs/MAGE.md MG1: placeholder lines (MG9 refines)
 		expect([s[characterLineKey("mage", 1)], s[characterLineKey("mage", 2)]]).toEqual([
-			"Wand: slow missiles that seek their target and burst.",
-			"Arcane Nova clears the bullets around you.",
+			"Wand: arcane missiles that seek and burst.",
+			"Arcane Nova clears nearby bullets.",
 		]);
 	});
 

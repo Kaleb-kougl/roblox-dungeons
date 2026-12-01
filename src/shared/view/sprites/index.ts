@@ -40,6 +40,11 @@
  * stream yields to `run` (ARCHER_SPRITE.streamYieldsToRun). Every other visual (the Knight) never reads the bow, so
  * its choices are exactly as before.
  *
+ * The Mage (docs/MAGE.md MG8; player visual MAGE_SPRITE.visualId, class.pyromancer): the wand's state. The Arcane Nova
+ * (V_NOVA_TICK) plays `attack.2`'s burst [novaRelease, end) from the cast tick; a missile one whole `attack.1` throw
+ * per missile interval, phased so the release shows on the fire tick; priority death > roll > Nova > hit > missile >
+ * run > idle, the throw yielding to `run` at run speed (MAGE_SPRITE.missileYieldsToRun).
+ *
  * Boss machinery (docs/BRAMBLE_ART.md BR4, BD7; shared with docs/BOSS_DEMONLORD.md D6). An actor attack may name its
  * animation (`attack.2`; `attack` when the set lacks it) and play only a SEGMENT of it (AnimSegment, fractions of its
  * frames from SPRITE_ANIM_MARKS): the wind-up stretched over the telegraph, the release over a volley, a looped release
@@ -72,6 +77,11 @@ export {
 	bowShot,
 	bowShotOf,
 	archerSpriteInput,
+	WAND_TIMING,
+	wandTimingOf,
+	wandCast,
+	wandCastOf,
+	mageSpriteInput,
 	playerSpriteInputFor,
 	choosePlayerAnim,
 	type SwordTiming,
@@ -80,6 +90,9 @@ export {
 	type BowTiming,
 	type BowShotKind,
 	type BowShot,
+	type WandTiming,
+	type WandCastKind,
+	type WandCast,
 } from "./player";
 export {
 	SPECIAL_INTRO,

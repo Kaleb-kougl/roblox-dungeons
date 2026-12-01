@@ -137,6 +137,17 @@ export const VALE_BULLET_LAYOUTS: Record<string, ValeBulletLayout> = {
 		meanColor: "#fada73",
 		pixelsPerTile: 29.6,
 	},
+	"bullet.player.missile": {
+		frameW: 8,
+		frameH: 19,
+		pivot: { x: 4, y: 9.5 },
+		start: 0,
+		frames: 3,
+		fps: 10,
+		meanColor: "#5891f8",
+		pixelsPerTile: 29.6,
+		sheet: "bullets-3.png",
+	},
 	"bullet.player.shard": {
 		frameW: 8,
 		frameH: 19,
@@ -167,4 +178,5 @@ export const VALE_BULLET_FX_LAYOUTS: Record<string, ValeFxLayout> = {
 /** The bullets' own sheets by file (a layout's `sheet`; art/atlases.json bullets set `own`). */
 export const VALE_BULLET_OWN_SHEETS: Record<string, ValeSheetFile> = {
 	"bullets-2.png": { file: "bullets-2.png", w: 18, h: 85 },
+	"bullets-3.png": { file: "bullets-3.png", w: 8, h: 57 },
 };

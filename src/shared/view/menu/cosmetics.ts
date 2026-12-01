@@ -47,7 +47,6 @@ import { COSMETIC_VIEW } from "../cosmetics/config";
 import { dyeCharacterOf } from "../cosmetics/looks";
 import { facingIndex } from "../sprites";
 import {
-	armoryItemShown,
 	armoryRow,
 	armoryTopUp,
 	dearestOwnedTier,
@@ -132,7 +131,7 @@ export function armoryCosmeticEntries(
 		const worn = cosmeticEquippedIn(status, slot);
 		let first = true;
 		for (const it of catalog) {
-			if (it.kind !== "cosmetic" || it.slot !== slot || !armoryItemShown(it)) continue;
+			if (it.kind !== "cosmetic" || it.slot !== slot) continue;
 			if (first) {
 				out.push({ kind: "header", slot });
 				first = false;

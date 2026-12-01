@@ -40,6 +40,7 @@ import {
 import { audibleBuilds, audibleCombo, audibleVariantCues, comboQuiet } from "shared/view/fx";
 import { NO_DAILY_RANK_CUES, NO_NEW_BEST_CUES, type DailyRankCueSource, type NewBestCueSource } from "shared/view/hud";
 import { SecretCueTracker } from "shared/view/secrets";
+import { MissileBursts } from "shared/view";
 import { TreasureCueTracker } from "shared/view/treasure";
 import { SIM_HZ } from "shared/sim";
 import { PreloadController } from "../game/PreloadController";
@@ -212,6 +213,9 @@ export class AudioController implements OnStart {
 	private readonly treasure = new TreasureCueTracker();
 	/** A secret room's sound edges (docs/SECRET_ROOMS.md SR6 / SR9): its own look of the run view's secret events. */
 	private readonly secrets = new SecretCueTracker();
+	/** docs/MAGE.md MG8: the wand missiles' bursts, view side (the burst sound), and the frame's count handed on. */
+	private readonly missileBursts = new MissileBursts();
+	private readonly mageCues = { bursts: 0 };
 
 	constructor(
 		private readonly sim: SimController,
@@ -262,6 +266,7 @@ export class AudioController implements OnStart {
 			const treasure = this.treasure.update(state, ctx.run.treasure, simSec);
 			// docs/SECRET_ROOMS.md SR9: the knock, the crumble, the jingle, the chest's open sting (the listener: the view player)
 			const secrets = this.secrets.update(state, this.sim.getFloorSecret(), ctx.run.secrets, simSec, viewIndex);
+			this.mageCues.bursts = this.missileBursts.frame(state.combat.playerBullets, state.combat.actors);
 			this.mapper.frame(
 				os.clock(),
 				ctx.run.frameEvents,
@@ -285,6 +290,7 @@ export class AudioController implements OnStart {
 				// docs/GOLDLING_RUMOURS.md GR6: this frame's rumour edges (SimController stepped the clock after the ticks)
 				this.sim.getGoldenRumour(),
 				secrets,
+				this.mageCues,
 			);
 			for (let i = 0; i < this.cues.size(); i++) {
 				this.play(this.cues.id(i), this.cues.volume(i), this.cues.speed(i));

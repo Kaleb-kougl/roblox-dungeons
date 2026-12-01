@@ -22,13 +22,12 @@ import {
 import {
 	CONFIRM_FROM_TIER,
 	WALLET,
-	armoryItem,
 	emptyWalletDoc,
 	parseFakeWallet,
 	walletStatusOf,
 	type WalletStatus,
 } from "shared/wallet";
-import { affordableKeys, armoryItemShown } from "./armory";
+import { affordableKeys } from "./armory";
 import { CHARACTER_PREVIEW_ANGLE_DEG } from "./character";
 import { priceReady } from "./silverShop";
 import {
@@ -68,40 +67,37 @@ const archerDye = cosmeticItemsOf("dye.archer")[0];
 const dearItem = COSMETIC_ITEMS.find((it) => it.tier >= CONFIRM_FROM_TIER) as CosmeticItemDef | undefined;
 const cheapItem = COSMETIC_ITEMS.find((it) => it.tier < CONFIRM_FROM_TIER) as CosmeticItemDef | undefined;
 
-/** The cosmetics the Armory lists (docs/MAGE.md MG6: not the dyes of a character the menus do not show yet). */
-const shownOf = (slot: CosmeticItemDef["slot"]) =>
-	cosmeticItemsOf(slot).filter((it) => armoryItemShown(armoryItem(it.id)!));
-
 describe("armory cosmetics: the list (docs/COSMETICS.md CS6)", () => {
-	it("every shown cosmetic once, under its slot's header, slots in COSMETIC_SLOTS order, catalogue order within", () => {
+	it("every cosmetic once, under its slot's header, slots in COSMETIC_SLOTS order, catalogue order within", () => {
 		const entries = armoryCosmeticEntries(walletStatusOf(emptyWalletDoc(), true, DAY));
 		const items = cosmeticItemEntries(entries);
-		let shown = 0;
-		for (const sl of COSMETIC_SLOTS) shown += shownOf(sl).size();
-		expect(items.size()).toBe(shown);
+		expect(items.size()).toBe(COSMETIC_ITEMS.size());
 		const headers = entries.filter((e) => e.kind === "header").map((e) => e.slot);
-		expect(headers).toEqual(COSMETIC_SLOTS.filter((slot) => shownOf(slot).size() > 0));
+		expect(headers).toEqual(COSMETIC_SLOTS.filter((slot) => cosmeticItemsOf(slot).size() > 0));
 		let slot = "";
 		for (const e of entries) {
 			if (e.kind === "header") slot = e.slot;
 			else expect(e.slot).toBe(slot);
 		}
 		for (const sl of COSMETIC_SLOTS) {
-			expect(items.filter((e) => e.slot === sl).map((e) => e.row.itemId)).toEqual(shownOf(sl).map((it) => it.id));
+			expect(items.filter((e) => e.slot === sl).map((e) => e.row.itemId)).toEqual(
+				cosmeticItemsOf(sl).map((it) => it.id),
+			);
 		}
 		for (const e of items) expect(e.animated).toBe(isPrismaticItem(e.row.itemId));
 	});
 
-	it("docs/MAGE.md MG6: the Mage's dyes are sold but not listed until the menus show her (MG7); every other slot is", () => {
+	it("docs/MAGE.md MG7: the Mage's dyes are listed under the `Mage dye` header and badged when affordable", () => {
+		const entries = armoryCosmeticEntries(walletStatusOf(emptyWalletDoc(), true, DAY));
 		expect(cosmeticItemsOf("dye.mage").size()).toBe(9);
-		expect(shownOf("dye.mage").size()).toBe(0);
-		for (const sl of COSMETIC_SLOTS) {
-			if (sl !== "dye.mage") expect([sl, shownOf(sl).size()]).toEqual([sl, cosmeticItemsOf(sl).size()]);
-		}
-		// Never in the badge either, even when affordable.
+		expect(entries.some((e) => e.kind === "header" && e.slot === "dye.mage")).toBe(true);
+		expect(
+			cosmeticItemEntries(entries)
+				.filter((e) => e.slot === "dye.mage")
+				.map((e) => e.row.itemId),
+		).toEqual(cosmeticItemsOf("dye.mage").map((it) => it.id));
 		const rich = fake("100000");
-		for (const k of affordableKeys(rich)) expect(k.find("dye.mage", 1, true)[0]).toBe(undefined);
-		expect(COSMETIC_ITEMS.some((it) => it.slot === "dye.mage")).toBe(true);
+		expect(affordableKeys(rich).some((k) => k.find("dye.mage", 1, true)[0] !== undefined)).toBe(true);
 	});
 
 	it("actions: poor -> none, affordable -> buy (confirm from CONFIRM_FROM_TIER), owned -> equip / take off", () => {

@@ -62,6 +62,8 @@ export const TOUCH_STRING_KEYS = [
 	"touch.hint.shrine",
 	"touch.hint.spectate",
 	"touch.hint.mapClose",
+	// docs/MAGE.md MG8 (mage.ts MAGE_TOUCH_ALT_KEY): the ALT button's word while the wand is in hand
+	"touch.alt.nova",
 ] as const;
 
 /**

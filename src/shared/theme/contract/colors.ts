@@ -192,7 +192,8 @@ export const MINIMAP_ENEMY_DIFFERENCE_ROLES: ReadonlyArray<ColorRole> = [
 /**
  * Roblox port (docs/MINIMAP.md M6): minimum CIE76 colour difference between `minimap.enemy` and every
  * MINIMAP_ENEMY_DIFFERENCE_ROLES colour: the decor fx / enemy outline bar. An enemy dot in `class.ranger` green fails
- * (0), and a warm red like the outline's #ff3b30 does too (39 from the placeholder `class.pyromancer` #d9784a).
+ * (0), and a warm red like the outline's #ff3b30 does too (39 from the old placeholder `class.pyromancer` #d9784a,
+ * the Mage's arcane blue #4a8cff since docs/MAGE.md MG9).
  */
 export const MIN_MINIMAP_ENEMY_DIFFERENCE = MIN_DECOR_FX_BULLET_DIFFERENCE;
 
