@@ -74,7 +74,7 @@ function AltGlyph(props: { cooldown: number; label: string }) {
 					ZIndex={SLOT_Z.shade}
 				>
 					<uigradient
-						Rotation={90}
+						Rotation={ALT_COOLDOWN_VIEW.shadeRotation}
 						Transparency={new NumberSequence(keys.map((k) => new NumberSequenceKeypoint(k.time, k.value)))}
 					/>
 				</frame>

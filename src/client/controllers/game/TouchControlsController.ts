@@ -31,6 +31,7 @@ import { PORTRAIT, RENDER_ORDER, floorStudsY, studsX, studsZ } from "shared/view
 import { motionScale } from "shared/view/fx";
 import { pactRole } from "shared/view/pacts";
 import {
+	ALT_COOLDOWN_VIEW,
 	HUD_SKIN,
 	TOUCH_LAYOUT,
 	cooldownWipeKeys,
@@ -68,8 +69,6 @@ const RENDER_STEP = "KV_TouchControls";
 const GUI_NAME = "KV_TouchControls";
 /** The in-run HUD's ScreenGui (client/ui/hud GameHud): the corner panels the controls keep clear of sit in it. */
 const HUD_GUI_NAME = "KV_GameHud";
-/** docs/MAGE.md MG8: the cooldown shade's gradient runs top to bottom (cooldownWipeKeys' time 0 is the top). */
-const SHADE_ROTATION = 90;
 /** A label's text stroke opacity, as a share of the text's (it keeps the words readable over a light floor). */
 const STROKE_SHARE = 0.6;
 const TARGET_NAME = "KV_TouchTarget";
@@ -180,7 +179,7 @@ function makeShade(parent: GuiObject): { frame: Frame; gradient: UIGradient; fra
 	frame.ZIndex = ART_Z.icon;
 	roundCorners(frame);
 	const gradient = new Instance("UIGradient");
-	gradient.Rotation = SHADE_ROTATION;
+	gradient.Rotation = ALT_COOLDOWN_VIEW.shadeRotation; // docs/MAGE.md MG8: top to bottom
 	gradient.Parent = frame;
 	frame.Parent = parent;
 	return { frame, gradient, fraction: 0 };
