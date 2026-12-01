@@ -26,6 +26,10 @@
  *   both    the old swap player: walks in like the knight; holds the bow (streaming as it closes) while its target is
  *           beyond SWAP_TO_BOW and the sword inside SWAP_TO_SWORD (one SWAP press edge per change, hysteresis between);
  *           guards with the sword in hand like the knight; the volley roll
+ *   mage    the wand (docs/MAGE.md MG12): kites at MAGE_KITE_DISTANCE in line of sight (the bow's kiting move: strafing,
+ *           pulled off an arena's edges) holding FIRE, aimed straight at its target (missiles home: no lead); casts the
+ *           Nova (an ALT press edge) when it is ready and at least MAGE_NOVA_BULLETS enemy bullets (goo not counted) are
+ *           within the Nova's reach or an enemy body is within MAGE_NOVA_BODY (edge distance); else the volley roll
  * Out of line of sight (FightEnv.sees false: walls, pillars) every mode walks the dungeon path toward its target
  * (FightEnv.pathDir) and holds its fire. In an arena both are trivial (always in sight, straight line).
  *
@@ -62,6 +66,10 @@ import {
 	SWORD_DATA,
 	SWORD_WEAPON_ID,
 	SimCtx,
+	WAND_DATA,
+	WAND_WEAPON_ID,
+	grantRelic,
+	wandNovaReady,
 	archetypeIndex,
 	bowChargeTicks,
 	createSimState,
@@ -101,7 +109,7 @@ import { DEFENSE_GUARD_TRIGGER, DEFENSE_ROLL_BULLETS, DEFENSE_ROLL_RADIUS } from
 // ---------------------------------------------------------------------------------------------
 // Characters
 
-/** A character of the AR13 tables: the Knight, the Archer, or the old two-weapon player ("both"). */
+/** A character of the AR13 / MG12 tables: the Knight, the Archer, the Mage, or the old two-weapon player ("both"). */
 export type TuneCharacter = CharacterId | "both";
 
 /**
@@ -116,15 +124,13 @@ export function characterConfig(config: SimConfig, who: TuneCharacter): SimConfi
 }
 
 /** The fighter mode of a character (file comment). */
-export type FighterMode = "knight" | "archer" | "archer-stream" | "both";
+export type FighterMode = "knight" | "archer" | "archer-stream" | "both" | "mage";
 
 /**
  * Spec support. The fighter mode a character plays by default: the one of the same name (the Archer charges heavy
  * shots). `archer-stream` is never returned; a spec asks for it by name.
  */
 export function fighterModeOf(who: TuneCharacter): FighterMode {
-	// docs/MAGE.md MG12 adds the Mage's fighter; until then no tuning harness plays her.
-	if (who === "mage") return error("fighterModeOf: no Mage fighter yet (docs/MAGE.md MG12)", 0);
 	return who;
 }
 
@@ -158,6 +164,12 @@ export const SWAP_TO_BOW = 4.5;
  * this and `SWAP_TO_BOW` it keeps the weapon in hand.
  */
 export const SWAP_TO_SWORD = 3;
+/** The Mage kites at this centre distance from its target (docs/MAGE.md MG12: 5-6 tiles; the middle of the band). */
+export const MAGE_KITE_DISTANCE = 5.5;
+/** The Mage casts a ready Nova when at least this many enemy bullets (goo not counted) are within the Nova's reach. */
+export const MAGE_NOVA_BULLETS = 2;
+/** ... or when an enemy body is this close (edge distance: centre distance minus its radius). */
+export const MAGE_NOVA_BODY = 1.5;
 
 /** What the fighter needs from its surroundings: sight and a path (an arena: always in sight, a straight line). */
 export interface FightEnv {
@@ -195,6 +207,8 @@ export interface FighterMemory {
 	volleyRolls: number;
 	panicRolls: number;
 	guards: number;
+	/** Novas cast (the Mage's ALT presses with the Nova ready). */
+	novas: number;
 	charges: number;
 	heavies: number;
 	swaps: number;
@@ -214,6 +228,7 @@ export function newFighterMemory(): FighterMemory {
 		volleyRolls: 0,
 		panicRolls: 0,
 		guards: 0,
+		novas: 0,
 		charges: 0,
 		heavies: 0,
 		swaps: 0,
@@ -263,6 +278,12 @@ function swordIndex(): number {
 	return swordIndexCache;
 }
 
+let wandIndexCache = -1;
+function wandIndex(): number {
+	if (wandIndexCache < 0) wandIndexCache = weaponIndex(WAND_WEAPON_ID);
+	return wandIndexCache;
+}
+
 function unit(x: number, z: number): [number, number] {
 	const d = math.sqrt(x * x + z * z);
 	return d > 1e-9 ? [x / d, z / d] : [1, 0];
@@ -274,10 +295,17 @@ function clampLen(x: number, z: number): [number, number] {
 }
 
 /**
- * The bow's kiting move toward the ring at TUNE_BOW_DISTANCE around `t`, strafing (flips every
+ * The bow's kiting move toward the ring at `ring` (default TUNE_BOW_DISTANCE) around `t`, strafing (flips every
  * TUNE_BOW_STRAFE_TICKS) and pulled off an arena's edges, and its aim led by the arrow's flight (tuneBotFrame's bow).
  */
-function bowMove(p: Readonly<PlayerState>, t: ActorState, tick: number, half: number, speed: number) {
+function bowMove(
+	p: Readonly<PlayerState>,
+	t: ActorState,
+	tick: number,
+	half: number,
+	speed: number,
+	ring = TUNE_BOW_DISTANCE,
+) {
 	const dx = t.x - p.x;
 	const dz = t.z - p.z;
 	const dist = math.sqrt(dx * dx + dz * dz);
@@ -285,7 +313,7 @@ function bowMove(p: Readonly<PlayerState>, t: ActorState, tick: number, half: nu
 	const flight = dist / speed;
 	const ax = dx + (t.x - t.prevX) * SIM_HZ * flight;
 	const az = dz + (t.z - t.prevZ) * SIM_HZ * flight;
-	const radial = math.max(-1, math.min(1, (dist - TUNE_BOW_DISTANCE) * 0.8));
+	const radial = math.max(-1, math.min(1, (dist - ring) * 0.8));
 	const side = math.floor(tick / TUNE_BOW_STRAFE_TICKS) % 2 === 0 ? TUNE_BOW_STRAFE : -TUNE_BOW_STRAFE;
 	let mx = ux * radial - uz * side;
 	let mz = uz * radial + ux * side;
@@ -344,6 +372,16 @@ export function fighterFrame(
 			}
 		}
 	}
+	// The Mage's Nova (docs/MAGE.md MG12): ready, and a volley in its reach or a body at hand.
+	if (mode === "mage" && !prevAlt && !rolling && slot.weapon === wandIndex() && wandNovaReady(slot)) {
+		const [n] = threatBullets(s, p.x, p.z, WAND_DATA.novaRadius);
+		const [, edge] = nearestBody(s, p);
+		if (n >= MAGE_NOVA_BULLETS || edge < MAGE_NOVA_BODY) {
+			mem.altPressed = true;
+			mem.novas++;
+			return frame(0, 0, bit32.bor(Button.ALT, Button.FIRE, extra), ux, uz);
+		}
+	}
 	const guardReady = holdingSword && slot.cooldown === 0;
 	if (!rolling && !prevRoll && !(guardReady && mode !== "archer" && mode !== "archer-stream")) {
 		const [n, bx, bz] = threatBullets(s, p.x, p.z, FIGHT_ROLL_RADIUS);
@@ -390,6 +428,12 @@ export function fighterFrame(
 		const walk = dist > TUNE_SWORD_CLOSE ? 1 : 0;
 		const fire = dist <= SWORD_DATA.reach + t.radius ? Button.FIRE : 0;
 		return frame(ux * walk, uz * walk, bit32.bor(fire, extra), ux, uz);
+	}
+
+	if (mode === "mage") {
+		// The Mage's wand: kite on the ring, FIRE held, aimed straight at the target (the missiles home).
+		const m = bowMove(p, t, s.tick, env.half, WAND_DATA.missileSpeed, MAGE_KITE_DISTANCE);
+		return frame(m.mx, m.mz, bit32.bor(Button.FIRE, extra), ux, uz);
 	}
 
 	if (mode === "both") {
@@ -587,7 +631,11 @@ export interface CharacterFightResult {
 	readonly mem: FighterMemory;
 }
 
-/** One arena fight of `who` with `mode` (default: the character's own) and `build`, at floor `f`'s hp. */
+/**
+ * One arena fight of `who` with `mode` (default: the character's own) and `build` (its cards, then its relics: a
+ * CharacterBuildCase's `relics`), at floor `f`'s hp. `observe` (docs/MAGE.md MG12's probes) sees the state after every
+ * step, before the hearts are refilled; it must not change it.
+ */
 export function characterFight(
 	fight: TuneFight,
 	build: BuildCase,
@@ -595,12 +643,14 @@ export function characterFight(
 	f: TuneFloor,
 	seed: number,
 	mode: FighterMode = fighterModeOf(who),
+	observe?: (s: SimState) => void,
 ): CharacterFightResult {
 	const config = characterConfig(arenaConfig(seed, arenaWeapon(who), fight), who);
 	const s = createSimState(seed, fight.startX, fight.startZ, config);
 	s.endless!.floor = f.floor;
 	s.endless!.depth = f.depth;
 	grantBuild(s, 0, build.cards);
+	for (const r of (build as CharacterBuildCase).relics ?? []) grantRelic(s, 0, r);
 	const ctx = new SimCtx().bind(s, simWorldConfig(s, config), EMPTY_INPUT);
 	const spawned: ActorState[] = [];
 	for (const sp of fight.spawns) {
@@ -615,6 +665,7 @@ export function characterFight(
 	const maxTicks = fight.maxSeconds * SIM_HZ;
 	for (let k = 0; k < maxTicks; k++) {
 		step(s, fighterFrame(s, mode, nearestLiving(s, s.player), env, mem), config);
+		observe?.(s);
 		s.player.hearts = s.player.heartsMax;
 		hits += s.events.playerHits;
 		const done = boss !== undefined ? boss.alive === 0 : !anyLiving(s);
@@ -623,9 +674,13 @@ export function characterFight(
 	return { seconds: -1, hitsTaken: hits, mem };
 }
 
-/** A build of the AR13 tables; `only`: the characters it is dealt to (others print n/a; absent: everyone). */
+/**
+ * A build of the AR13 / MG12 tables; `only`: the characters it is dealt to (others print n/a; absent: everyone);
+ * `relics`: relics granted after the cards (grantRelic; docs/MAGE.md MG12's Mirror Cloak row).
+ */
 export interface CharacterBuildCase extends BuildCase {
 	readonly only?: ReadonlyArray<TuneCharacter>;
+	readonly relics?: ReadonlyArray<number>;
 }
 
 /**
