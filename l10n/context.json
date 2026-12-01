@@ -91,6 +91,10 @@
 		"note": "Per-character version of \"bestiary.secret.crack\": shown instead of it when the local player plays the Archer (the character with the bow: a stream of arrows and a charged shot). Same style and terms as \"bestiary.secret.crack\", but it names a charged arrow (the bow's held, fully charged shot) instead of a finishing blow. Base line's note: First-time card the first time the player hits a cracked wall that hides a secret room and it only knocks; it says what can break it, never where. The enemy and boon names must be the same words as enemy.charger.name and boon.wrecker.name.",
 		"max": 100
 	},
+	"bestiary.secret.crack.mage": {
+		"note": "Per-character version of \"bestiary.secret.crack\": shown instead of it when the local player plays the Mage (the character with the wand: slow homing arcane missiles and the Arcane Nova, a ring around her on a cooldown). Same style and terms as \"bestiary.secret.crack\", but it names an Arcane Nova (her ring spell; her missiles only knock) instead of a finishing blow. Base line's note: First-time card the first time the player hits a cracked wall that hides a secret room and it only knocks; it says what can break it, never where. The enemy and boon names must be the same words as enemy.charger.name and boon.wrecker.name.",
+		"max": 100
+	},
 	"bestiary.slime": {
 		"note": "First-sighting toast, shown once per account (top centre, during combat) the first time the player meets the Ooze (enemy.slime.name). Format \"Name: short survival tip\"; the name before the colon must be the same word as that name string. Brief, direct, second person."
 	},

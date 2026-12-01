@@ -20,7 +20,8 @@
  *     is queued at the first knock. SIGHTING_IDS' last id (after `golden.rumour`): call it after withRumourSighting
  *     and the canonical order holds.
  *   - sightingCardKey: the card's text key (`bestiary.<id>`) read as the LOCAL player's character (shared/view/hud
- *     characterStringKey): the Archer reads `bestiary.secret.crack.archer` (a charged arrow, not a finishing blow);
+ *     characterStringKey): the Archer reads `bestiary.secret.crack.archer` (a charged arrow, not a finishing blow),
+ *     the Mage `bestiary.secret.crack.mage` (an Arcane Nova);
  *     every id without an override reads its plain key.
  *   - SightingQueue: the account's seen set (every `onboardingStatus.seen`, unioned: a later status never forgets a
  *     local sighting), the queue of ids found but not shown yet, and the one-at-a-time clock. Nothing is queued before a

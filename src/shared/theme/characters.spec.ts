@@ -112,6 +112,12 @@ describe("character strings (docs/ARCHER.md AR11)", () => {
 				"An Arcane Nova that erases a bullet within 3 s of a hit gives back the combo it cut",
 			],
 			["relic.mirrorCloak.desc", "mage", "Bullets your Arcane Nova erases fly back at your foes"],
+			// docs/MAGE.md MG13: the first-knock card names the Arcane Nova
+			[
+				"bestiary.secret.crack",
+				"mage",
+				"A hollow wall. An Arcane Nova, a Charger's charge or a Wrecker roll could break through.",
+			],
 		];
 		expect(rows.map(([k, c]) => characterOverrideKey(k, c))).toEqual([...CHARACTER_OVERRIDE_KEYS]);
 		for (const [key, character, text] of rows) {

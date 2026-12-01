@@ -77,4 +77,6 @@ export const CHARACTER_OVERRIDE_KEYS: ReadonlyArray<string> = [
 	"duo.thunderGuard.desc.mage",
 	"duo.stillwater.desc.mage",
 	"relic.mirrorCloak.desc.mage",
+	// docs/MAGE.md MG13: the first-knock card names the Arcane Nova (her missiles only knock)
+	"bestiary.secret.crack.mage",
 ];

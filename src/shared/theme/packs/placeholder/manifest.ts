@@ -1595,11 +1595,14 @@ export const PLACEHOLDER_MANIFEST: ThemeManifest = {
 		// docs/GOLDLING_RUMOURS.md GR7: the first Goldling rumour heard (its first-time card)
 		"bestiary.golden.rumour": "Hear coins? A Goldling is hiding in a barrel or crate on this floor. Find it!",
 		// docs/SECRET_ROOMS.md SR10 (SRD5): the first knock on a secret room's crack (its first-time card); the Archer's
-		// override names her charged arrow (docs/ARCHER.md "Text per character")
+		// override names her charged arrow (docs/ARCHER.md "Text per character"), the Mage's her Arcane Nova
+		// (docs/MAGE.md MG13)
 		"bestiary.secret.crack":
 			"A hollow wall. A finishing blow, a Charger's charge or a Wrecker roll could break through.",
 		"bestiary.secret.crack.archer":
 			"A hollow wall. A charged arrow, a Charger's charge or a Wrecker roll could break through.",
+		"bestiary.secret.crack.mage":
+			"A hollow wall. An Arcane Nova, a Charger's charge or a Wrecker roll could break through.",
 		// --- pact.* / Fortune (docs/FORTUNE.md FO6: the shrine room's two altars, their cards (`{curse}` the curse's name,
 		// `{key}` the shrine key) and the dimmed altar's lines; the Greed deal's draft title; the Horde's chip and floor
 		// shouts; the Goldling's shout and escape line, `{points}` formatted by the view) --------------------------------

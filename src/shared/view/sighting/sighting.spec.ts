@@ -269,6 +269,8 @@ describe("the secret crack's first-time card (docs/SECRET_ROOMS.md SR9, SRD5)", 
 		const pack = new ThemePack(PLACEHOLDER_MANIFEST, { warn: () => undefined });
 		const has = (k: string) => pack.hasString(k);
 		expect(sightingCardKey(SECRET_CRACK_SIGHTING, "archer", has)).toBe("bestiary.secret.crack.archer");
+		// docs/MAGE.md MG13: the Mage's names the Arcane Nova
+		expect(sightingCardKey(SECRET_CRACK_SIGHTING, "mage", has)).toBe("bestiary.secret.crack.mage");
 		expect(sightingCardKey(SECRET_CRACK_SIGHTING, "knight", has)).toBe("bestiary.secret.crack");
 		expect(sightingCardKey(SECRET_CRACK_SIGHTING, undefined, has)).toBe("bestiary.secret.crack");
 		expect(sightingCardKey("imp", "archer", has)).toBe("bestiary.imp");

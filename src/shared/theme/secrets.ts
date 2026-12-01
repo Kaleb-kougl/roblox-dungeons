@@ -8,8 +8,8 @@
  * problems (validate.ts takes no new name).
  *
  * The first-time card's line `bestiary.secret.crack` is variants.ts BESTIARY_STRING_KEYS' last (shared/onboarding
- * sighting id `secret.crack`, the two lists kept equal by a spec); its Archer override `bestiary.secret.crack.archer`
- * is in characters.ts CHARACTER_OVERRIDE_KEYS (optional, never required). The Codex entry's kind line, tab label
+ * sighting id `secret.crack`, the two lists kept equal by a spec); its Archer and Mage overrides
+ * `bestiary.secret.crack.archer` / `.mage` are in characters.ts CHARACTER_OVERRIDE_KEYS (optional, never required). The Codex entry's kind line, tab label
  * and codex-only description follow docs/CODEX.md's key scheme in codex.ts CODEX_STRING_KEYS (`codex.tab.secrets`,
  * `codex.kind.secret`, `codex.desc.secret.room`); its name is here (SECRET_CODEX_NAME_KEY).
  *
@@ -64,6 +64,11 @@ export const SECRET_BESTIARY_KEY = "bestiary.secret.crack";
  * names the charged arrow instead. Optional like every per-character override (CHARACTER_OVERRIDE_KEYS).
  */
 export const SECRET_BESTIARY_ARCHER_KEY = "bestiary.secret.crack.archer";
+/**
+ * The Mage's version of SECRET_BESTIARY_KEY (docs/MAGE.md MG13): it names the Arcane Nova, her crack opener (her
+ * missiles only knock). Optional like every per-character override (CHARACTER_OVERRIDE_KEYS).
+ */
+export const SECRET_BESTIARY_MAGE_KEY = "bestiary.secret.crack.mage";
 
 /**
  * The run-over breakdown's source row (`score.source.<name>`, shared/sim's SECRET score source `secret`). Like
