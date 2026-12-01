@@ -503,7 +503,7 @@ task in its own doc, then run the script again (docs/CODEBASE_SCALE.md DX11).
 
 - [ ] WS3. Stepped-wall smoothing (Design 4). Notches are computed per dungeon. Specs: (`docs/WALL_SLIDE.md` line 286)
 
-## Marked pending in the decision log (70 entries)
+## Marked pending in the decision log (71 entries)
 
 Sentences of `docs/DECISIONS.md` that say something is pending. When one is done, edit its entry there.
 
@@ -658,3 +658,5 @@ Sentences of `docs/DECISIONS.md` that say something is pending. When one is done
   - Studio check (TU8) and one real top-up on the published place pending.
 - **Invites into the tutorial (docs/INVITES.md ID8 / I10, 30 November 2026)**
   - Pending: the Studio check (I11).
+- **Harder sword hits (port retune, 30 November 2026)**
+  - Pending: the AR14 playtest feel check.

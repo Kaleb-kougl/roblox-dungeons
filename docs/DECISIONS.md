@@ -1764,3 +1764,19 @@ Superseded in older entries (kept as written):
   `TUTORIAL_ABANDON_KINDS` value, appended; the tutorial is not marked done). Client: a badge while playing, the
   toasts over the tutorial's pause overlay (`KV_TutorialInvites`), the pause surface's Y. Server, network and
   presentation only: no sim, hash, fixture, replay or `DAILY.ruleset` change. Pending: the Studio check (I11).
+- **Harder sword hits (port retune, 30 November 2026).** Owner: the Knight should be a little stronger, by hitting
+  harder (chosen over half a heart more, a shorter guard cooldown or faster swings; docs/ARCHER.md AR13 had the Knight
+  clearing most rooms fastest but taking about ten times the Archer's hits per room). Swings deal `SWORD_DAMAGE` 4 and
+  the finisher `SWORD_FINISHER_DAMAGE` 8, the web build's 3 / 6 plus a third (`weapons/defs/sword.ts`), so the
+  finisher stays twice a swing. Sharpened, Fury and the duos that read the finisher's damage (Full Heart's beam) scale
+  from the new numbers; the boss damage cap is unchanged, so boss fights gain less than rooms. At base hp a swing now
+  kills a sniper, mortar or pyre (4 hp), two kill a reaper (7) or slime (8), and the 10-hp bruiser falls to swing 1,
+  swing 2 and the finisher as before. Knock-ons: **breakables** take the base 4, so a crate (4 hp) breaks in one swing
+  (was two; the barrel still one); **the training dummy** is `DUMMY_HP` 10 (was 8) so swings 1 and 2 still leave it at
+  2 and the finisher kills it (10 arrows with the bow); **`HEAVY_HIT_DAMAGE`** (shared/view/fx) is 5 (was 4) so a
+  plain swing does not read as a heavy hit (finisher 8 and heavy arrow 5 still do; `tracker.spec` checks the three).
+  Parity: `SwordTimings` / `WEB_SWORD_TIMINGS` gain `damage` / `finisherDamage` (web 3 / 6), so every spec that already
+  replays under `setSwordTimings(WEB_SWORD_TIMINGS)` gets the web damage with it (no new setter: the sword's damage
+  matters in every golden fixture, and all of them already call that setter) and every fixture still matches bit for
+  bit. A sim change in every world with a sword (M1, the tutorial, endless): their live replays and scores change;
+  `DAILY.ruleset` 26 -> 27. No hash group, prediction mirror or theme change. Pending: the AR14 playtest feel check.
