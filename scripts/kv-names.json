@@ -121,15 +121,6 @@
 			"doc": "docs/COMBO.md",
 			"description": "Folder of the combo's floor shout."
 		},
-		"KV_ContinueDebug": {
-			"kind": "switch",
-			"value": "string",
-			"side": "client",
-			"gate": "studio",
-			"where": "shared/view/hud/continueOffer.ts",
-			"doc": "docs/CONTINUE.md",
-			"description": "\"offer\" shows the continue offer on every solo ranked death, whatever the stat and the account's age (the wallet, the product or fake price and the Options switch still apply)."
-		},
 		"KV_CounterWaves": {
 			"kind": "instance",
 			"where": "client/controllers/fx/CounterWaveController.ts",
@@ -282,6 +273,15 @@
 			"where": "shared/view/outline.ts",
 			"doc": "docs/OUTLINE.md",
 			"description": "false turns every enemy outline off (Highlight and sprite rims); absent = on. Read live."
+		},
+		"KV_FakeAd": {
+			"kind": "switch",
+			"value": "string",
+			"side": "server",
+			"gate": "studio",
+			"where": "shared/wallet/config.ts",
+			"doc": "docs/REWARDED_ADS.md",
+			"description": "Fakes the continue's rewarded video ad: `off` no ads, `noFill` none available, `ok` / `fail` with optional seconds (`ok 3`) an ad that is watched (a fake ad receipt saves a continue) or cut short (parseFakeAd)."
 		},
 		"KV_FakeAssetLatency": {
 			"kind": "switch",

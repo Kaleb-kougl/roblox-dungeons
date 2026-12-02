@@ -71,13 +71,16 @@ export interface ContinueAuditRecord {
 	saved: number;
 	robux?: number;
 	placeId?: number;
+	/** `ad`: the continue was a rewarded video ad's reward (no Robux was paid). Absent: a purchase. */
+	channel?: "ad";
 	/** os.time() at the save. */
 	at: number;
 }
 
 /**
  * The audit entry of one continue receipt: who bought which product, the saved continues after it and `at` (Unix
- * seconds). The Robux spent and the place id are included only when the receipt carried them.
+ * seconds). The Robux spent and the place id are included only when the receipt carried them; an ad's reward
+ * (docs/REWARDED_ADS.md) says `channel: "ad"` and never a Robux amount.
  */
 export function continueAuditRecord(receipt: Readonly<SilverReceipt>, saved: number, at: number): ContinueAuditRecord {
 	const out: ContinueAuditRecord = {
@@ -87,7 +90,8 @@ export function continueAuditRecord(receipt: Readonly<SilverReceipt>, saved: num
 		saved,
 		at,
 	};
-	if (receipt.robuxSpent !== undefined) out.robux = receipt.robuxSpent;
+	if (receipt.channel === "ad") out.channel = "ad";
+	else if (receipt.robuxSpent !== undefined) out.robux = receipt.robuxSpent;
 	if (receipt.placeId !== undefined) out.placeId = receipt.placeId;
 	return out;
 }

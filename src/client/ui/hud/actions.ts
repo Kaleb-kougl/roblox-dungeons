@@ -49,6 +49,8 @@ export interface HudActions {
 	 * at once; ContinueController.buy) and Give up (the run is over, as on any death).
 	 */
 	readonly continueBuy: () => void;
+	/** The offer's `Watch an ad` (docs/REWARDED_ADS.md RV6; ContinueController.watchAd). */
+	readonly continueWatchAd: () => void;
 	readonly continueGiveUp: () => void;
 	/** Run-over "Main menu" / "Back to lobby": leave the finished run for the menu. */
 	readonly exitRun: () => void;
@@ -116,6 +118,7 @@ const NOOP: HudActions = {
 	leaveRun: () => undefined,
 	exitRun: () => undefined,
 	continueBuy: () => undefined,
+	continueWatchAd: () => undefined,
 	continueGiveUp: () => undefined,
 	again: () => undefined,
 	runOverCharacter: () => undefined,

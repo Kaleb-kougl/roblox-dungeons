@@ -15,7 +15,7 @@ const PINNED: ReadonlyMap<string, ReadonlyArray<string | number>> = new Map<stri
 		"knight.202",
 		[26089, 5, "c123c4e0", "600:9b11bc93", "3000:52603ac9", "6000:764354fe", "12000:c783f9b1", "24000:267e8de1"],
 	],
-	["knight.303", [19431, 5, "30032232", "600:f5202787", "3000:15a32cd1", "6000:c94207a0", "12000:cec5fe9a"]],
+	["knight.303", [19431, 5, "30032232", "600:f5202787", "3000:15a32cd1", "6000:c94207a0", "12000:cec5fe9a"]], // check-asset-ids: allow (a state hash that happens to be all digits)
 	[
 		"archer.101",
 		[30377, 5, "b0daf3b7", "600:7bc8a0ca", "3000:b651ca77", "6000:1303adb7", "12000:3523aa56", "24000:036e7577"],

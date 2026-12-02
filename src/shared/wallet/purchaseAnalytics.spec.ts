@@ -63,7 +63,7 @@ describe("Purchase telemetry (docs/SHOP_ANALYTICS.md)", () => {
 		}
 	});
 
-	it("the field value sets: every catalogue kind, both currencies, every item and pack once", () => {
+	it("the field value sets: every catalogue kind, every currency, every item and pack once", () => {
 		const values = purchaseFieldValues();
 		for (const item of ARMORY_CATALOG) {
 			expect(values.kinds.includes(item.kind)).toBe(true);
@@ -71,7 +71,8 @@ describe("Purchase telemetry (docs/SHOP_ANALYTICS.md)", () => {
 		}
 		expect(values.kinds).toBe(PURCHASE_KINDS);
 		expect(values.currencies).toBe(PURCHASE_CURRENCIES);
-		expect(values.items.size()).toBe(ARMORY_CATALOG.size() + SILVER_PACK_IDS.size());
+		// The catalogue, the packs and the continue (docs/SHOP_ANALYTICS.md PU6).
+		expect(values.items.size()).toBe(ARMORY_CATALOG.size() + SILVER_PACK_IDS.size() + 1);
 		expect(new Set(values.items).size()).toBe(values.items.size());
 	});
 });

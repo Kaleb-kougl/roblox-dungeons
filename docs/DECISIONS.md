@@ -1825,3 +1825,27 @@ Superseded in older entries (kept as written):
   (MG12; nothing retuned). Pending: the open owner calls 1-12 (the spells' colour, MG12's tuning calls), the Studio
   check and playtest (MG14, docs/STUDIO_PASS.md session 7), the Prismatic Robe's game pass (off sale until it exists),
   and the split of `combat.luau` (151 top-level locals).
+- **Rewarded video ads (2026-12-02, docs/REWARDED_ADS.md).** A continue for watching an ad. No gameplay, hash,
+  validator, board or wallet-doc change; `DAILY.ruleset` unchanged. Amends docs/CONTINUE.md CND1 (Robux only), CND7
+  (the offer is gated on the stat) and CND8 (Roblox's prompt is the only confirm) for the ad button alone: the Robux
+  button keeps its gates, the ad button shows on every solo death of a run that can continue (owner), with no daily
+  cap (owner) and none while a continue is saved. The reward is the Continue developer product: Roblox sends a
+  watched ad's reward as that product's receipt (`ProductPurchaseChannel.AdReward`, read as `SilverReceipt.channel`),
+  which the one receipt handler saves as a continue; `continueAd` (SilverShopService, limiter `CONTINUE_ADS.rate`,
+  `continueAdProblem`) shows the ad and grants nothing. Flow: phase `watching`, ending `noAd`, an ad-only offer opens
+  only for an available ad (`continueOfferKind`, `adOnlyContinueStat`, stat kind `none`). Telemetry: `ContinueOffer`
+  steps `adShown` / `adPressed` / `adCompleted` / `adFailed` / `grantedAd`, new event `ContinueAd` (42 names),
+  `Purchase` kind `continue` with currency `robux` or `ad` (docs/SHOP_ANALYTICS.md PU6). Strings `continue.ad`,
+  `continue.adHint`, `continue.adNone`; `KV_FakeAd`. Ships off (`CONTINUE_ADS.enabled` false). Pending: RV0 (the
+  eligibility page, whether ad receipts reach the filtered handler), the Studio check RV9 after CN12, the Creator Hub
+  setup RV10 and the switch RV11.
+- **Continue on every solo death (2026-12-02, docs/REWARDED_ADS.md RVD9).** Owner: the continue is an option on every
+  solo run-ending death. docs/CONTINUE.md CND7 (the stat gate) and OC12 (5 paid runs) are withdrawn for the Robux
+  button as well as the ad: `continueOfferEligible` is the Options switch, a ranked solo run with a continue left, the
+  wallet loaded, and a saved continue or a known price. `continueStat` is always defined (no 50 % floor, kind `none`
+  for an unknown best). Removed: `CONTINUE_VIEW.offerMinFraction` / `firstRecordFloor` / `newAccountRuns`,
+  `forcedContinueStat`, the Studio switch `KV_ContinueDebug`. Client rules only: no sim, hash or server change; live
+  with the branch, not behind `CONTINUE_ADS.enabled`.
+- **Rewarded video ads switched on (2026-12-02, docs/REWARDED_ADS.md RV11).** Owner: `CONTINUE_ADS.enabled` true.
+  Still pending: RV0, the Studio check RV9 and the Creator Hub setup RV10 (until serving is on, Roblox answers that no
+  ad is available and no button shows).

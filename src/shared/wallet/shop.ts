@@ -190,6 +190,18 @@ export interface SilverReceipt {
 	readonly robuxSpent?: number;
 	/** PlaceIdWherePurchased. */
 	readonly placeId?: number;
+	/**
+	 * `ad`: Roblox sent the receipt as a rewarded video ad's reward (`ProductPurchaseChannel.AdReward`,
+	 * docs/REWARDED_ADS.md RVD1), not a purchase. Absent: a purchase.
+	 */
+	readonly channel?: "ad";
+}
+
+/** The name of `Enum.ProductPurchaseChannel.AdReward` (continueAds.ts reads the same name). */
+const AD_REWARD_CHANNEL = "AdReward";
+
+function isAdRewardItem(v: unknown): boolean {
+	return typeIs(v, "EnumItem") && v.Name === AD_REWARD_CHANNEL;
 }
 
 function isWholeNumber(v: unknown): v is number {
@@ -211,6 +223,7 @@ export function readSilverReceipt(info: unknown): SilverReceipt | undefined {
 	const out: { -readonly [K in keyof SilverReceipt]: SilverReceipt[K] } = { purchaseId, playerId, productId };
 	if (isWholeNumber(r.CurrencySpent) && r.CurrencySpent >= 0) out.robuxSpent = r.CurrencySpent;
 	if (isWholeNumber(r.PlaceIdWherePurchased)) out.placeId = r.PlaceIdWherePurchased;
+	if (r.ProductPurchaseChannel === AD_REWARD_CHANNEL || isAdRewardItem(r.ProductPurchaseChannel)) out.channel = "ad";
 	return out;
 }
 

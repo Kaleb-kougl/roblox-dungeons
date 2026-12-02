@@ -2090,6 +2090,9 @@ export const PLACEHOLDER_MANIFEST: ThemeManifest = {
 		"continue.working": "Getting you up...",
 		"continue.saved": "Your continue is saved for next time",
 		"continue.option": "Continue offer",
+		"continue.ad": "Watch an ad",
+		"continue.adHint": "Watch a short ad to continue this run",
+		"continue.adNone": "No ad right now",
 		// docs/COSMETICS.md CS3: the Cosmetics tab's buttons and tag, the slot headers, every cosmetic's name.
 		"cosmetic.equip": "Equip",
 		"cosmetic.equipped": "Equipped",

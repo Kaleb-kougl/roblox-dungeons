@@ -8,8 +8,9 @@
  *
  * Event `ContinueOffer` (WALLET_ANALYTICS_EVENT.continueOffer):
  *   field01  the step: shown / prompted / cancelled / bought / usedSaved / resumed / declined / restarted / saved /
- *            refused (client), granted (server)
- *   field02  the stat the offer showed: chasing / reach / passed / first (absent on `granted`)
+ *            refused, and the ad's adShown / adPressed / adCompleted / adFailed (client; docs/REWARDED_ADS.md RV7);
+ *            granted (server: a purchase's receipt), grantedAd (server: an ad reward's receipt)
+ *   field02  the stat the offer showed: chasing / reach / passed / first / none (absent on `granted` / `grantedAd`)
  *   field03  the score as a share of the best, in tens: p0 .. p90, p100 (at or past the best), none (no best yet)
  *            (absent on `granted`)
  *   value    seconds the offer had been open at that step (0.1 s); `granted`: 1
@@ -22,12 +23,13 @@ import { WALLET_ANALYTICS_EVENT } from "./analytics";
 
 /**
  * Which stat the continue offer showed: `chasing` (below the best), `reach` (within reach of it), `passed` (already
- * past it) or `first` (no best yet).
+ * past it), `first` (no best yet) or `none` (an ad-only offer whose best is not known: no stat row at all,
+ * docs/REWARDED_ADS.md).
  */
-export type ContinueStatKind = "chasing" | "reach" | "passed" | "first";
+export type ContinueStatKind = "chasing" | "reach" | "passed" | "first" | "none";
 
 /** Every stat kind (the report reader's list and field02's values). */
-export const CONTINUE_STAT_KINDS: ReadonlyArray<ContinueStatKind> = ["chasing", "reach", "passed", "first"];
+export const CONTINUE_STAT_KINDS: ReadonlyArray<ContinueStatKind> = ["chasing", "reach", "passed", "first", "none"];
 
 /** The steps the client reports. */
 export type ContinueClientStep =
@@ -40,7 +42,11 @@ export type ContinueClientStep =
 	| "declined"
 	| "restarted"
 	| "saved"
-	| "refused";
+	| "refused"
+	| "adShown"
+	| "adPressed"
+	| "adCompleted"
+	| "adFailed";
 
 /** Every step a client report may carry (`granted` is the server's own). */
 export const CONTINUE_CLIENT_STEPS: ReadonlyArray<ContinueClientStep> = [
@@ -54,13 +60,24 @@ export const CONTINUE_CLIENT_STEPS: ReadonlyArray<ContinueClientStep> = [
 	"restarted",
 	"saved",
 	"refused",
+	"adShown",
+	"adPressed",
+	"adCompleted",
+	"adFailed",
 ];
 
-/** The step the server logs from a continue receipt. */
+/** The step the server logs from a continue receipt that was a purchase. */
 export const CONTINUE_GRANTED_STEP = "granted";
 
+/** The step the server logs from a continue receipt that was an ad's reward (docs/REWARDED_ADS.md RV7). */
+export const CONTINUE_GRANTED_AD_STEP = "grantedAd";
+
 /** Every field01 value of `ContinueOffer`. */
-export const CONTINUE_STEPS: ReadonlyArray<string> = [...CONTINUE_CLIENT_STEPS, CONTINUE_GRANTED_STEP];
+export const CONTINUE_STEPS: ReadonlyArray<string> = [
+	...CONTINUE_CLIENT_STEPS,
+	CONTINUE_GRANTED_STEP,
+	CONTINUE_GRANTED_AD_STEP,
+];
 
 /** field03's label for "no best yet". */
 export const CONTINUE_NO_PERCENT = "none";
@@ -131,13 +148,13 @@ export function continueOfferReportEvent(r: Readonly<ContinueOfferReport>): Anal
 	};
 }
 
-/** The server's `granted` event of one continue receipt. */
-export function continueGrantedEvent(): AnalyticsEventSpec {
+/** The server's event of one continue receipt: `granted` for a purchase, `grantedAd` for an ad's reward. */
+export function continueGrantedEvent(channel?: "ad"): AnalyticsEventSpec {
 	return {
 		kind: "custom",
 		name: WALLET_ANALYTICS_EVENT.continueOffer,
 		value: 1,
-		fields: { field01: CONTINUE_GRANTED_STEP },
+		fields: { field01: channel === "ad" ? CONTINUE_GRANTED_AD_STEP : CONTINUE_GRANTED_STEP },
 	};
 }
 

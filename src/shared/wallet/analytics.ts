@@ -58,6 +58,7 @@ export const WALLET_ANALYTICS_EVENT = table.freeze({
 	silverShop: "SilverShop",
 	purchase: "Purchase",
 	continueOffer: "ContinueOffer",
+	continueAd: "ContinueAd",
 });
 
 /** A Silver pack's economy SKU. */

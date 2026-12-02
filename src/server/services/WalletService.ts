@@ -9,6 +9,7 @@ import { dailyDay } from "shared/daily";
 import { SlidingWindowLimiter } from "shared/run";
 import { playerDataKey } from "shared/settings";
 import {
+	CONTINUE_AD_FAKE_ATTRIBUTE,
 	CONTINUE_FAKE_ATTRIBUTE,
 	COSMETIC_PASS_FAKE_ATTRIBUTE,
 	MemoryWalletStore,
@@ -18,11 +19,14 @@ import {
 	WalletBook,
 	armoryPurchaseEvent,
 	itemPurchaseEvent,
+	continueAdStatusFields,
 	continueStatusFields,
 	cosmeticPassStatusFields,
 	encodeWalletDoc,
 	grantEconomyEvents,
+	parseFakeAd,
 	parseFakeContinue,
+	savedContinues,
 	parseFakePasses,
 	parseFakeShop,
 	parseFakeWallet,
@@ -32,6 +36,7 @@ import {
 	walletPurchaseNotice,
 	type ContinueBookResult,
 	type ContinuePurchaseBookResult,
+	type FakeAd,
 	type FakeContinue,
 	type FakePasses,
 	type FakeShop,
@@ -167,6 +172,12 @@ export class WalletService implements OnStart {
 					for (const player of Players.GetPlayers()) this.send(player);
 				}),
 			);
+			// docs/REWARDED_ADS.md RV4: the ads' fields follow KV_FakeAd live.
+			this.janitor.Add(
+				Workspace.GetAttributeChangedSignal(CONTINUE_AD_FAKE_ATTRIBUTE).Connect(() => {
+					for (const player of Players.GetPlayers()) this.send(player);
+				}),
+			);
 			// docs/COSMETICS.md CSD13: the Robux-only items on sale (robuxItems) follow KV_FakePasses live.
 			this.janitor.Add(
 				Workspace.GetAttributeChangedSignal(COSMETIC_PASS_FAKE_ATTRIBUTE).Connect(() => {
@@ -277,6 +288,24 @@ export class WalletService implements OnStart {
 	pushContinues(userId: number): void {
 		const player = Players.GetPlayerByUserId(userId);
 		if (player !== undefined) this.send(player);
+	}
+
+	/** Saved continues in the player's wallet as this server last read or wrote it (0 for an unknown wallet). */
+	savedContinues(userId: number): number {
+		return savedContinues(this.book.doc(userId));
+	}
+
+	/**
+	 * The Studio ad fake in force (CONTINUE_AD_FAKE_ATTRIBUTE, parseFakeAd), or undefined (live servers, unset or
+	 * unparsable).
+	 */
+	fakeAd(): FakeAd | undefined {
+		if (!RunService.IsStudio()) return undefined;
+		const raw = Workspace.GetAttribute(CONTINUE_AD_FAKE_ATTRIBUTE);
+		if (raw === undefined) return undefined;
+		const fake = parseFakeAd(raw);
+		if (fake === undefined) log.warn("BAD_FAKE", `${CONTINUE_AD_FAKE_ATTRIBUTE} = ${tostring(raw)} ignored`);
+		return fake;
 	}
 
 	/**
@@ -445,6 +474,11 @@ export class WalletService implements OnStart {
 			const cont = continueStatusFields(game.GameId, this.fakeContinue());
 			if (cont.continueProduct !== undefined) status.continueProduct = cont.continueProduct;
 			if (cont.continueFakePrice !== undefined) status.continueFakePrice = cont.continueFakePrice;
+			// docs/REWARDED_ADS.md RV1: ads for a continue here (or Studio's fake ad), and the placement to count under.
+			const ads = continueAdStatusFields(game.GameId, this.fakeAd());
+			if (ads.continueAds) status.continueAds = true;
+			if (ads.continueAdFake !== undefined) status.continueAdFake = ads.continueAdFake;
+			if (ads.continueAdPlacement !== undefined) status.continueAdPlacement = ads.continueAdPlacement;
 		}
 		return status;
 	}

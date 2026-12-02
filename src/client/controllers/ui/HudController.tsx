@@ -119,6 +119,7 @@ export class HudController implements OnStart {
 			leaveRun: click(() => this.menu.leaveRun()),
 			exitRun: click(() => this.menu.exitRun()),
 			continueBuy: click(() => this.continues.buy()),
+			continueWatchAd: click(() => this.continues.watchAd()),
 			continueGiveUp: click(() => this.continues.giveUp()),
 			again: click(() => this.recap.again()),
 			runOverCharacter: click(() => this.menu.runOverCharacter()),

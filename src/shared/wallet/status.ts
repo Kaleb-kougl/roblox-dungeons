@@ -96,7 +96,8 @@ export interface WalletStatus {
 	passPurchase?: WalletPassNotice;
 	/**
 	 * Runs this wallet has been paid for, as far as its run ring remembers (at most WALLET.runRing). The continue offer
-	 * waits for a new account's first runs by it (docs/CONTINUE.md OC12). Absent: none.
+	 * once waited for a new account's first runs by it (docs/CONTINUE.md OC12, withdrawn by docs/REWARDED_ADS.md RVD9);
+	 * nothing reads it now. Absent: none.
 	 */
 	runsPaid?: number;
 	/** Saved continues (docs/CONTINUE.md CND2, CND5): bought with Robux and not used yet. Absent: none. */
@@ -108,6 +109,15 @@ export interface WalletStatus {
 	continueProduct?: number;
 	/** Studio's fake continue price (KV_FakeContinue): shown instead of Roblox's, bought through `continueFakeBuy`. */
 	continueFakePrice?: number;
+	/**
+	 * Rewarded video ads may be offered for a continue here (docs/REWARDED_ADS.md RV1; shared/wallet
+	 * continueAdStatusFields). Set on loaded statuses only; absent: no ads.
+	 */
+	continueAds?: boolean;
+	/** Studio's fake ad (KV_FakeAd): an ad is available (`fill`) or not (`noFill`); the client asks Roblox nothing. */
+	continueAdFake?: "fill" | "noFill";
+	/** The ad placement the client registers the ad button under (absent: Roblox's default placement). */
+	continueAdPlacement?: number;
 }
 
 /** A Robux-only cosmetic granted from its game pass. `bought`: purchased now (false: found owned at the join). */

@@ -872,6 +872,25 @@ export class RunSessionService implements OnStart {
 		}
 	}
 
+	/**
+	 * docs/REWARDED_ADS.md RV4 (SilverShopService's `continueAd`): why the player's run `runId` cannot take a continue
+	 * now (shared/run continueRequestProblem: no open solo session of that id, a world without continues, its maximum
+	 * handed out, a `continueRun` in its transaction), or undefined when it can. Reads only.
+	 */
+	continueRunProblem(player: Player, runId: string): ContinueRefusalCode | undefined {
+		const session = this.registry.openSession(player.UserId);
+		const meta = session !== undefined ? this.meta.get(session) : undefined;
+		return continueRequestProblem({
+			requestedRunId: runId,
+			openRunId: session !== undefined && meta !== undefined ? session.runId : undefined,
+			members: session?.members.size() ?? 0,
+			open: session?.validator.getStatus() === "open",
+			max: session?.setup.config.continues?.max,
+			granted: session?.validator.continues().granted ?? 0,
+			busy: meta?.continuing === true,
+		});
+	}
+
 	/** One continue goes back to the wallet (CND5). Yields. */
 	private returnContinue(userId: number, key: string): void {
 		const r = this.wallet.returnContinue(userId, key);

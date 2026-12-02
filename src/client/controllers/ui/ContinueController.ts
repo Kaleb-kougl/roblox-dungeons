@@ -1,10 +1,10 @@
 import { Controller, OnStart } from "@flamework/core";
 import { Janitor } from "@rbxts/janitor";
-import { MarketplaceService, Players, RunService, Workspace } from "@rbxts/services";
+import { MarketplaceService, Players } from "@rbxts/services";
 import { logInfo, logWarn } from "client/log";
 import { Events } from "client/network";
 import { clientStore, selectJuice, selectWallet, type ContinueOfferFacts } from "client/store";
-import type { ContinueRunReply } from "shared/network";
+import type { ContinueAdReply, ContinueRunReply } from "shared/network";
 import { ContinueOfferFlow, type ContinueOfferEnd, type LiveRun } from "shared/play";
 import { continuesLeftOf } from "shared/sim";
 import { CONTINUE_KEYS } from "shared/theme";
@@ -12,10 +12,10 @@ import { SFX } from "shared/view/audio";
 import {
 	CONTINUE_VIEW,
 	PROGRESSION_VIEW,
-	continueOfferEligible,
+	continueOfferKind,
 	continueStat,
 	continueStatPercent,
-	forcedContinueStat,
+	type ContinueOfferKind,
 	type ContinueStat,
 } from "shared/view/hud";
 import type { ContinueClientStep, WalletStatus } from "shared/wallet";
@@ -37,8 +37,9 @@ const END_STEPS: { readonly [K in ContinueOfferEnd]?: ContinueClientStep } = {
  * controller only follows them:
  *
  *   gate      registered with SimController (ContinueGate): on a solo death's frame it decides whether the death gets
- *             an offer (continueOfferEligible: the Options switch, a ranked solo run with a continue left, the wallet,
- *             a saved continue or a known price, the stat, the account's first runs); while the flow runs SimController
+ *             an offer (continueOfferKind: the Options switch, a ranked solo run with a continue left, the wallet,
+ *             a saved continue or a known price; every such death, whatever its score: docs/REWARDED_ADS.md RVD9);
+ *             while the flow runs SimController
  *             holds the death's submission (no run-over panel, jingle or recap) and, once the panel is up, the world.
  *   price     at each run start, once per session: MarketplaceService:GetProductInfoAsync on the wallet push's
  *             `continueProduct` (`PriceInRobux`, Roblox's price for this player, never hard-coded: CND12), or Studio's
@@ -50,6 +51,13 @@ const END_STEPS: { readonly [K in ContinueOfferEnd]?: ContinueClientStep } = {
  *             up where they fell). A refusal, or 20 s without an answer, ends the offer: the death is submitted and the
  *             run-over panel shows as on any death, with its jingle; a continue bought and not used stays saved (a
  *             toast says so).
+ *   ad        docs/REWARDED_ADS.md RV6: where ads are on (the wallet push's `continueAds`) and no continue is saved, the
+ *             death's frame asks Roblox once whether a rewarded video ad is available
+ *             (AdService:GetAdAvailabilityNowAsync; Studio's KV_FakeAd answers instead). `watchAd()` (the panel's
+ *             `Watch an ad`) sends `continueAd`; the server shows the ad and answers `continueAdResult`. A watched
+ *             ad's reward arrives as the wallet's push with a saved continue, which is used exactly as a bought one.
+ *             A death where no continue can be bought (no price read, none saved) gets a panel only for an available
+ *             ad (continueOfferKind `adOnly`); with none it is a plain run over.
  * Every step reports a `continueReport` funnel step with the stat's kind and percent and the seconds on the panel.
  */
 @Controller({})
@@ -65,6 +73,10 @@ export class ContinueController implements OnStart {
 	/** What the panel last showed (a store dispatch only on change). */
 	private shownArmed = false;
 	private shownWorking = false;
+	/** Counts deaths handled: an availability answer of an earlier death is dropped. */
+	private adSerial = 0;
+	/** This offer's `adShown` step was reported. */
+	private adReported = false;
 	/** Toast serials: negative, so they never meet SimController's (positive) toast ids. */
 	private toastSerial = 0;
 
@@ -89,6 +101,7 @@ export class ContinueController implements OnStart {
 		});
 		this.janitor.Add(Events.wallet.connect((status) => this.onWallet(status)));
 		this.janitor.Add(Events.continueResult.connect((reply) => this.onResult(reply)));
+		this.janitor.Add(Events.continueAdResult.connect((reply) => this.onAdResult(reply)));
 		this.janitor.Add(
 			MarketplaceService.PromptProductPurchaseFinished.Connect((userId, productId, purchased) => {
 				if (userId !== Players.LocalPlayer.UserId) return;
@@ -122,6 +135,19 @@ export class ContinueController implements OnStart {
 		this.refresh(now);
 	}
 
+	/** The panel's `Watch an ad`: the server shows one rewarded video ad (see the class comment). */
+	watchAd(): void {
+		const now = os.clock();
+		const status = selectWallet(clientStore.getState());
+		const runId = this.sim.getContext()?.runId;
+		if (runId !== undefined && this.flow.pressAd(now, status?.continues ?? 0) === "ad") {
+			this.report("adPressed");
+			logInfo("[Continue] ad requested");
+			Events.continueAd.fire({ requestId: this.flow.adRequestId, runId });
+		}
+		this.refresh(now);
+	}
+
 	/** The panel's Give up (also B / Esc): the run is over, as on any death. */
 	giveUp(): void {
 		if (this.flow.giveUp()) this.hide();
@@ -151,32 +177,68 @@ export class ContinueController implements OnStart {
 	private death(ctx: RunContext, run: LiveRun): boolean {
 		const flow = this.flow;
 		if (flow.phase !== "idle") return flow.holdsRun();
-		return flow.death(os.clock(), this.eligible(ctx, run));
+		const kind = this.offerKind(ctx, run);
+		this.adSerial++;
+		this.adReported = false;
+		const held = flow.death(os.clock(), kind !== "none", kind === "adOnly");
+		if (!held) return false;
+		this.askAd(this.adSerial);
+		// An ad-only offer that already knows there is no ad never held the death: a plain run over, as before ads.
+		if (!flow.holdsRun()) flow.acknowledge();
+		return flow.holdsRun();
 	}
 
-	/** The death's stat and every gate (shared/view/hud continueOfferEligible). */
-	private eligible(ctx: RunContext, run: LiveRun): boolean {
+	/**
+	 * Asks once whether a rewarded video ad is available for the offer that just began (docs/REWARDED_ADS.md RVD6):
+	 * only where ads are on and no continue is saved. Studio's fake answers at once; Roblox's answer is fed to the flow
+	 * when it comes, unless another death has been handled since. A failed call is "no ad".
+	 */
+	private askAd(serial: number): void {
+		const status = selectWallet(clientStore.getState());
+		if (status?.continueAds !== true || (status.continues ?? 0) >= 1) {
+			this.flow.adAvailability(false);
+			return;
+		}
+		if (status.continueAdFake !== undefined) {
+			this.flow.adAvailability(status.continueAdFake === "fill");
+			return;
+		}
+		task.spawn(() => {
+			const [ok, result] = pcall(() =>
+				game.GetService("AdService").GetAdAvailabilityNowAsync(Enum.AdFormat.RewardedVideo),
+			);
+			const answer =
+				ok && typeIs(result, "table")
+					? (result as { AdAvailabilityResult?: unknown }).AdAvailabilityResult
+					: undefined;
+			const available = answer === Enum.AdAvailabilityResult.IsAvailable;
+			if (!available) logInfo(`[Continue] no ad: ${ok ? tostring(answer) : tostring(result)}`);
+			if (serial !== this.adSerial) return;
+			this.flow.adAvailability(available);
+			this.refresh(os.clock());
+		});
+	}
+
+	/** The death's stat and which offer it gets (shared/view/hud continueOfferKind). */
+	private offerKind(ctx: RunContext, run: LiveRun): ContinueOfferKind {
 		const state = clientStore.getState();
 		const status = selectWallet(state);
 		const score = run.state.score?.total ?? 0;
 		const floor = run.state.endless?.floor ?? 0;
 		const baseline = state.records.baselineRun === ctx.counter ? state.records.baseline : undefined;
-		const forced =
-			RunService.IsStudio() && Workspace.GetAttribute(CONTINUE_VIEW.debugAttribute) === CONTINUE_VIEW.debugOffer;
-		let stat = baseline !== undefined ? continueStat(baseline, score, floor) : undefined;
-		if (stat === undefined && forced) stat = forcedContinueStat(score, floor);
-		this.stat = stat;
-		return continueOfferEligible({
-			stat,
-			settingOn: selectJuice(state).continueOffer,
-			rankedSolo: ctx.runId !== undefined && ctx.coop === undefined && !ctx.tutorial && !ctx.dev,
-			continuesLeft: continuesLeftOf(run.state),
-			walletLoaded: status?.loaded === true,
-			saved: status?.continues ?? 0,
-			price: this.priceFor(status),
-			runsPaid: status?.runsPaid ?? 0,
-			forced,
-		});
+		const kind = continueOfferKind(
+			{
+				settingOn: selectJuice(state).continueOffer,
+				rankedSolo: ctx.runId !== undefined && ctx.coop === undefined && !ctx.tutorial && !ctx.dev,
+				continuesLeft: continuesLeftOf(run.state),
+				walletLoaded: status?.loaded === true,
+				saved: status?.continues ?? 0,
+				price: this.priceFor(status),
+			},
+			status?.continueAds === true,
+		);
+		this.stat = continueStat(baseline, score, floor);
+		return kind;
 	}
 
 	/** The run stepped its continue tick: the player is back. */
@@ -231,6 +293,16 @@ export class ContinueController implements OnStart {
 		Events.continueRun.fire({ requestId: this.flow.requestId, runId });
 	}
 
+	/** `continueAdResult`: a watched ad waits for its receipt's wallet push; any other ending returns to the panel. */
+	private onAdResult(reply: ContinueAdReply): void {
+		const now = os.clock();
+		const was = this.flow.phase;
+		this.flow.adFinished(now, reply.requestId, reply.completed);
+		if (was === "watching" && this.flow.phase !== was) this.report(reply.completed ? "adCompleted" : "adFailed");
+		if (!reply.completed) logInfo(`[Continue] ad not watched: ${reply.result}`);
+		this.refresh(now);
+	}
+
 	private onResult(reply: ContinueRunReply): void {
 		const effect = this.flow.result(reply.requestId, reply.ok);
 		if (!reply.ok) logWarn(`[Continue] refused: ${reply.code ?? "?"}`);
@@ -260,11 +332,18 @@ export class ContinueController implements OnStart {
 		const shown = clientStore.getState().continueOffer.facts;
 		if (stat === undefined || shown === undefined || !this.flow.panelShown()) return;
 		const facts = this.facts(stat, now, status);
+		if (facts.ad.ready && !this.adReported) {
+			this.adReported = true;
+			this.report("adShown");
+		}
 		if (
 			facts.armed === shown.armed &&
 			facts.working === shown.working &&
 			facts.saved === shown.saved &&
-			facts.price === shown.price
+			facts.price === shown.price &&
+			facts.ad.ready === shown.ad.ready &&
+			facts.ad.spent === shown.ad.spent &&
+			facts.ad.watching === shown.ad.watching
 		)
 			return;
 		clientStore.setContinueOfferFacts(facts);
@@ -277,6 +356,12 @@ export class ContinueController implements OnStart {
 			price: this.priceFor(status),
 			armed: this.flow.armed(now),
 			working: this.flow.working(),
+			ad: {
+				adOnly: this.flow.isAdOnly(),
+				ready: this.flow.adReady(),
+				spent: this.flow.adSpent(),
+				watching: this.flow.watching(),
+			},
 		};
 	}
 

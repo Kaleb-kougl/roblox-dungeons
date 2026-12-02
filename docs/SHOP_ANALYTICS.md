@@ -91,8 +91,9 @@ charts, never to be added together.
 - [x] **PU3. Armory purchases** (`WalletService.afterRequest`).
 - [x] **PU4. Silver packs** (`SilverShopService`).
 - [x] **PU5. Game passes** (`CosmeticPassService`, PUD3; it now takes `TelemetryService`).
-- [ ] **PU6. Continues.** With docs/CONTINUE.md: a `continue` kind and item, logged beside `ContinueOffer`
-  `granted`. Part of the Continue pull request, which lands after this one.
+- [x] **PU6. Continues.** Built with docs/REWARDED_ADS.md (2026-12-02): kind and item `continue`, logged beside
+  `ContinueOffer` `granted` / `grantedAd` (`continuePurchaseEvent`); the currency is `robux`, or a third value `ad`
+  for a continue earned by watching a rewarded video ad.
 - [x] **PU7. Record.** This file, the docs/DECISIONS.md entry, the `CLAUDE.md` row, the `docs/README.md` line,
   pointers from docs/SILVER.md, docs/SILVER_SHOP.md and docs/COSMETICS.md.
 - [ ] **PU8. [owner] Studio check.** With the analytics debug echo on (`ANALYTICS_DEBUG_ATTRIBUTE`) and

@@ -61,7 +61,7 @@ import type { ContinueOfferReport, SilverGrantBreakdown, SilverShopReport, Walle
  * shared/daily `DAILY_REQUEST_RATE`, shared/run `RUN_RECAP_RATE`, shared/codex `CODEX.claimRate` for each of
  * `requestCodex` / `codexClaim` / `codexViewed`, shared/wallet `WALLET.requestRate` for each of `requestWallet` /
  * `walletBuy` / `walletEquip`, shared/wallet `SILVER_SHOP.reportRate` for each of `silverShopReport` / `silverShopFakeBuy`, shared/wallet
- * `COSMETIC_PASS.fakeRate` for `cosmeticPassFakeBuy`, shared/wallet `CONTINUE_WALLET.rate` for each of `continueRun` /
+ * `COSMETIC_PASS.fakeRate` for `cosmeticPassFakeBuy`, shared/wallet `CONTINUE_ADS.rate` for `continueAd`, `CONTINUE_WALLET.rate` for each of `continueRun` /
  * `continueFakeBuy` and `SILVER_SHOP.reportRate` for `continueReport`).
  *
  * Bind side-specific handlers with `GlobalEvents.createServer` (src/server/network.ts) and `GlobalEvents.createClient`
@@ -86,6 +86,19 @@ export interface ContinueRunReply {
 	code?: ContinueRefusalCode;
 	/** Saved continues left after it (ok only). */
 	saved?: number;
+}
+
+/** `continueAdResult`: the answer to one `continueAd` (docs/REWARDED_ADS.md RV4). */
+export interface ContinueAdReply {
+	requestId: number;
+	runId: string;
+	/**
+	 * True: the player watched the ad to its end. Roblox sends its reward as a receipt, which saves the continue (the
+	 * `wallet` push follows); this reply grants nothing.
+	 */
+	completed: boolean;
+	/** How the show ended (shared/wallet CONTINUE_AD_RESULTS) or why none started (ContinueAdRefusal). */
+	result: string;
 }
 
 /** Why the server did not even validate a submission. */
@@ -544,6 +557,14 @@ export interface ClientToServerEvents {
 	 */
 	continueReport(report: ContinueOfferReport): void;
 	/**
+	 * docs/REWARDED_ADS.md RV4: the player pressed `Watch an ad` on the continue offer of their solo run `runId`. The
+	 * server shows one rewarded video ad whose reward is the continue's developer product
+	 * (`AdService:ShowRewardedVideoAdAsync`) and answers `continueAdResult` when it ends. Refused (shared/wallet
+	 * continueAdProblem) where ads are off, without an open solo session of that id that can still take a continue,
+	 * while an ad is showing, or with a continue already saved. Rate limited (CONTINUE_ADS.rate).
+	 */
+	continueAd(request: ContinueRunRequest): void;
+	/**
 	 * Studio only (docs/CONTINUE.md CN6): a fake purchase of one continue while the Workspace attribute KV_FakeContinue
 	 * gives a fake price, saved through the same receipt transform with a fake purchase id and answered like a real one
 	 * (`wallet` with the new `continues`). Ignored on live servers and with the fake off. Rate limited
@@ -575,6 +596,8 @@ export interface ServerToClientEvents {
 	runFinished(verdict: RunFinishVerdict): void;
 	/** The answer to `continueRun` (docs/CONTINUE.md CN6). */
 	continueResult(reply: ContinueRunReply): void;
+	/** The answer to `continueAd` (docs/REWARDED_ADS.md RV4). */
+	continueAdResult(reply: ContinueAdReply): void;
 	/**
 	 * The answer to `getLeaderboard` (its `scope` / `friends` echo the request). A friends view with `pending` lookups is
 	 * pushed again as they resolve.

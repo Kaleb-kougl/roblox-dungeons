@@ -5,7 +5,8 @@
  * the grant plan at the verdict (grants.ts), the economy telemetry builders (analytics.ts) and the Silver shop's packs,
  * receipts, funnel and server rules (shop.ts, shopAnalytics.ts, shopServer.ts; docs/SILVER_SHOP.md) and the Robux-only
  * cosmetics' game passes (passes.ts; docs/COSMETICS.md CSD13), the `Purchase` event of everything bought
- * (purchaseAnalytics.ts; docs/SHOP_ANALYTICS.md) and the saved continues (continues.ts; docs/CONTINUE.md). Plain
+ * (purchaseAnalytics.ts; docs/SHOP_ANALYTICS.md), the saved continues (continues.ts; docs/CONTINUE.md) and their
+ * rewarded video ads (continueAds.ts; docs/REWARDED_ADS.md). Plain
  * TypeScript, headlessly tested; WalletService is a thin shell around it.
  *
  * @module
@@ -25,5 +26,6 @@ export * from "./purchaseAnalytics";
 export * from "./shopServer";
 export * from "./passes";
 export * from "./continues";
+export * from "./continueAds";
 export * from "./continueAnalytics";
 export * from "./receipts";

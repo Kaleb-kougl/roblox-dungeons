@@ -5738,5 +5738,20 @@
 		"note": "Options screen: the label of an On / Off row that turns the continue offer (a panel offering to continue a run after a death for Robux) on or off.",
 		"max": 24,
 		"example": "Continue offer"
+	},
+	"continue.ad": {
+		"note": "When a solo run ends in a death, a panel may offer to continue the same run by watching a short video advert instead of paying: the button that starts the advert. Keep it short.",
+		"max": 20,
+		"example": "Watch an ad"
+	},
+	"continue.adHint": {
+		"note": "When a solo run ends in a death, a panel may offer to continue the same run by watching a short video advert instead of paying: one line under the buttons that says what the player must do and what they get for it (watch the advert to its end, and this run continues).",
+		"max": 52,
+		"example": "Watch a short ad to continue this run"
+	},
+	"continue.adNone": {
+		"note": "When a solo run ends in a death, a panel may offer to continue the same run by watching a short video advert instead of paying: shown on the advert button, greyed out, when no advert can be shown right now.",
+		"max": 20,
+		"example": "No ad right now"
 	}
 }
