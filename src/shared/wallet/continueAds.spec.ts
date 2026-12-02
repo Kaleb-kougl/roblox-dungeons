@@ -98,9 +98,10 @@ describe("an ad's receipt", () => {
 });
 
 describe("continueAdStatusFields", () => {
-	it("off by default: the switch ships off", () => {
-		expect(CONTINUE_ADS.enabled).toBe(false);
-		expect(continueAdStatusFields(GAME, undefined)).toEqual({ continueAds: false });
+	it("on for Roblox Dungeons: the switch is on and the universe sells the continue", () => {
+		expect(CONTINUE_ADS.enabled).toBe(true);
+		expect(continueAdStatusFields(GAME, undefined)).toEqual({ continueAds: true });
+		expect(continueAdStatusFields(GAME + 1, undefined)).toEqual({ continueAds: false });
 	});
 
 	it("on only where enabled and the universe sells the continue; the placement rides along", () => {

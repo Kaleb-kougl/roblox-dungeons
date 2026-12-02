@@ -209,11 +209,12 @@ export interface ContinueAdTunables {
 }
 
 /**
- * The continue ads' tunables (see ContinueAdTunables): off until the owner has turned Rewarded Video serving on in
- * Creator Hub (docs/REWARDED_ADS.md RV10 / RV11); 4 requests per 60 s; a 90 s wait; a 3 s fake show.
+ * The continue ads' tunables (see ContinueAdTunables): on (owner, 2026-12-02, docs/REWARDED_ADS.md RV11; Roblox
+ * serves an ad only once Rewarded Video serving is on in Creator Hub, RV10, and until then answers that none is
+ * available, so no button shows); 4 requests per 60 s; a 90 s wait; a 3 s fake show.
  */
 export const CONTINUE_ADS: ContinueAdTunables = table.freeze({
-	enabled: false,
+	enabled: true,
 	rate: table.freeze({ count: 4, windowSeconds: 60 }),
 	watchTimeoutSec: 90,
 	fakeSeconds: 3,

@@ -202,9 +202,9 @@ task in its own doc, then run the script again (docs/CODEBASE_SCALE.md DX11).
 
 ### REWARDED_ADS.md
 
-- [ ] RV0. [owner + spike] Confirm the unknowns. Creator Hub > Monetization > Ads > Eligibility. Then on the published place: does an ad serve in Studio; d… (`docs/REWARDED_ADS.md` line 152)
-- [ ] RV9. [owner] Studio check (below), after docs/CONTINUE.md CN12. (`docs/REWARDED_ADS.md` line 165)
-- [ ] RV11. [owner] Turn it on. `CONTINUE_ADS.enabled` true (and the spec that asserts it ships off), one real ad on a phone and on desktop on the publishe… (`docs/REWARDED_ADS.md` line 169)
+- [ ] RV0. [owner + spike] Confirm the unknowns. Creator Hub > Monetization > Ads > Eligibility. Then on the published place: does an ad serve in Studio; d… (`docs/REWARDED_ADS.md` line 151)
+- [ ] RV9. [owner] Studio check (below), after docs/CONTINUE.md CN12. (`docs/REWARDED_ADS.md` line 164)
+- [ ] RV11. [owner] Turn it on. Done 2026-12-02: `CONTINUE_ADS.enabled` true (and its spec). Open: one real ad on a phone and on desktop on the published p… (`docs/REWARDED_ADS.md` line 168)
 
 ### ROLLBACK_SPIKE.md
 
@@ -478,7 +478,7 @@ task in its own doc, then run the script again (docs/CODEBASE_SCALE.md DX11).
 
 ### REWARDED_ADS.md
 
-- [ ] RV10. [owner] Creator Hub. Ads > Settings: Rewarded Video serving on, the `Continue` product selected, `Exclude likely spenders` off; Ads > Placement… (`docs/REWARDED_ADS.md` line 166)
+- [ ] RV10. [owner] Creator Hub. Ads > Settings: Rewarded Video serving on, the `Continue` product selected, `Exclude likely spenders` off; Ads > Placement… (`docs/REWARDED_ADS.md` line 165)
 
 ### RUN_RECAP.md
 
@@ -512,7 +512,7 @@ task in its own doc, then run the script again (docs/CODEBASE_SCALE.md DX11).
 
 - [ ] WS3. Stepped-wall smoothing (Design 4). Notches are computed per dungeon. Specs: (`docs/WALL_SLIDE.md` line 286)
 
-## Marked pending in the decision log (73 entries)
+## Marked pending in the decision log (74 entries)
 
 Sentences of `docs/DECISIONS.md` that say something is pending. When one is done, edit its entry there.
 
@@ -673,3 +673,5 @@ Sentences of `docs/DECISIONS.md` that say something is pending. When one is done
   - Pending: the open owner calls 1-12 (the spells' colour, MG12's tuning calls), the Studio check and playtest (MG14, docs/STUDIO_PASS.md session 7), the Prismatic Robe's game pass (off sale until it exists), and the split of `combat.luau` (151 top-level locals).
 - **Rewarded video ads (2026-12-02, docs/REWARDED_ADS.md)**
   - Pending: RV0 (the eligibility page, whether ad receipts reach the filtered handler), the Studio check RV9 after CN12, the Creator Hub setup RV10 and the switch RV11.
+- **Rewarded video ads switched on (2026-12-02, docs/REWARDED_ADS.md RV11)**
+  - Still pending: RV0, the Studio check RV9 and the Creator Hub setup RV10 (until serving is on, Roblox answers that no ad is available and no button shows).

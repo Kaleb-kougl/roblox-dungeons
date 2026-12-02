@@ -2,8 +2,8 @@
 
 Status (2026-12-02): **built headless** on branch `rewarded-ads` (RV1-RV8): the rules are specced, the services, the
 controller and the panel are typechecked and built only. **Nothing has run in Studio, and no real ad has been shown.**
-Ads are **off**: `CONTINUE_ADS.enabled` is false, so no button appears anywhere until the owner's Creator Hub setup
-(RV10) and the switch (RV11). Depends on docs/CONTINUE.md CN12 (that client has not run in Studio either). Source:
+The switch is **on** (`CONTINUE_ADS.enabled`, owner 2026-12-02): once this is live the game asks Roblox for an ad at
+every solo death, and the button appears as soon as Roblox serves one, which needs the Creator Hub setup (RV10). Depends on docs/CONTINUE.md CN12 (that client has not run in Studio either). Source:
 Roblox's [Rewarded video ads](https://create.roblox.com/docs/en-us/production/promotion/rewarded-video-ads) page and
 the `AdService` reference, read 2026-12-02. Owner answers (2026-12-02): ads yes; **the continue is an option on every
 solo run-ending death, Robux and ad alike** (revision 2: the Robux offer's gates are gone); no daily cap; `Exclude
@@ -12,8 +12,7 @@ likely spenders` off for now. Task prefix **RV**, decisions **RVD**.
 Goal: every solo endless death can be continued, by paying Robux or by watching an ad: `Continue · 15 Robux`,
 `Watch an ad` (when Roblox has one) and `Give up`. A finished ad stands the player back up exactly as a purchase does.
 
-**Unlike the ad, this part is live as soon as the branch is:** the Robux offer on every death does not wait for
-`CONTINUE_ADS.enabled`.
+Both parts are live as soon as the branch is: the Robux offer on every death, and the ad wherever Roblox serves one.
 
 Roblox requires an ad's reward to be **a developer product that is normally sold for Robux**, and delivers it as a
 receipt for that product. The Continue (`3734794311`) is such a product and its receipt already saves one continue in
@@ -88,7 +87,7 @@ stat row). Where no continue can be bought (Roblox's price was not read, none sa
 
 - `shared/wallet/continueAds.ts`: `CONTINUE_AD_PLACEMENTS` (game id -> placement id; empty), `continueAdStatusFields`,
   `parseFakeAd` / `fakeAdReceipt`, `continueAdProblem`, `adShowResultName`, `continueAdEvent`. `CONTINUE_ADS` in
-  config.ts: `enabled` false, `rate` 4 / 60 s, `watchTimeoutSec` 90, `fakeSeconds` 3.
+  config.ts: `enabled` true, `rate` 4 / 60 s, `watchTimeoutSec` 90, `fakeSeconds` 3.
 - `readSilverReceipt` reads `ProductPurchaseChannel` (the enum item or its name): `SilverReceipt.channel = "ad"`.
   `receiptRoute` and `applyContinuePurchase` are unchanged: an ad's receipt saves one continue like a purchase's. The
   audit entry says `channel: "ad"` and no Robux.
@@ -166,7 +165,7 @@ between `offered` and `waiting`; `pressAd` (effect `ad`, `adRequestId`), `adFini
 - [ ] **RV10. [owner] Creator Hub.** Ads > Settings: Rewarded Video serving on, the `Continue` product selected,
   `Exclude likely spenders` off; Ads > Placements: a placement for the continue offer, its id into
   `CONTINUE_AD_PLACEMENTS`.
-- [ ] **RV11. [owner] Turn it on.** `CONTINUE_ADS.enabled` true (and the spec that asserts it ships off), one real ad
+- [ ] **RV11. [owner] Turn it on.** Done 2026-12-02: `CONTINUE_ADS.enabled` true (and its spec). Open: one real ad
   on a phone and on desktop on the published place, then a week of numbers.
 
 ## Studio check

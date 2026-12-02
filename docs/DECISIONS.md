@@ -1846,3 +1846,6 @@ Superseded in older entries (kept as written):
   for an unknown best). Removed: `CONTINUE_VIEW.offerMinFraction` / `firstRecordFloor` / `newAccountRuns`,
   `forcedContinueStat`, the Studio switch `KV_ContinueDebug`. Client rules only: no sim, hash or server change; live
   with the branch, not behind `CONTINUE_ADS.enabled`.
+- **Rewarded video ads switched on (2026-12-02, docs/REWARDED_ADS.md RV11).** Owner: `CONTINUE_ADS.enabled` true.
+  Still pending: RV0, the Studio check RV9 and the Creator Hub setup RV10 (until serving is on, Roblox answers that no
+  ad is available and no button shows).
