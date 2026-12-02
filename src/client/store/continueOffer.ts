@@ -1,10 +1,11 @@
 import { createProducer } from "@rbxts/reflex";
-import type { ContinueStat } from "shared/view/hud";
+import type { ContinueAdFacts, ContinueStat } from "shared/view/hud";
 
 /**
  * What the continue offer's panel is drawn from (docs/CONTINUE.md CN8): the death's stat, the wallet's saved
  * continues, Roblox's price for this player (or Studio's fake price; undefined: not read), and the flow's two facts
- * (shared/play ContinueOfferFlow: Continue is armed; a purchase is on its way).
+ * (shared/play ContinueOfferFlow: Continue is armed; a purchase is on its way), and what the flow knows of the rewarded
+ * video ad (docs/REWARDED_ADS.md RV5).
  */
 export interface ContinueOfferFacts {
 	readonly stat: ContinueStat;
@@ -12,6 +13,7 @@ export interface ContinueOfferFacts {
 	readonly price: number | undefined;
 	readonly armed: boolean;
 	readonly working: boolean;
+	readonly ad: ContinueAdFacts;
 }
 
 /**

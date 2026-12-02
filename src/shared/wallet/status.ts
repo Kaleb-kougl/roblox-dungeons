@@ -108,6 +108,15 @@ export interface WalletStatus {
 	continueProduct?: number;
 	/** Studio's fake continue price (KV_FakeContinue): shown instead of Roblox's, bought through `continueFakeBuy`. */
 	continueFakePrice?: number;
+	/**
+	 * Rewarded video ads may be offered for a continue here (docs/REWARDED_ADS.md RV1; shared/wallet
+	 * continueAdStatusFields). Set on loaded statuses only; absent: no ads.
+	 */
+	continueAds?: boolean;
+	/** Studio's fake ad (KV_FakeAd): an ad is available (`fill`) or not (`noFill`); the client asks Roblox nothing. */
+	continueAdFake?: "fill" | "noFill";
+	/** The ad placement the client registers the ad button under (absent: Roblox's default placement). */
+	continueAdPlacement?: number;
 }
 
 /** A Robux-only cosmetic granted from its game pass. `bought`: purchased now (false: found owned at the join). */

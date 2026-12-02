@@ -129,8 +129,8 @@ describe("analytics catalog limits", () => {
 		// 36 before the run-over recap's RunRecap (docs/RUN_RECAP.md RR9); its views row (docs/RUN_CONTRIBUTION.md CT8) is
 		// a row kind on that event, not a new name. 38 with Silver's ArmoryPurchase (docs/SILVER.md SV10), 39 with the
 		// Silver shop's SilverShop (docs/SILVER_SHOP.md SH7), 40 with Purchase (docs/SHOP_ANALYTICS.md), 41 with the
-		// continue offer's ContinueOffer (docs/CONTINUE.md CN9).
-		expect(custom.size()).toBe(41);
+		// continue offer's ContinueOffer (docs/CONTINUE.md CN9), 42 with its ad's ContinueAd (docs/REWARDED_ADS.md RV7).
+		expect(custom.size()).toBe(42);
 		expect(custom.size() <= ROBLOX_MAX_CUSTOM_EVENT_NAMES).toBe(true);
 	});
 

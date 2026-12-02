@@ -190,6 +190,46 @@ export const CONTINUE_FAKE_ATTRIBUTE = "KV_FakeContinue";
 /** Keywords of CONTINUE_FAKE_ATTRIBUTE (compared lower-cased). */
 export const CONTINUE_FAKE_KEYWORDS = table.freeze({ off: "off" });
 
+/** Rewarded video ads for the continue (docs/REWARDED_ADS.md RV1). Data only. */
+export interface ContinueAdTunables {
+	/**
+	 * Ads are offered where this universe sells the continue. False: no ad button anywhere (Studio's
+	 * CONTINUE_AD_FAKE_ATTRIBUTE still shows a fake one).
+	 */
+	readonly enabled: boolean;
+	/** Per-player budget for `continueAd` (each request may show one ad). */
+	readonly rate: { readonly count: number; readonly windowSeconds: number };
+	/**
+	 * Seconds the client waits for the server's answer to `continueAd` before the offer returns to its buttons (an ad
+	 * is 6 to 30 s; the answer comes when it ends).
+	 */
+	readonly watchTimeoutSec: number;
+	/** Seconds a Studio fake show takes when CONTINUE_AD_FAKE_ATTRIBUTE names none. */
+	readonly fakeSeconds: number;
+}
+
+/**
+ * The continue ads' tunables (see ContinueAdTunables): off until the owner has turned Rewarded Video serving on in
+ * Creator Hub (docs/REWARDED_ADS.md RV10 / RV11); 4 requests per 60 s; a 90 s wait; a 3 s fake show.
+ */
+export const CONTINUE_ADS: ContinueAdTunables = table.freeze({
+	enabled: false,
+	rate: table.freeze({ count: 4, windowSeconds: 60 }),
+	watchTimeoutSec: 90,
+	fakeSeconds: 3,
+});
+
+/**
+ * Studio-only Workspace attribute (String): fake the continue's rewarded video ad (parseFakeAd). `off`: no ads;
+ * `noFill`: ads are on and none is available; `ok` / `fail`, optionally with seconds (`ok 3`): an ad is available and
+ * a show takes that long, then ends watched (a fake ad receipt saves a continue through the same transform) or cut
+ * short. Ignored on live servers.
+ */
+export const CONTINUE_AD_FAKE_ATTRIBUTE = "KV_FakeAd";
+
+/** Keywords of CONTINUE_AD_FAKE_ATTRIBUTE (compared lower-cased). */
+export const CONTINUE_AD_FAKE_KEYWORDS = table.freeze({ off: "off", noFill: "nofill", ok: "ok", fail: "fail" });
+
 /**
  * Robux-only cosmetics (docs/COSMETICS.md CSD13): every animated cosmetic is sold through a Roblox game pass. Data only.
  */

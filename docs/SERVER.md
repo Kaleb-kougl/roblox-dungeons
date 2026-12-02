@@ -1275,3 +1275,18 @@ continue the run was handed and its replay never saw used, and posts a continued
 all-time boards; records and Silver read the whole run. `CONTINUE_PRODUCTS` holds the product id of Roblox
 Dungeons' universe; another universe sells no continue and its receipt filter is the Silver packs'. Log lines: `CONTINUE`,
 `CONTINUE_REFUSED`, `CONTINUE_RETURNED`, `CONTINUE_RETURN_FAILED`.
+
+### Rewarded video ads (2026-12-02)
+
+docs/REWARDED_ADS.md. A continue may be earned by watching an ad. Pure rules: `shared/wallet` continueAds.ts
+(`continueAdStatusFields`, `continueAdProblem`, the Studio fake, the `ContinueAd` event) and shop.ts
+(`readSilverReceipt` reads `ProductPurchaseChannel.AdReward` as `channel: "ad"`).
+
+| Direction | Remote | Rule |
+|---|---|---|
+| client -> server | `continueAd({ requestId, runId })` | limiter first (`CONTINUE_ADS.rate`); `continueAdProblem`: ads on, `RunSessionService.continueRunProblem`, no ad already showing for the player, no saved continue; then one `AdService:ShowRewardedVideoAdAsync` with the continue's product as its reward (it yields until the ad ends). Grants nothing |
+| server -> client | `continueAdResult({ requestId, runId, completed, result })` | the `ShowAdResult` name, `Error`, or the refusal code |
+
+A watched ad's reward is a receipt for the continue's product: the one receipt handler saves it like a purchase
+(`grantedAd`, a `Purchase` paid with `ad`, the audit entry with `channel: "ad"`). Off unless `CONTINUE_ADS.enabled`
+and the universe sells the continue; Studio's `KV_FakeAd` fakes the show and the receipt. Log lines: `AD`, `AD_FAILED`.

@@ -309,6 +309,7 @@ sim / dungeon (unchanged).
 - Gifting Silver (needs `GetUsersPriceLevelsAsync` for regional prices).
 - A cosmetic-only subscription or season pass.
 - Rewarded video ads for Silver (receipts arrive through the same handler); Roblox restricts these for younger users.
+  Ads for a continue are built: docs/REWARDED_ADS.md.
 
 ## Sources
 

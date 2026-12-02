@@ -49,6 +49,7 @@ import {
 	WALLET_ANALYTICS_EVENT,
 	armoryPurchaseFieldValues,
 	purchaseFieldValues,
+	continueAdFieldValues,
 	continueOfferFieldValues,
 	silverShopFieldValues,
 } from "shared/wallet";
@@ -319,6 +320,10 @@ function buildCatalog(): ReadonlyArray<AnalyticsCatalogEntry> {
 			field01: set(continues.steps),
 			field02: set(continues.stats, true),
 			field03: set(continues.percents, true),
+		}),
+		// --- The continue's rewarded video ad (docs/REWARDED_ADS.md RV7): how each show ended, or why none started
+		custom(WALLET_ANALYTICS_EVENT.continueAd, "shared/wallet continueAds.ts", {
+			field01: set(continueAdFieldValues()),
 		}),
 		// --- Lobbies, invites and parties
 		custom(LOBBY_ANALYTICS_EVENT.lobbyCreated, lobby, { field01: set(LOBBY_VISIBILITIES) }),

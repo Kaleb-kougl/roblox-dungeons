@@ -8,8 +8,12 @@
  *                         margin, with no best yet a "first record" line from `firstRecordFloor`. Undefined: no stat,
  *                         so no offer (an unranked or unknown baseline, a Daily, a run under `offerMinFraction` of the
  *                         best, a first run that died before `firstRecordFloor`)
- *   continueOfferEligible every rule that decides whether a death is offered a continue
- *   continuePanelView     the panel's lines and its button from the stat, the flow and the wallet
+ *   continueOfferEligible every rule that decides whether a death is offered a continue for Robux
+ *   continueOfferKind     docs/REWARDED_ADS.md RVD4: `full` (the Robux offer, with the ad button beside it when an ad
+ *                         is available), `adOnly` (every other death of a run that can continue, where ads are on:
+ *                         the panel opens only for an available ad) or `none`
+ *   adOnlyContinueStat    the stat of an ad-only offer: the same honest numbers without the Robux offer's gates
+ *   continuePanelView     the panel's lines and its buttons from the stat, the flow, the wallet and the ad
  *
  * @module
  */
@@ -29,6 +33,8 @@ export const CONTINUE_VIEW = table.freeze({
 	/** The panel's width, and its width on a narrow (portrait phone) screen. */
 	width: 460,
 	narrowWidth: 320,
+	/** Its width with three buttons in a row (Continue, the ad, Give up: docs/REWARDED_ADS.md RV5). */
+	wideWidth: 600,
 	/** The stat bar's height and the buttons' height. */
 	barHeight: 14,
 	buttonHeight: 44,
@@ -80,6 +86,10 @@ export function continueStat(baseline: Readonly<RunBaseline>, score: number, flo
 		return { kind: "passed", score, floor, margin: score - best, percent: PERCENT, fill: 1, deepestNext };
 	}
 	if (score < best * CONTINUE_VIEW.offerMinFraction) return undefined;
+	return chasingStat(best, score, floor, deepestNext);
+}
+
+function chasingStat(best: number, score: number, floor: number, deepestNext: boolean): ContinueStat {
 	const gap = best - score;
 	return {
 		kind: gap <= best * NEW_BEST.reachFraction ? "reach" : "chasing",
@@ -90,6 +100,27 @@ export function continueStat(baseline: Readonly<RunBaseline>, score: number, flo
 		fill: score / best,
 		deepestNext,
 	};
+}
+
+/**
+ * The stat of an ad-only offer (docs/REWARDED_ADS.md RVD4), always defined: `continueStat` where it has one; below
+ * `offerMinFraction` of the best the same floored percent and gap; with no best yet the first-record line on any
+ * floor; and with a baseline that is not known (it did not load) kind `none`: the run line alone, no claim about a
+ * best.
+ */
+export function adOnlyContinueStat(
+	baseline: Readonly<RunBaseline> | undefined,
+	score: number,
+	floor: number,
+): ContinueStat {
+	const none: ContinueStat = { kind: "none", score, floor, fill: 0, deepestNext: false };
+	if (baseline === undefined) return none;
+	const gated = continueStat(baseline, score, floor);
+	if (gated !== undefined) return gated;
+	if (baseline.kind === "unranked" || baseline.kind === "unknown" || baseline.daily === true) return none;
+	if (baseline.kind === "none" || baseline.score <= 0)
+		return { kind: "first", score, floor, fill: 0, deepestNext: false };
+	return chasingStat(baseline.score, score, floor, baseline.floor > 0 && floor === baseline.floor);
 }
 
 /** What `continueOfferEligible` reads. */
@@ -126,6 +157,23 @@ export function continueOfferEligible(i: Readonly<ContinueOfferInput>): boolean 
 	return i.stat !== undefined && i.runsPaid >= CONTINUE_VIEW.newAccountRuns;
 }
 
+/** Which offer a death gets (see the file comment). */
+export type ContinueOfferKind = "full" | "adOnly" | "none";
+
+/**
+ * A death's offer (docs/REWARDED_ADS.md RVD4, RVD5). `full` wherever `continueOfferEligible`. Otherwise `adOnly` when
+ * ads are on (`adsOn`: WalletStatus.continueAds) and the run could take a continue at all: the Options switch is on,
+ * it is a ranked solo run whose sim has a continue left, the wallet loaded and holds no saved continue (a saved one is
+ * never topped up by an ad, and is offered by the Robux offer's rules alone). The stat and the account's age do not
+ * gate the ad.
+ */
+export function continueOfferKind(i: Readonly<ContinueOfferInput>, adsOn: boolean): ContinueOfferKind {
+	if (continueOfferEligible(i)) return "full";
+	if (!adsOn || !i.settingOn || !i.rankedSolo || i.continuesLeft < 1 || !i.walletLoaded || i.saved >= 1)
+		return "none";
+	return "adOnly";
+}
+
 /** The stat a forced offer (KV_ContinueDebug) shows when the death has none: a plain first-record line. */
 export function forcedContinueStat(score: number, floor: number): ContinueStat {
 	return { kind: "first", score, floor, fill: 0, deepestNext: false };
@@ -138,12 +186,40 @@ export interface ContinueLine {
 	readonly color: "uiText" | "uiTextDim" | "ember" | typeof NEW_BEST_ROLE;
 }
 
+/** What the panel knows of the ad (shared/play ContinueOfferFlow), for `continuePanelView`. */
+export interface ContinueAdFacts {
+	/** This offer is for the ad alone: no Robux button (`continueOfferKind` `adOnly`). */
+	readonly adOnly: boolean;
+	/** An ad is available and not started (the flow's `adReady`). */
+	readonly ready: boolean;
+	/** This offer's ad was started and is gone (the flow's `adSpent`). */
+	readonly spent: boolean;
+	/** The ad is on screen (the flow's `watching`). */
+	readonly watching: boolean;
+}
+
+/** No ad: the panel as it was before ads (docs/CONTINUE.md). */
+export const NO_CONTINUE_AD: ContinueAdFacts = table.freeze({
+	adOnly: false,
+	ready: false,
+	spent: false,
+	watching: false,
+});
+
+/** The panel's ad button (docs/REWARDED_ADS.md RV5). */
+export interface ContinueAdButton {
+	/** `Watch an ad`, or `No ad right now` once this offer's ad is gone. */
+	readonly key: string;
+	/** A press starts the ad. */
+	readonly pressable: boolean;
+}
+
 /** What the panel draws. */
 export interface ContinuePanelView {
 	/** `Floor 7 · 18790`. */
 	readonly run: ContinueLine;
-	/** The stat row. */
-	readonly stat: ContinueLine;
+	/** The stat row (undefined: none, an ad-only offer whose best is not known). */
+	readonly stat: ContinueLine | undefined;
 	/** The bar's fill 0 .. 1 (undefined: no bar, no best yet) and its colour. */
 	readonly fill: number | undefined;
 	readonly barColor: ContinueLine["color"];
@@ -155,11 +231,18 @@ export interface ContinuePanelView {
 	readonly button: ContinueLine;
 	readonly robuxIcon: boolean;
 	readonly pressable: boolean;
+	/** The Continue button is drawn (false: an ad-only offer). */
+	readonly buyShown: boolean;
+	/** The ad button (undefined: none: no ad for this offer, or a continue is saved). */
+	readonly ad: ContinueAdButton | undefined;
+	/** The disclosure under the buttons, `Watch a short ad to continue this run`: whenever the ad can be pressed. */
+	readonly adHint: boolean;
 }
 
 const NO_VARS = table.freeze({});
 
-function statLine(s: Readonly<ContinueStat>): ContinueLine {
+function statLine(s: Readonly<ContinueStat>): ContinueLine | undefined {
+	if (s.kind === "none") return undefined;
 	if (s.kind === "passed") {
 		return { key: CONTINUE_KEYS.statPassed, vars: { margin: s.margin ?? 0 }, color: NEW_BEST_ROLE };
 	}
@@ -174,7 +257,9 @@ function statLine(s: Readonly<ContinueStat>): ContinueLine {
 /**
  * The panel for `stat` (file comment). `saved`: the wallet's saved continues (one or more: `Use saved continue`, no
  * price); `price`: Roblox's price (undefined: the plain `Continue`); `robuxIcon`: the pack draws Roblox's Robux icon;
- * `armed` / `working`: the flow's (shared/play ContinueOfferFlow).
+ * `armed` / `working`: the flow's (shared/play ContinueOfferFlow); `ad`: what the flow knows of the ad. The ad button is
+ * drawn while an ad is ready or was spent in this offer, never with a continue saved; nothing is pressable while the
+ * ad is on screen.
  */
 export function continuePanelView(
 	stat: Readonly<ContinueStat>,
@@ -183,6 +268,7 @@ export function continuePanelView(
 	robuxIcon: boolean,
 	armed: boolean,
 	working: boolean,
+	ad: Readonly<ContinueAdFacts> = NO_CONTINUE_AD,
 ): ContinuePanelView {
 	const line = statLine(stat);
 	let button: ContinueLine;
@@ -197,21 +283,29 @@ export function continuePanelView(
 			color: "uiText",
 		};
 	}
+	const pressable = armed && !working && !ad.watching;
+	const adShown = saved < 1 && (ad.ready || ad.spent || ad.watching);
+	const adPressable = pressable && ad.ready;
 	return {
+		buyShown: saved >= 1 || !ad.adOnly,
+		ad: adShown
+			? { key: ad.ready || ad.watching ? CONTINUE_KEYS.ad : CONTINUE_KEYS.adNone, pressable: adPressable }
+			: undefined,
+		adHint: adShown && ad.ready && !working,
 		run: { key: CONTINUE_KEYS.run, vars: { floor: stat.floor, score: stat.score }, color: "uiTextDim" },
 		stat: line,
-		fill: stat.kind === "first" ? undefined : math.clamp(stat.fill, 0, 1),
+		fill: stat.kind === "first" || stat.kind === "none" ? undefined : math.clamp(stat.fill, 0, 1),
 		barColor: stat.kind === "passed" ? NEW_BEST_ROLE : stat.kind === "reach" ? "ember" : "uiText",
 		deepest: stat.deepestNext,
 		working,
 		button,
 		robuxIcon: icon,
-		pressable: armed && !working,
+		pressable,
 	};
 }
 
 /** The stat's percent for the funnel report (undefined: no best yet). */
 export function continueStatPercent(stat: Readonly<ContinueStat>): number | undefined {
-	if (stat.kind === "first") return undefined;
+	if (stat.kind === "first" || stat.kind === "none") return undefined;
 	return stat.kind === "passed" ? PERCENT : stat.percent;
 }

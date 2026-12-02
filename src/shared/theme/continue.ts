@@ -40,6 +40,12 @@ export const CONTINUE_KEYS = {
 	saved: "continue.saved",
 	/** `Continue offer`: the Options row that turns the offer off. */
 	option: "continue.option",
+	/** `Watch an ad`: the button that continues the run for a rewarded video ad (docs/REWARDED_ADS.md RV5). */
+	ad: "continue.ad",
+	/** `Watch a short ad to continue this run`: the disclosure under the buttons while the ad button can be pressed. */
+	adHint: "continue.adHint",
+	/** `No ad right now`: the ad button once this offer's ad is gone (closed early, failed, timed out). */
+	adNone: "continue.adNone",
 } as const;
 
 /** Every continue string a pack must define (REQUIRED_STRING_KEYS, its last ones), sorted. */

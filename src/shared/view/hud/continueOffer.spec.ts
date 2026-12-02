@@ -137,7 +137,8 @@ describe("the panel and its strings", () => {
 	const text = (l: { key: string; vars: { readonly [name: string]: number } }) => pack.str(l.key, l.vars);
 
 	it("the strings are a run of REQUIRED_STRING_KEYS, in every bundled pack", () => {
-		expect(CONTINUE_STRING_KEYS.size()).toBe(14);
+		// 14 before the rewarded video ad's three (docs/REWARDED_ADS.md RV5).
+		expect(CONTINUE_STRING_KEYS.size()).toBe(17);
 		expect(runOf(REQUIRED_STRING_KEYS, CONTINUE_STRING_KEYS)).toEqual([...CONTINUE_STRING_KEYS]);
 		for (const p of sortedKeys(THEME_PACKS))
 			for (const key of CONTINUE_STRING_KEYS)
@@ -147,9 +148,9 @@ describe("the panel and its strings", () => {
 	it("below the best, no saved continue, Roblox's price", () => {
 		const v = continuePanelView(continueStat(KNOWN, 16399, 7)!, 0, 15, false, true, false);
 		expect(text(v.run)).toBe("Floor 7 · 16399");
-		expect(text(v.stat)).toBe("81% of your best · 3601 to go");
+		expect(text(v.stat!)).toBe("81% of your best · 3601 to go");
 		expect(text(v.button)).toBe("Continue · 15 Robux");
-		expect([v.stat.color, v.barColor, v.fill, v.deepest, v.pressable, v.working, v.robuxIcon]).toEqual([
+		expect([v.stat!.color, v.barColor, v.fill, v.deepest, v.pressable, v.working, v.robuxIcon]).toEqual([
 			"uiText",
 			"uiText",
 			16399 / 20000,
@@ -164,15 +165,15 @@ describe("the panel and its strings", () => {
 
 	it("within reach in ember, past the best in gold, a first record without a bar", () => {
 		const reach = continuePanelView(continueStat(KNOWN, 19000, 9)!, 0, 15, false, true, false);
-		expect([reach.stat.color, reach.barColor, reach.deepest]).toEqual(["ember", "ember", true]);
+		expect([reach.stat!.color, reach.barColor, reach.deepest]).toEqual(["ember", "ember", true]);
 		const passed = continuePanelView(continueStat(KNOWN, 23120, 10)!, 0, 15, false, true, false);
-		expect([text(passed.stat), passed.stat.color, passed.fill]).toEqual([
+		expect([text(passed.stat!), passed.stat!.color, passed.fill]).toEqual([
 			"NEW BEST +3120 · keep it going",
 			"newBest",
 			1,
 		]);
 		const first = continuePanelView(forcedContinueStat(900, 3), 0, 15, false, true, false);
-		expect([text(first.stat), first.fill]).toEqual(["Floor 3 · your first record", undefined]);
+		expect([text(first.stat!), first.fill]).toEqual(["Floor 3 · your first record", undefined]);
 	});
 
 	it("a saved continue has no price; unarmed or working, a press does nothing", () => {

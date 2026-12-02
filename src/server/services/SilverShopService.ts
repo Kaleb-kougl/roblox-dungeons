@@ -3,14 +3,25 @@ import { Janitor } from "@rbxts/janitor";
 import { HttpService, MarketplaceService, Players, RunService } from "@rbxts/services";
 import { serverLogger } from "server/log";
 import { Events } from "server/network";
-import { SlidingWindowLimiter } from "shared/run";
+import { MAX_RUN_ID_CHARS, SlidingWindowLimiter } from "shared/run";
 import {
+	AD_SHOW_COMPLETED,
+	AD_SHOW_ERROR,
+	CONTINUE_ADS,
 	CONTINUE_WALLET,
 	SILVER_SHOP,
 	SILVER_SHOP_FAKE_NONCE_CHARS,
+	adShowResultName,
+	continueAdEvent,
+	continueAdPlacementFor,
+	continueAdProblem,
+	continueAdStatusFields,
 	continueAuditRecord,
 	continueGrantedEvent,
 	continueOfferReportEvent,
+	continueProductFor,
+	continuePurchaseEvent,
+	fakeAdReceipt,
 	fakeContinueReceipt,
 	fakeSilverReceipt,
 	packPurchaseEvent,
@@ -23,12 +34,14 @@ import {
 	silverPackEconomyEvent,
 	silverShopGrantedEvent,
 	silverShopReportEvent,
+	type FakeAd,
 	type SilverPack,
 	type SilverPurchaseGrant,
 	type SilverReceipt,
 	type SilverReceiptDecision,
 } from "shared/wallet";
 import { DataStoreKeyValue } from "./data/DataStoreKeyValue";
+import { RunSessionService } from "./RunSessionService";
 import { TelemetryService } from "./TelemetryService";
 import { WalletService } from "./WalletService";
 
@@ -63,6 +76,14 @@ const log = serverLogger("SilverShop");
  * `continueRun`. Remotes `continueReport` (the offer's funnel steps, logged as `ContinueOffer`) and, in Studio only,
  * `continueFakeBuy` while KV_FakeContinue gives a fake price.
  *
+ * The continue's rewarded video ad (docs/REWARDED_ADS.md RV4, RVD1 / RVD2): remote `continueAd` shows ONE ad whose
+ * reward is the continue's developer product (`AdService:CreateAdRewardFromDevProductId`, then
+ * `ShowRewardedVideoAdAsync`, which yields until the ad ends) and answers `continueAdResult` with how it ended. It
+ * grants nothing: Roblox sends a watched ad's reward as a receipt for that product (`ProductPurchaseChannel.AdReward`),
+ * which the handler above saves as a continue like any other, logged as `grantedAd` and a `Purchase` paid with `ad`.
+ * Refused (shared/wallet continueAdProblem) where ads are off, the run cannot take a continue, an ad is already showing
+ * or a continue is saved. In Studio KV_FakeAd fakes the show and, for a watched one, the receipt.
+ *
  * Remotes: `silverShopReport` (the client's funnel steps; rate limited at SILVER_SHOP.reportRate, re-read with
  * readSilverShopReport, logged as `SilverShop`, used for nothing else) and, in Studio only, `silverShopFakeBuy(packId)`
  * while KV_FakeShop gives fake prices: a fake receipt (shared/wallet fakeSilverReceipt) through the same purchase path.
@@ -87,13 +108,23 @@ export class SilverShopService implements OnStart {
 		CONTINUE_WALLET.rate.count,
 		CONTINUE_WALLET.rate.windowSeconds,
 	);
+	private readonly adLimiter = new SlidingWindowLimiter<Player>(
+		CONTINUE_ADS.rate.count,
+		CONTINUE_ADS.rate.windowSeconds,
+	);
+	/** Players with an ad on screen (a `continueAd` that has not answered). */
+	private readonly adShowing = new Set<Player>();
 	/** BindToClose has begun: no new receipt transaction starts. */
 	private closing = false;
 	/** Studio's fake purchase ids: this server session's nonce and a counter. */
 	private readonly fakeNonce = HttpService.GenerateGUID(false).sub(1, SILVER_SHOP_FAKE_NONCE_CHARS);
 	private fakeSerial = 0;
 
-	constructor(private readonly wallet: WalletService, private readonly telemetry: TelemetryService) {}
+	constructor(
+		private readonly wallet: WalletService,
+		private readonly telemetry: TelemetryService,
+		private readonly runSessions: RunSessionService,
+	) {}
 
 	onStart(): void {
 		game.BindToClose(() => {
@@ -104,12 +135,15 @@ export class SilverShopService implements OnStart {
 		this.janitor.Add(Events.silverShopFakeBuy.connect((player, packId) => this.fakeBuy(player, packId)));
 		this.janitor.Add(Events.continueReport.connect((player, raw) => this.continueReport(player, raw)));
 		this.janitor.Add(Events.continueFakeBuy.connect((player) => this.continueFakeBuy(player)));
+		this.janitor.Add(Events.continueAd.connect((player, request) => this.continueAd(player, request)));
 		this.janitor.Add(
 			Players.PlayerRemoving.Connect((player) => {
 				this.reportLimiter.forget(player);
 				this.fakeLimiter.forget(player);
 				this.continueReportLimiter.forget(player);
 				this.continueFakeLimiter.forget(player);
+				this.adLimiter.forget(player);
+				this.adShowing.delete(player);
 			}),
 		);
 	}
@@ -200,10 +234,20 @@ export class SilverShopService implements OnStart {
 		const r = this.wallet.purchaseContinue(receipt);
 		const saved = r.saved;
 		if (saved !== undefined) {
-			log.info("CONTINUE", `${receipt.playerId} ${receipt.purchaseId}: +1 continue (saved ${saved})`);
+			log.info(
+				"CONTINUE",
+				`${receipt.playerId} ${receipt.purchaseId}: +1 continue (saved ${saved})${
+					receipt.channel === "ad" ? " from an ad" : ""
+				}`,
+			);
 			this.wallet.pushContinues(receipt.playerId);
 			const player = Players.GetPlayerByUserId(receipt.playerId);
-			if (player !== undefined) this.telemetry.logEvents(player, [continueGrantedEvent()]);
+			if (player !== undefined) {
+				this.telemetry.logEvents(player, [
+					continueGrantedEvent(receipt.channel),
+					continuePurchaseEvent(receipt.channel),
+				]);
+			}
 			if (!fake) task.spawn(() => this.writeContinueAudit(receipt, saved));
 		} else if (r.reason === "duplicate") {
 			log.info("DUPLICATE", `${receipt.playerId} ${receipt.purchaseId}: already granted`);
@@ -251,6 +295,67 @@ export class SilverShopService implements OnStart {
 			return;
 		}
 		this.saveContinue(receipt, true);
+	}
+
+	/**
+	 * `continueAd` (docs/REWARDED_ADS.md RV4): the limiter first; then the pure checks (shared/wallet continueAdProblem
+	 * over RunSessionService.continueRunProblem); then one ad, which yields until it ends; then `continueAdResult` and
+	 * the `ContinueAd` event. Never a grant: a watched ad's receipt saves the continue (see the class comment).
+	 */
+	private continueAd(player: Player, request: unknown): void {
+		if (player.Parent === undefined) return;
+		const allowed = this.adLimiter.tryAcquire(player, os.clock());
+		const t = typeIs(request, "table") ? (request as Record<string, unknown>) : undefined;
+		const requestId = t !== undefined && typeIs(t.requestId, "number") ? t.requestId : 0;
+		const runId = t !== undefined && typeIs(t.runId, "string") && t.runId.size() <= MAX_RUN_ID_CHARS ? t.runId : "";
+		const answer = (result: string, seconds: number) => {
+			log.info("AD", `${player.UserId} run ${runId}: ${result}`);
+			if (player.Parent === undefined) return;
+			Events.continueAdResult.fire(player, { requestId, runId, completed: result === AD_SHOW_COMPLETED, result });
+			// A request over its budget is answered and not logged: the limiter must bound the telemetry too.
+			if (allowed) this.telemetry.logEvents(player, [continueAdEvent(result, seconds)]);
+		};
+		if (!allowed) return answer("rate_limited", 0);
+		const fake = this.wallet.fakeAd();
+		const problem = continueAdProblem({
+			adsOn: continueAdStatusFields(game.GameId, fake).continueAds,
+			runProblem: this.runSessions.continueRunProblem(player, runId),
+			showing: this.adShowing.has(player),
+			saved: this.wallet.savedContinues(player.UserId),
+		});
+		if (problem !== undefined) return answer(problem, 0);
+		this.adShowing.add(player);
+		const started = os.clock();
+		const result = fake !== undefined ? this.showFakeAd(player, fake) : this.showAd(player);
+		this.adShowing.delete(player);
+		answer(result, os.clock() - started);
+	}
+
+	/** One real ad with the continue's product as its reward: how it ended (CONTINUE_AD_RESULTS). Yields. */
+	private showAd(player: Player): string {
+		const product = continueProductFor(game.GameId);
+		if (product === undefined) return AD_SHOW_ERROR;
+		const ads = game.GetService("AdService");
+		const [ok, result] = pcall(() =>
+			ads.ShowRewardedVideoAdAsync(
+				player,
+				ads.CreateAdRewardFromDevProductId(product),
+				continueAdPlacementFor(game.GameId),
+			),
+		);
+		if (!ok) log.warn("AD_FAILED", `${player.UserId}: ${tostring(result)}`);
+		return ok ? adShowResultName(result) : AD_SHOW_ERROR;
+	}
+
+	/** Studio's fake show (KV_FakeAd): waits its seconds; a watched one sends a fake ad receipt. Yields. */
+	private showFakeAd(player: Player, fake: FakeAd): string {
+		if (!fake.on || !fake.fill) return "AdNotReady";
+		task.wait(fake.seconds);
+		if (fake.mode !== "ok") return "ShowInterrupted";
+		this.fakeSerial++;
+		const receipt = fakeAdReceipt(player.UserId, this.fakeNonce, this.fakeSerial);
+		if (receipt !== undefined) task.spawn(() => this.saveContinue(receipt, true));
+		return AD_SHOW_COMPLETED;
 	}
 
 	/** The support log: one SetAsync, tagged with the buyer's UserId; never on Studio; a failure is only logged. */

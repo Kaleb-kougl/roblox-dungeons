@@ -216,6 +216,9 @@ percent bucket (`p0` .. `p100`, `none`); value = seconds on the panel. Reject co
 - **Version skew at release:** a client built before this change hashes ranked solo endless runs without the
   `continues` group, so its ranked runs are rejected by a new server until it updates, as with every sim change.
 
+Rewarded video ads (docs/REWARDED_ADS.md, 2026-12-02) add a second way to earn the continue, `Watch an ad`, and
+amend CND1, CND7 and CND8 for that button alone.
+
 ## Later
 
 - Co-op: a wipe continue set by the relay in the merged log.

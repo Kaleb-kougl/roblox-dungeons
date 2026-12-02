@@ -283,6 +283,15 @@
 			"doc": "docs/OUTLINE.md",
 			"description": "false turns every enemy outline off (Highlight and sprite rims); absent = on. Read live."
 		},
+		"KV_FakeAd": {
+			"kind": "switch",
+			"value": "string",
+			"side": "server",
+			"gate": "studio",
+			"where": "shared/wallet/config.ts",
+			"doc": "docs/REWARDED_ADS.md",
+			"description": "Fakes the continue's rewarded video ad: `off` no ads, `noFill` none available, `ok` / `fail` with optional seconds (`ok 3`) an ad that is watched (a fake ad receipt saves a continue) or cut short (parseFakeAd)."
+		},
 		"KV_FakeAssetLatency": {
 			"kind": "switch",
 			"value": "number",
