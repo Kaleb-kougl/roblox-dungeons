@@ -96,7 +96,8 @@ export interface WalletStatus {
 	passPurchase?: WalletPassNotice;
 	/**
 	 * Runs this wallet has been paid for, as far as its run ring remembers (at most WALLET.runRing). The continue offer
-	 * waits for a new account's first runs by it (docs/CONTINUE.md OC12). Absent: none.
+	 * once waited for a new account's first runs by it (docs/CONTINUE.md OC12, withdrawn by docs/REWARDED_ADS.md RVD9);
+	 * nothing reads it now. Absent: none.
 	 */
 	runsPaid?: number;
 	/** Saved continues (docs/CONTINUE.md CND2, CND5): bought with Robux and not used yet. Absent: none. */

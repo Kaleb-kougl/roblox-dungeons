@@ -5,12 +5,15 @@ controller and the panel are typechecked and built only. **Nothing has run in St
 Ads are **off**: `CONTINUE_ADS.enabled` is false, so no button appears anywhere until the owner's Creator Hub setup
 (RV10) and the switch (RV11). Depends on docs/CONTINUE.md CN12 (that client has not run in Studio either). Source:
 Roblox's [Rewarded video ads](https://create.roblox.com/docs/en-us/production/promotion/rewarded-video-ads) page and
-the `AdService` reference, read 2026-12-02. Owner answers (2026-12-02): ads yes; the ad button on every solo death; no
-daily cap; `Exclude likely spenders` off for now. Task prefix **RV**, decisions **RVD**.
+the `AdService` reference, read 2026-12-02. Owner answers (2026-12-02): ads yes; **the continue is an option on every
+solo run-ending death, Robux and ad alike** (revision 2: the Robux offer's gates are gone); no daily cap; `Exclude
+likely spenders` off for now. Task prefix **RV**, decisions **RVD**.
 
-Goal: a solo endless death can be continued by watching an ad. Where the Robux offer shows today, `Watch an ad` sits
-beside `Continue · 15 Robux`; on every other solo death the panel shows `Watch an ad` and `Give up` only. A finished
-ad stands the player back up exactly as a purchase does.
+Goal: every solo endless death can be continued, by paying Robux or by watching an ad: `Continue · 15 Robux`,
+`Watch an ad` (when Roblox has one) and `Give up`. A finished ad stands the player back up exactly as a purchase does.
+
+**Unlike the ad, this part is live as soon as the branch is:** the Robux offer on every death does not wait for
+`CONTINUE_ADS.enabled`.
 
 Roblox requires an ad's reward to be **a developer product that is normally sold for Robux**, and delivers it as a
 receipt for that product. The Continue (`3734794311`) is such a product and its receipt already saves one continue in
@@ -26,11 +29,10 @@ Four rules:
   ad whose run is gone is a saved continue (CND5).
 - **No sim, validator, board or wallet-doc change.** One a run, ranked solo endless only, the boards take the first
   death's score (CND4, CND6). No hash moves; `DAILY.ruleset` is unchanged.
-- **Roblox decides who sees ads.** The button exists only when `GetAdAvailabilityNowAsync` answered `IsAvailable`. A
-  death with no ad and no Robux offer is a plain run over, with no panel.
-- **The Robux offer keeps its gates; the ad has none of them.** The stat gate and the 5-paid-runs rule still decide
-  `Continue · 15 Robux`; the ad button ignores both. This amends docs/CONTINUE.md CND1, CND7 and CND8 for the ad
-  button; Silver still never buys a continue.
+- **Roblox decides who sees ads.** The ad button exists only when `GetAdAvailabilityNowAsync` answered `IsAvailable`.
+- **No gate on the score or the account.** The stat gate (50 % of the best) and the 5-paid-runs rule are withdrawn for
+  both buttons (owner, 2026-12-02): every death of a run that can continue gets the offer. This amends
+  docs/CONTINUE.md CND1 and CND8 for the ad button and withdraws CND7 and OC12; Silver still never buys a continue.
 
 ## What Roblox requires
 
@@ -54,7 +56,7 @@ receipts.
 | # | Question | Built as |
 |---|---|---|
 | OC1 | Ads at all | **Answered: yes** |
-| OC2 | Which deaths show the ad button | **Answered: every solo death** of a run that can continue (ranked solo endless, its continue unused, the Options switch on). The Robux button keeps its gates |
+| OC2 | Which deaths show the offer | **Answered: every solo run-ending death**, for the Robux button and the ad button alike. "A run that can continue" is unchanged: ranked solo endless, its one continue unused, the Options switch on, the wallet loaded |
 | OC3 | A daily cap | **Answered: none** |
 | OC4 | An ad while a continue is saved | No (unanswered; RVD5): `Use saved continue`, no ad button |
 | OC5 | Button order | Continue, the ad, Give up, one size (unanswered) |
@@ -64,16 +66,17 @@ receipts.
 
 ## Player experience
 
-A death the Robux offer covers: `[ Continue · 15 Robux ] [ Watch an ad ] [ Give up ]` and the disclosure under them.
-Every other solo death with an available ad: `[ Watch an ad ] [ Give up ]`, the run line, and the honest stat with no
-50 % floor (`31% of your best · 2960 to go`; with no best yet `Floor 1 · your first record`; with a best that did not
-load, no stat row).
+Every solo death of a run that can continue: `[ Continue · 15 Robux ] [ Watch an ad ] [ Give up ]` and the disclosure
+under them; without an available ad, the two buttons of docs/CONTINUE.md. The stat is honest with no 50 % floor
+(`31% of your best · 2960 to go`; with no best yet `Floor 1 · your first record`; with a best that did not load, no
+stat row). Where no continue can be bought (Roblox's price was not read, none saved) and an ad is available:
+`[ Watch an ad ] [ Give up ]`.
 
 | When | What happens |
 |---|---|
 | a solo death, ads on, none saved | the client asks Roblox once whether an ad is available |
-| a gated death | the panel opens as before; the ad button is there once the answer is yes |
-| any other death | the panel opens only if the answer is yes by 0.8 s; a no ends at once; either way otherwise a plain run over |
+| the death | the panel opens after 0.8 s, as docs/CONTINUE.md; the ad button is there once the answer is yes |
+| no price read and none saved | the panel opens only if the answer is yes by 0.8 s; a no ends at once; otherwise a plain run over |
 | `Watch an ad` (armed) | the server shows the ad; the world is already still; nothing on the panel reacts |
 | watched | `Getting you up...`, then the knight stands as after a purchase |
 | closed early, interrupted, not ready, no answer in 90 s | back to the panel; the ad button reads `No ad right now` and is disabled |
@@ -113,10 +116,13 @@ between `offered` and `waiting`; `pressAd` (effect `ad`, `adRequestId`), `adFini
 
 ### Client (RV5, RV6)
 
-- `shared/view/hud/continueOffer.ts`: `continueOfferKind` (`full` exactly where `continueOfferEligible`; `adOnly`
-  with ads on, the switch on, a ranked solo run with a continue left, the wallet loaded, none saved; else `none`),
-  `adOnlyContinueStat` (stat kind `none` when the best is not known), `continuePanelView` with `buyShown`, `ad`,
-  `adHint`; `CONTINUE_VIEW.wideWidth` 600 for three buttons.
+- `shared/view/hud/continueOffer.ts`: `continueOfferEligible` is now only the Options switch, a ranked solo run with a
+  continue left, the wallet loaded, and a saved continue or a known price (`ContinueOfferInput` lost `stat`,
+  `runsPaid`, `forced`). `continueOfferKind`: `full` wherever eligible; `adOnly` where the run can continue, nothing
+  can be bought and ads are on; else `none`. `continueStat` is always defined (no 50 % floor, a first-record line on
+  any floor, kind `none` when the best is not known). `continuePanelView` with `buyShown`, `ad`, `adHint`;
+  `CONTINUE_VIEW.wideWidth` 600 for three buttons. Removed: `offerMinFraction`, `firstRecordFloor`,
+  `newAccountRuns`, `forcedContinueStat`, and the Studio switch `KV_ContinueDebug` (it had nothing left to force).
 - `ContinueController`: `askAd` on the death's frame (`GetAdAvailabilityNowAsync(Enum.AdFormat.RewardedVideo)` in a
   `pcall`, dropped if another death was handled since; the fake answers at once), `watchAd`, `onAdResult`. An ad-only
   death that already knows there is no ad never holds the run.
@@ -136,7 +142,8 @@ between `offered` and `waiting`; `pressAd` (effect `ad`, `adRequestId`), `adFini
 
 - **`grantedAd` is its own step** rather than a field on `granted` (field02 of `ContinueOffer` is the stat).
 - **No music duck.** `AudioController.duckFor` cannot be released early; whether Roblox mutes the game is RV0's.
-- **`continueOfferKind(input, adsOn)`** wraps the unchanged `continueOfferEligible` instead of replacing it.
+- **Revision 2 (owner, 2026-12-02): the Robux offer lost its gates too**, so the ad-only panel is now the rare case
+  (no price read), not every ungated death.
 - **Not built:** fit specs for the three-button panel (the Continue panel has none; RV9 checks it by eye), the
   translations of the three strings (the cloud table, as every new string).
 
@@ -164,17 +171,19 @@ between `offered` and `waiting`; `pressAd` (effect `ad`, `adRequestId`), `adFini
 
 ## Studio check
 
-1. `KV_FakeContinue = "15"`, `KV_ContinueDebug = "offer"`, `KV_FakeAd = "ok 3"`: die. Three buttons and the
-   disclosure. Press `Watch an ad`: 3 s, `Getting you up...`, the knight stands; score and boons intact.
-2. Without `KV_ContinueDebug`, die on floor 1: the two-button ad panel. Die at 30 % of a known best: `30% of your
-   best` and no Robux button.
+1. `KV_FakeContinue = "15"`, `KV_FakeWallet = "500"`, `KV_FakeAd = "ok 3"`: die on floor 1 of a first run. Three
+   buttons, `Floor 1 · your first record` and the disclosure. Press `Watch an ad`: 3 s, `Getting you up...`, the
+   knight stands; score and boons intact.
+2. `KV_NewBestDebug = "score:2000"`, die at 600: `30% of your best · 1400 to go`, all three buttons.
+   `KV_FakeContinue` unset in an unpublished place (no price): the two-button ad panel.
 3. `KV_FakeAd = "fail 2"`: back to the panel, `No ad right now` greyed out, Give up still works.
-4. `KV_FakeAd = "noFill"` or unset, an ungated death: no panel; run over at the usual moment with its jingle.
+4. `KV_FakeAd = "noFill"` or unset: Continue and Give up only. With no price either: no panel; run over at the usual
+   moment with its jingle.
 5. Watch, then die again in the same run: no offer. Several runs in a row, an ad each: every one works.
-6. A saved continue held: on a gated death `Use saved continue`, no ad button; on an ungated death no panel.
+6. A saved continue held: `Use saved continue` and Give up on any death, no ad button.
 7. Mash attack through the death: no ad starts. R on the panel: an instant restart.
 8. The Options switch off, the Daily, a party, the tutorial: nothing.
-9. Pad only (focus starts on the ad button of a two-button panel); touch upright and landscape on the smallest phone;
+9. Pad only (focus starts on Continue; on the ad button of an ad-only panel); touch upright and landscape on the smallest phone;
    three buttons at 600 px.
 10. Published place (RV11): a real ad to the end; one closed early; the app backgrounded mid-ad; the audit entry reads
     `channel: ad`; buy a Robux continue and a Silver pack afterwards.
@@ -186,20 +195,24 @@ between `offered` and `waiting`; `pressAd` (effect `ad`, `adRequestId`), `adFini
 - **RVD2. The receipt is the only grant**; `ShowCompleted` grants nothing.
 - **RVD3. No gameplay or validation change**; an ad continue is a continue.
 - **RVD4. The ad button shows on every solo death of a run that can continue** (owner, 2026-12-02), only on
-  `IsAvailable`; the Robux button keeps the stat and account-age gates.
+  `IsAvailable`.
 - **RVD5. No daily cap** (owner, 2026-12-02); no ad while a continue is saved.
 - **RVD6. One availability check per offer, on the death's frame**; an ad-only death with no answer in 0.8 s is a
   plain run over; a failed ad is not offered again in that offer.
 - **RVD7. `Exclude likely spenders` off** (owner, 2026-12-02), revisited when there is spending.
-- **RVD8. Amends CND1, CND7 and CND8** for the ad button; Silver still buys no continue.
+- **RVD8. Amends CND1 and CND8** for the ad button; Silver still buys no continue.
+- **RVD9. The continue is offered on every solo run-ending death** (owner, 2026-12-02): docs/CONTINUE.md CND7 (the
+  stat gate) and OC12 (no offer in an account's first 5 paid runs) are withdrawn for the Robux button too. Still one a
+  run, ranked solo endless only, never the Daily or co-op (CND4), behind the Options switch (OC11).
 
 ## Risks
 
 - **Not eligible.** Under 2,000 monthly visitors there are no ads at all.
-- **A slower retry loop** (docs/RUN_RECAP.md RRD6): with ads on, most deaths show a panel before `Again`. Kept small
-  by: no panel without an available ad, R restarting at once, B giving up, the Options switch. Watch time-to-next-run.
-- **Ads and children at a death, on every death.** Roblox decides who is eligible; the game adds no timer, equal
-  buttons and the Options switch. The stat gate and the 5-run rule no longer shield the ad.
+- **A slower retry loop** (docs/RUN_RECAP.md RRD6): every solo death's first death now shows the panel before
+  `Again`, ads or no ads. Kept small by: R restarting at once, B giving up, the Options switch. Watch time-to-next-run.
+- **A Robux prompt and an ad for children at every death, from the first run.** The stat gate and the 5-run rule,
+  the two mitigations docs/CONTINUE.md listed for this, are gone (RVD9). What is left: no timer, equal buttons, the
+  Options switch, Roblox's parental spending controls and its ad eligibility. Check Roblox's guidelines before CN11.
 - **Every run continued once.** Boards rank the first death; personal records and Silver per run rise.
 - **Ad receipts may not reach the filtered handler** (RV0). Fallback: the same `onReceipt` behind `ProcessReceipt`.
 - **Watched but nothing delivered.** The receipt is late: the toast, then a saved continue.

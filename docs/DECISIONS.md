@@ -1839,3 +1839,10 @@ Superseded in older entries (kept as written):
   `continue.adHint`, `continue.adNone`; `KV_FakeAd`. Ships off (`CONTINUE_ADS.enabled` false). Pending: RV0 (the
   eligibility page, whether ad receipts reach the filtered handler), the Studio check RV9 after CN12, the Creator Hub
   setup RV10 and the switch RV11.
+- **Continue on every solo death (2026-12-02, docs/REWARDED_ADS.md RVD9).** Owner: the continue is an option on every
+  solo run-ending death. docs/CONTINUE.md CND7 (the stat gate) and OC12 (5 paid runs) are withdrawn for the Robux
+  button as well as the ad: `continueOfferEligible` is the Options switch, a ranked solo run with a continue left, the
+  wallet loaded, and a saved continue or a known price. `continueStat` is always defined (no 50 % floor, kind `none`
+  for an unknown best). Removed: `CONTINUE_VIEW.offerMinFraction` / `firstRecordFloor` / `newAccountRuns`,
+  `forcedContinueStat`, the Studio switch `KV_ContinueDebug`. Client rules only: no sim, hash or server change; live
+  with the branch, not behind `CONTINUE_ADS.enabled`.

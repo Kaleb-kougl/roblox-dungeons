@@ -121,15 +121,6 @@
 			"doc": "docs/COMBO.md",
 			"description": "Folder of the combo's floor shout."
 		},
-		"KV_ContinueDebug": {
-			"kind": "switch",
-			"value": "string",
-			"side": "client",
-			"gate": "studio",
-			"where": "shared/view/hud/continueOffer.ts",
-			"doc": "docs/CONTINUE.md",
-			"description": "\"offer\" shows the continue offer on every solo ranked death, whatever the stat and the account's age (the wallet, the product or fake price and the Options switch still apply)."
-		},
 		"KV_CounterWaves": {
 			"kind": "instance",
 			"where": "client/controllers/fx/CounterWaveController.ts",

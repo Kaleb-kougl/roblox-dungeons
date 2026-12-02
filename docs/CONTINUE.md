@@ -33,13 +33,13 @@ Four rules shape everything:
 | OC3 | Price | **Answered: 15 Robux**, set in Creator Hub, read from Roblox per player (CND12) | |
 | OC4 | How many per run? | One (`ENDLESS_CONTINUES_CONFIG.max`) | Up to 3 |
 | OC5 | A continue bought and never used | Kept in the wallet, offered free next time: `Use saved continue` | |
-| OC6 | When is it offered? | Score at least 50 % of the best (`CONTINUE_VIEW.offerMinFraction`), or past it, or (no best yet) floor 3 or deeper | Every death |
+| OC6 | When is it offered? | **Answered 2026-12-02: every solo run-ending death** (docs/REWARDED_ADS.md RVD9). Was: score at least 50 % of the best, or past it, or (no best yet) floor 3 or deeper | |
 | OC7 | Does a continued run count? | Personal records: in full. All-time boards: the score at the first death | Counts everywhere; or nowhere |
 | OC8 | The Daily | No continues | |
 | OC9 | Co-op | Not in v1 | |
 | OC10 | How you come back | Where you fell, full hearts / armor / flask / Embers, enemy bullets erased, 2 s invulnerable | Half hearts; the floor's entrance |
 | OC11 | Options switch | `Continue offer: On / Off` on the Options screen's first tab, default On | None |
-| OC12 | New accounts | No offer until the wallet has paid 5 runs (`CONTINUE_VIEW.newAccountRuns`) | From the first run |
+| OC12 | New accounts | **Withdrawn 2026-12-02** (docs/REWARDED_ADS.md RVD9): offered from the first run. Was: no offer until the wallet has paid 5 runs | |
 | OC13 | Names | Continue / Give up; `You fell` | |
 
 ## Player experience
@@ -197,7 +197,8 @@ percent bucket (`p0` .. `p100`, `none`); value = seconds on the panel. Reject co
 - **CND4. One per run, solo endless only, never the Daily or co-op in v1.**
 - **CND5. Bought and unused stays saved**, offered free at the next eligible death. No Robux refund in code.
 - **CND6. Records take the whole run; the all-time boards take the first death.**
-- **CND7. The offer is gated on the stat** (50 % of the best, or past it); otherwise today's run over.
+- **CND7. Withdrawn 2026-12-02** (docs/REWARDED_ADS.md RVD9; was: the offer is gated on the stat, 50 % of the best
+  or past it). Every solo death of a run that can continue is offered a continue.
 - **CND8. No countdown, no shop on the panel, Roblox's prompt is the only confirm**; amends SHD5 for this one offer.
 - **CND9. The stat uses the frozen baseline and the true score**; no baseline, no percent.
 - **CND10. Full vitals, in place, bullets erased, 2 s invulnerable.**
@@ -216,8 +217,10 @@ percent bucket (`p0` .. `p100`, `none`); value = seconds on the panel. Reject co
 - **Version skew at release:** a client built before this change hashes ranked solo endless runs without the
   `continues` group, so its ranked runs are rejected by a new server until it updates, as with every sim change.
 
-Rewarded video ads (docs/REWARDED_ADS.md, 2026-12-02) add a second way to earn the continue, `Watch an ad`, and
-amend CND1, CND7 and CND8 for that button alone.
+Rewarded video ads (docs/REWARDED_ADS.md, 2026-12-02) add a second way to earn the continue, `Watch an ad`, amend
+CND1 and CND8 for that button, and withdraw CND7 and OC12: the offer shows on every solo run-ending death. The stat
+row, the gates and the Studio check above are as first built; `KV_ContinueDebug` is removed, and docs/REWARDED_ADS.md
+has the current rules and Studio check.
 
 ## Later
 

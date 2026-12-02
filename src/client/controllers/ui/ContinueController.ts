@@ -1,6 +1,6 @@
 import { Controller, OnStart } from "@flamework/core";
 import { Janitor } from "@rbxts/janitor";
-import { MarketplaceService, Players, RunService, Workspace } from "@rbxts/services";
+import { MarketplaceService, Players } from "@rbxts/services";
 import { logInfo, logWarn } from "client/log";
 import { Events } from "client/network";
 import { clientStore, selectJuice, selectWallet, type ContinueOfferFacts } from "client/store";
@@ -12,11 +12,9 @@ import { SFX } from "shared/view/audio";
 import {
 	CONTINUE_VIEW,
 	PROGRESSION_VIEW,
-	adOnlyContinueStat,
 	continueOfferKind,
 	continueStat,
 	continueStatPercent,
-	forcedContinueStat,
 	type ContinueOfferKind,
 	type ContinueStat,
 } from "shared/view/hud";
@@ -39,8 +37,9 @@ const END_STEPS: { readonly [K in ContinueOfferEnd]?: ContinueClientStep } = {
  * controller only follows them:
  *
  *   gate      registered with SimController (ContinueGate): on a solo death's frame it decides whether the death gets
- *             an offer (continueOfferEligible: the Options switch, a ranked solo run with a continue left, the wallet,
- *             a saved continue or a known price, the stat, the account's first runs); while the flow runs SimController
+ *             an offer (continueOfferKind: the Options switch, a ranked solo run with a continue left, the wallet,
+ *             a saved continue or a known price; every such death, whatever its score: docs/REWARDED_ADS.md RVD9);
+ *             while the flow runs SimController
  *             holds the death's submission (no run-over panel, jingle or recap) and, once the panel is up, the world.
  *   price     at each run start, once per session: MarketplaceService:GetProductInfoAsync on the wallet push's
  *             `continueProduct` (`PriceInRobux`, Roblox's price for this player, never hard-coded: CND12), or Studio's
@@ -57,8 +56,8 @@ const END_STEPS: { readonly [K in ContinueOfferEnd]?: ContinueClientStep } = {
  *             (AdService:GetAdAvailabilityNowAsync; Studio's KV_FakeAd answers instead). `watchAd()` (the panel's
  *             `Watch an ad`) sends `continueAd`; the server shows the ad and answers `continueAdResult`. A watched
  *             ad's reward arrives as the wallet's push with a saved continue, which is used exactly as a bought one.
- *             A death the Robux offer does not cover gets a panel only for an available ad (continueOfferKind
- *             `adOnly`); with none it is a plain run over.
+ *             A death where no continue can be bought (no price read, none saved) gets a panel only for an available
+ *             ad (continueOfferKind `adOnly`); with none it is a plain run over.
  * Every step reports a `continueReport` funnel step with the stat's kind and percent and the seconds on the panel.
  */
 @Controller({})
@@ -227,26 +226,18 @@ export class ContinueController implements OnStart {
 		const score = run.state.score?.total ?? 0;
 		const floor = run.state.endless?.floor ?? 0;
 		const baseline = state.records.baselineRun === ctx.counter ? state.records.baseline : undefined;
-		const forced =
-			RunService.IsStudio() && Workspace.GetAttribute(CONTINUE_VIEW.debugAttribute) === CONTINUE_VIEW.debugOffer;
-		let stat = baseline !== undefined ? continueStat(baseline, score, floor) : undefined;
-		if (stat === undefined && forced) stat = forcedContinueStat(score, floor);
 		const kind = continueOfferKind(
 			{
-				stat,
 				settingOn: selectJuice(state).continueOffer,
 				rankedSolo: ctx.runId !== undefined && ctx.coop === undefined && !ctx.tutorial && !ctx.dev,
 				continuesLeft: continuesLeftOf(run.state),
 				walletLoaded: status?.loaded === true,
 				saved: status?.continues ?? 0,
 				price: this.priceFor(status),
-				runsPaid: status?.runsPaid ?? 0,
-				forced,
 			},
 			status?.continueAds === true,
 		);
-		// An ad-only offer shows the same honest numbers without the Robux offer's gates.
-		this.stat = kind === "adOnly" ? adOnlyContinueStat(baseline, score, floor) : stat;
+		this.stat = continueStat(baseline, score, floor);
 		return kind;
 	}
 

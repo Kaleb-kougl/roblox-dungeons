@@ -5,7 +5,7 @@ fails when this file is stale, when the code holds a `KV_*` string the registry 
 no longer used (`scripts/check-kv-names.js`). To add a name: use it in the code, add its entry to the registry, run
 the command above.
 
-177 names: debug switches 76, attributes the game sets 1, datastores 5, instance names 78, render steps and input actions 16, spec-only names 1.
+176 names: debug switches 75, attributes the game sets 1, datastores 5, instance names 78, render steps and input actions 16, spec-only names 1.
 
 What a switch can reach: a Workspace attribute set on the server (Studio's Explorer or command bar, a server
 script) replicates to every client; one set by a client stays on that client. The server reads only its own copy,
@@ -24,7 +24,6 @@ Attributes a developer sets by hand (Explorer -> Workspace -> Attributes, or the
 | `KV_Census` | boolean | specs | headless spec runner | Set by the headless spec runner's `--census` flag (scripts/lune/run-tests.luau): census specs run their full sample instead of the small default one. | `shared/run/testing/characterTune.ts` |  |
 | `KV_CollisionDebug` | boolean | client | Studio, or with `KV_Debug` | Draws the collision overlay (the blocking cells and the bodies) while true; read live. Presentation only. | `shared/view/collisionDebugConfig.ts` | docs/WALL_SLIDE.md |
 | `KV_ComboDebug` | string | client | wherever it is set | Each change forces one combo event on the next frame of a scored run: "1".."4" a tier-up, "break", "small", "lapse" or "cut". Display and sound only. | `shared/view/hud/comboDraw.ts` | docs/COMBO.md |
-| `KV_ContinueDebug` | string | client | Studio only | "offer" shows the continue offer on every solo ranked death, whatever the stat and the account's age (the wallet, the product or fake price and the Options switch still apply). | `shared/view/hud/continueOffer.ts` | docs/CONTINUE.md |
 | `KV_Daily` | boolean | client | wherever it is set | The main menu's Play solo (and KV_SkipMenu's start) starts the Daily: a ranked run on the server's seed of the day. | `shared/play/config.ts` | docs/DAILY.md |
 | `KV_DailyRankDebug` | string | client | wherever it is set | Forces a daily run's rank baseline: "rows:<count>:<step>", optional "friends:<every>" and "best:<score>" (parseDailyRankDebug). Display only. | `shared/view/hud/dailyRankConfig.ts` | docs/DAILY.md |
 | `KV_Debug` | boolean | client | wherever it is set | The debug keys (K, J, F8) and the debug HUD line; also unlocks the label switches outside Studio. A live server rejects a run that carries debug input. | `shared/play/config.ts` | docs/CLIENT.md |

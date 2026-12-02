@@ -202,9 +202,9 @@ task in its own doc, then run the script again (docs/CODEBASE_SCALE.md DX11).
 
 ### REWARDED_ADS.md
 
-- [ ] RV0. [owner + spike] Confirm the unknowns. Creator Hub > Monetization > Ads > Eligibility. Then on the published place: does an ad serve in Studio; d… (`docs/REWARDED_ADS.md` line 145)
-- [ ] RV9. [owner] Studio check (below), after docs/CONTINUE.md CN12. (`docs/REWARDED_ADS.md` line 158)
-- [ ] RV11. [owner] Turn it on. `CONTINUE_ADS.enabled` true (and the spec that asserts it ships off), one real ad on a phone and on desktop on the publishe… (`docs/REWARDED_ADS.md` line 162)
+- [ ] RV0. [owner + spike] Confirm the unknowns. Creator Hub > Monetization > Ads > Eligibility. Then on the published place: does an ad serve in Studio; d… (`docs/REWARDED_ADS.md` line 152)
+- [ ] RV9. [owner] Studio check (below), after docs/CONTINUE.md CN12. (`docs/REWARDED_ADS.md` line 165)
+- [ ] RV11. [owner] Turn it on. `CONTINUE_ADS.enabled` true (and the spec that asserts it ships off), one real ad on a phone and on desktop on the publishe… (`docs/REWARDED_ADS.md` line 169)
 
 ### ROLLBACK_SPIKE.md
 
@@ -478,7 +478,7 @@ task in its own doc, then run the script again (docs/CODEBASE_SCALE.md DX11).
 
 ### REWARDED_ADS.md
 
-- [ ] RV10. [owner] Creator Hub. Ads > Settings: Rewarded Video serving on, the `Continue` product selected, `Exclude likely spenders` off; Ads > Placement… (`docs/REWARDED_ADS.md` line 159)
+- [ ] RV10. [owner] Creator Hub. Ads > Settings: Rewarded Video serving on, the `Continue` product selected, `Exclude likely spenders` off; Ads > Placement… (`docs/REWARDED_ADS.md` line 166)
 
 ### RUN_RECAP.md
 
